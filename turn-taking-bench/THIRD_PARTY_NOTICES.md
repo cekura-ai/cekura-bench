@@ -28,3 +28,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ```
+
+## LiveKit Agents
+
+`src/turn_taking_bench/adapters/livekit_turn.py` ports the VAD window loop of `livekit/agents/inference/vad.py` and follows the end-of-turn rule of `livekit/agents/voice/audio_recognition.py` from LiveKit Agents 1.8.13 (https://github.com/livekit/agents), Copyright 2026 LiveKit, Inc., used under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+The turn detector and VAD weights are not in this repository. They ship in the `livekit-local-inference` package, which the optional `livekit-turn` extra installs, under the LiveKit Model License (the package's `MODEL_LICENSE`).

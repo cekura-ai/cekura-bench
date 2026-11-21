@@ -47,6 +47,26 @@ Provider keys are read from a dotenv file (`--env`); values never enter reports.
 
 Reference systems (`adapters/`): a classic cascade's end-of-turn decision (Deepgram Flux), Smart Turn v3 and an energy VAD.
 Streaming speech-to-text turn detectors (`adapters/`): Reson8 (`reson8_turns`, rumble-2 on its turns endpoint, key `RESON_API_KEY`), end of turn only; like Flux it needs `--realtime`.
+Audio turn detectors (`adapters/livekit_turn.py`): LiveKit Turn Detector v1.1, see below.
+
+### LiveKit Turn Detector v1.1
+
+Two rows, both driven through the LiveKit Agents SDK (`inference.TurnDetector`) with the decision an `AgentSession` makes without STT: Silero VAD at the SDK's defaults; a prediction once 200 ms of silence follows speech; at end of speech the turn commits after `min_delay` if P(end of turn) is at or above the detector's threshold, else after `max_delay`, unless the caller speaks again first. Defaults are the SDK's for this detector, `min_delay=0.3`, `max_delay=2.5` (`--config min_delay=1.2 --config max_delay=3.0` gives livekit/agents' `examples/bank_support` settings). A VAD start of speech is reported as an interruption, as for Flux.
+
+| Model | What runs | Needs |
+|---|---|---|
+| `livekit_turn_v1_1_mini` | v1.1-mini: open weights on CPU, audio only, offline and reproducible | `uv sync --extra livekit-turn` (installs `livekit-agents` and the ~95 MB `livekit-local-inference` wheel that carries the weights; nothing goes in `.assets/`) |
+| `livekit_turn_v1_1` | v1.1 on LiveKit Inference: audio, the user turn's length and the agent's last message as text | the same extra, `--realtime`, `LIVEKIT_API_KEY` / `LIVEKIT_API_SECRET` (and optional `LIVEKIT_INFERENCE_URL`) in the environment or `--config env_file=<.env>`, and Inference credit |
+
+```bash
+uv sync --locked --extra livekit-turn
+ids="$(jq -r '.end_of_turn.conversation_ids|join(",")' <downloaded folder>/calls_by_test.json)"
+turn-taking-bench run --dataset <downloaded folder> --model livekit_turn_v1_1_mini --ids "$ids" --workers 2
+turn-taking-bench run --dataset <downloaded folder> --model livekit_turn_v1_1 --realtime --ids "$ids" \
+  --config agent_text=<downloaded folder>/ground_truth.json --config env_file=../.env
+```
+
+For v1.1, `agent_text` sends the other channel's last scripted line that has ended as the agent's last message; without it v1.1 decides from audio and turn length alone. A cloud failure (for example an exhausted Inference credit) fails the conversation; it never falls back to v1.1-mini. v1.1-mini's CPU time (median ~170 ms per prediction on a capped 4-core box, recorded per prediction in `events.jsonl`) is not added to its commit times, as for Smart Turn v3; in a live session it is, because the prediction is requested on the end-of-speech window. Each worker process loads the mini model once (~450 MB RSS). The weights are under the LiveKit Model License, which permits use only together with LiveKit Agents.
 Speech-to-speech adapters (`s2s/`): OpenAI Realtime, GPT-Live, Azure Realtime, Gemini Live (incl. extended thinking), Grok, Amazon Nova Sonic, Phonic, Deepslate, Higgs Realtime, Smallest Hydra, Rime Prism and Deepgram Voice Agent, each run at its provider's default turn settings unless a flag says otherwise. Models other than a provider's pinned default are selected with `--config model=<id>`, e.g. `--model s2s:grok-realtime --config model=grok-voice-3.0` or `--model s2s:phonic --config model=phonic-1.1`.
 
 ## Running the public set
@@ -78,7 +98,7 @@ Scoring end of turn on all 45 calls mixes in the interruption scripts and will n
 uv run --no-sync python -m pytest -q
 ```
 
-Tests that need local model assets or cached renders skip when those are absent.
+Tests that need local model assets or cached renders skip when those are absent. The LiveKit tests that run the real model read caller speech from the public set: install the `livekit-turn` extra and set `TURN_TAKING_BENCH_PUBLIC_DATASET` to its downloaded folder.
 
 ## Licences
 

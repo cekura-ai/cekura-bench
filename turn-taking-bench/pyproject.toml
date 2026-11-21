@@ -24,6 +24,14 @@ smart-turn = [
   "onnxruntime==1.23.2",
   "transformers==5.17.0",
 ]
+# LiveKit Turn Detector adapters (turn_taking_bench/adapters/livekit_turn.py): the
+# detector and its VAD run through the LiveKit Agents SDK. livekit-local-inference
+# carries the v1.1-mini weights (~95 MB wheel, LiveKit Model License). Install with
+# `uv sync --extra livekit-turn`.
+livekit-turn = [
+  "livekit-agents==1.8.13",
+  "livekit-local-inference==0.3.2",
+]
 # Amazon Nova 2 Sonic adapter (turn_taking_bench/s2s/nova_sonic.py): AWS's Bedrock
 # runtime SDK, the only client for InvokeModelWithBidirectionalStream (boto3 has
 # no bidirectional event stream). Pinned inside the range the reference agent's

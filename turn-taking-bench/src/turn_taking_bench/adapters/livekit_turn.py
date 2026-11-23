@@ -3,15 +3,18 @@
 Two rows, one adapter. Both run the detector through the LiveKit Agents SDK
 (``livekit.agents.inference.TurnDetector``), outside an ``AgentSession``:
 
-* ``livekit_turn_v1_1_mini``: v1.1-mini, open weights on CPU, audio only. The
-  weights ship inside ``livekit-local-inference`` 0.3.x (the SDK's
-  ``version="v1-mini"``; livekit-agents 1.8.12 release notes: "updated local
-  v1-mini model with turn-length input"). Offline and deterministic.
 * ``livekit_turn_v1_1``: v1.1 on LiveKit Inference (``version="v1"``), which
   hears the user turn's audio and reads the agent's last message as text and
   the user turn's length. A live service: needs ``--realtime`` and
   ``LIVEKIT_API_KEY`` / ``LIVEKIT_API_SECRET`` (optional
-  ``LIVEKIT_INFERENCE_URL``) from the environment or ``env_file``.
+  ``LIVEKIT_INFERENCE_URL``) from the environment or ``env_file``. This is
+  the benchmark row, at livekit/agents ``examples/bank_support``'s
+  endpointing (``min_delay`` 1.2 s, ``max_delay`` 3.0 s).
+* ``livekit_turn_v1_1_mini``: v1.1-mini, open weights on CPU, audio only. The
+  weights ship inside ``livekit-local-inference`` 0.3.x (the SDK's
+  ``version="v1-mini"``; livekit-agents 1.8.12 release notes: "updated local
+  v1-mini model with turn-length input"). Offline and deterministic, at the
+  SDK's default endpointing; for local comparison, not published.
 
 The turn decision is the one an ``AgentSession`` makes with this detector and
 no STT (livekit-agents 1.8.13, ``voice/audio_recognition.py``), on audio time:
@@ -26,12 +29,13 @@ no STT (livekit-agents 1.8.13, ``voice/audio_recognition.py``), on audio time:
    which runs after the audio pushed so far). Speech in a later window cancels it.
 3. At VAD end of speech the session waits for that prediction (at most 1 s)
    and picks the endpointing delay: ``min_delay`` when P(end of turn) is at or
-   above the detector's unlikely threshold, else ``max_delay``. Defaults
-   0.3 / 2.5 s, the SDK's defaults for a streaming detector.
+   above the detector's unlikely threshold (or ``unlikely_threshold``, applied
+   here so the SDK still waits for the server's session), else ``max_delay``.
 4. The turn commits at speech end + delay (speech end = the end-of-speech
    window minus the silence that confirmed it) unless speech starts first. The
-   detector stream is then flushed and the next speech starts a new user turn
-   (``on_start_of_turn``, which sets the turn length the model reads).
+   detector stream is then flushed as of the commit time (audio it already
+   holds from after the commit is pushed again) and the next speech starts a
+   new user turn (``on_start_of_turn``, which sets the turn length the model reads).
 
 Events: a committed turn -> ``eot``; a VAD start of speech -> ``interruption``
 (speech-start semantics, as ``cascade_flux`` maps Flux's ``StartOfTurn``).
@@ -49,7 +53,9 @@ whose int16 output dithers by one LSB differently on every run; that moves
 v1.1-mini's probabilities by up to ~0.05 between identical runs. By default
 (``resampler="decimator"``) the adapter decimates to 16 kHz itself with
 ``cascade_flux``'s causal FIR and hands the SDK 16 kHz audio, which it uses
-as is, so runs repeat exactly. ``resampler="livekit"`` keeps the SDK's path.
+as is, so runs repeat exactly. ``resampler="livekit"`` keeps the SDK's path,
+as does any input rate that is not a multiple of 16 kHz (recorded in
+``diagnostics()["resampler"]``).
 
 The agent's last message (v1.1 only): ``agent_text`` names the dataset's
 ``ground_truth.json``; for a channel, the last scripted line of the other
@@ -71,10 +77,12 @@ are benchmark outputs, not redistributed weights.
 from __future__ import annotations
 
 import asyncio
+import concurrent.futures
 import os
 import re
 import threading
 import time
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -84,7 +92,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from turn_taking_bench.adapters.cascade_flux import TURN_TAKING_BENCH_ROOT, Decimator
-from turn_taking_bench.model import Event
+from turn_taking_bench.model import FRAME_S, Event
 
 MINI_MODEL_NAME = "livekit_turn_v1_1_mini"
 CLOUD_MODEL_NAME = "livekit_turn_v1_1"
@@ -99,26 +107,21 @@ PREDICTION_TIMEOUT_S = 1.0  # DEFAULT_PREDICTION_TIMEOUT
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "version": "v1-mini",  # "v1-mini" (local, open weights) | "v1" (LiveKit Inference)
-    # voice/turn.py _STREAMING_ENDPOINTING_DEFAULTS
-    "min_delay": 0.3,
+    "min_delay": 0.3,  # the SDK's endpointing defaults for a streaming detector
     "max_delay": 2.5,
-    "unlikely_threshold": None,  # None = the shipped (mini) or server-calibrated (v1) default
-    # inference.VAD() defaults
-    "vad_activation_threshold": 0.5,
-    "vad_deactivation_threshold": None,  # None = activation - 0.15, as the SDK
+    "unlikely_threshold": None,  # None: the shipped (mini) or server-calibrated (v1) threshold
+    "vad_activation_threshold": 0.5,  # inference.VAD() defaults
+    "vad_deactivation_threshold": None,  # None: activation - 0.15
     "vad_min_speech_s": 0.05,
     "vad_min_silence_s": 0.25,
     "prediction_timeout_s": PREDICTION_TIMEOUT_S,
-    # "decimator": 48 kHz -> 16 kHz here (cascade_flux's FIR, 1 ms delay), so a run is
-    # reproducible; "livekit": the SDK's own QUICK resampler, as in a 48 kHz room, whose
-    # int16 output dithers (+-1 LSB, different every run)
-    "resampler": "decimator",
-    "agent_text": None,  # path to the dataset's ground_truth.json (v1 reads the agent's last message)
-    "ready_timeout_s": 15.0,  # v1: wait this long for the Inference session
-    "max_ahead_s": 0.5,  # v1: refuse when audio runs this far ahead of wall-clock time
+    "resampler": "decimator",  # "decimator" (reproducible) | "livekit" (the SDK's dithering resampler)
+    "agent_text": None,  # v1: the dataset's ground_truth.json, for the agent's last message
+    "ready_timeout_s": 15.0,
+    "max_ahead_s": 0.5,
     "env_file": None,  # v1 credentials; default: turn-taking-bench/.env
 }
-CLOUD_CONFIG: dict[str, Any] = {**DEFAULT_CONFIG, "version": "v1"}
+CLOUD_CONFIG: dict[str, Any] = {**DEFAULT_CONFIG, "version": "v1", "min_delay": 1.2, "max_delay": 3.0}
 VERSIONS = ("v1-mini", "v1")
 
 
@@ -177,43 +180,46 @@ def read_credentials(env_file: str | os.PathLike[str] | None) -> dict[str, str]:
 class SdkDetector:
     """``inference.TurnDetector(...).stream()`` on a background event loop.
 
-    Calls are queued on the loop in order, so a prediction runs after exactly
-    the audio pushed before it, as in a session."""
+    Every call is queued on the loop with ``call_soon_threadsafe``, so the
+    stream sees pushes, predictions, cancels and flushes in exactly the order
+    the adapter made them, as in a session. Exceptions leave with the
+    credentials redacted."""
 
     def __init__(self, config: dict[str, Any]) -> None:
         self.version = config["version"]
+        self._http = None
+        self._stream = None
+        self._loop: asyncio.AbstractEventLoop | None = None
+        self._credentials = read_credentials(config.get("env_file")) if self.version == "v1" else {}
+        self._secrets = [self._credentials[name] for name in CREDENTIAL_NAMES if name in self._credentials]
+        try:
+            self._start_loop()
+            self._stream = asyncio.run_coroutine_threadsafe(self._open(config), self._loop).result(timeout=60)
+        except BaseException as exc:
+            self.close()
+            raise self._redacted(exc) from None
+
+    def _start_loop(self) -> None:
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(target=self._loop.run_forever, name="livekit-turn", daemon=True)
         self._thread.start()
-        self._http = None
-        self._key: str | None = None
-        try:
-            self._stream = self._call(self._open(config), timeout=60)
-        except BaseException:
-            self.close()
-            raise
 
     async def _open(self, config: dict[str, Any]):
         from livekit.agents import inference
 
         kwargs: dict[str, Any] = {"version": self.version}
-        if config.get("unlikely_threshold") is not None:
-            kwargs["unlikely_threshold"] = float(config["unlikely_threshold"])
         if self.version == "v1":
             import aiohttp
 
-            credentials = read_credentials(config.get("env_file"))
-            self._key = credentials["LIVEKIT_API_KEY"]
             self._http = aiohttp.ClientSession()
-            kwargs.update(api_key=credentials["LIVEKIT_API_KEY"], api_secret=credentials["LIVEKIT_API_SECRET"],
+            kwargs.update(api_key=self._credentials["LIVEKIT_API_KEY"],
+                          api_secret=self._credentials["LIVEKIT_API_SECRET"],
                           http_session=self._http, local_fallback=False)
-            if "LIVEKIT_INFERENCE_URL" in credentials:
-                kwargs["base_url"] = credentials["LIVEKIT_INFERENCE_URL"]
+            if "LIVEKIT_INFERENCE_URL" in self._credentials:
+                kwargs["base_url"] = self._credentials["LIVEKIT_INFERENCE_URL"]
         self.detector = inference.TurnDetector(**kwargs)
         stream = self.detector.stream()
         if self.version == "v1":
-            # The cloud transport drops audio and requests sent before its session is
-            # up; the server's calibrated threshold arriving means it is.
             deadline = time.monotonic() + float(config["ready_timeout_s"])
             while await stream.unlikely_threshold(None) is None:
                 if stream.is_degraded:
@@ -223,42 +229,67 @@ class SdkDetector:
                 await asyncio.sleep(0.02)
         return stream
 
-    def _call(self, coroutine, timeout: float | None):
-        return asyncio.run_coroutine_threadsafe(coroutine, self._loop).result(timeout=timeout)
+    def _redacted(self, exc: BaseException) -> BaseException:
+        if not isinstance(exc, Exception):
+            return exc
+        text = f"{type(exc).__name__}: {exc}"
+        for secret in self._secrets:
+            text = text.replace(secret, "[REDACTED]")
+        return RuntimeError(text)
+
+    def _queue(self, callback, *args) -> None:
+        try:
+            self._loop.call_soon_threadsafe(callback, *args)
+        except Exception as exc:
+            raise self._redacted(exc) from None
 
     def push(self, pcm: np.ndarray, sample_rate: int) -> None:
         from livekit import rtc
 
         frame = rtc.AudioFrame(data=pcm.tobytes(), sample_rate=sample_rate, num_channels=1,
                                samples_per_channel=len(pcm))
-        self._loop.call_soon_threadsafe(self._stream.push_audio, frame)
+        self._queue(self._stream.push_audio, frame)
 
     def start_of_turn(self, elapsed_s: float) -> None:
-        self._loop.call_soon_threadsafe(lambda: self._stream.on_start_of_turn(time.time() - elapsed_s))
+        self._queue(lambda: self._stream.on_start_of_turn(time.time() - elapsed_s))
 
-    def request(self, agent_text: str | None):
-        return asyncio.run_coroutine_threadsafe(self._predict(agent_text), self._loop)
+    def request(self, agent_text: str | None) -> concurrent.futures.Future:
+        handle: concurrent.futures.Future = concurrent.futures.Future()
+        self._queue(self._predict, agent_text, handle)
+        return handle
 
-    async def _predict(self, agent_text: str | None) -> Prediction:
-        from livekit.agents.llm import ChatContext
+    def _predict(self, agent_text: str | None, handle: concurrent.futures.Future) -> None:
+        try:
+            chat_ctx = None
+            if agent_text:
+                from livekit.agents.llm import ChatContext
 
-        chat_ctx = None
-        if agent_text:
-            chat_ctx = ChatContext.empty()
-            chat_ctx.add_message(role="assistant", content=agent_text)
-        started = time.monotonic()
-        event = await self._stream.predict(chat_ctx=chat_ctx)
-        wall_s = time.monotonic() - started
-        stream = self._stream
-        if stream.is_degraded or stream.is_fallback or stream.model != self.detector.model:
-            raise RuntimeError(f"LiveKit turn detector stream degraded (model {stream.model}); prediction discarded")
-        return Prediction(
-            probability=float(event.end_of_turn_probability),
-            threshold=await stream.unlikely_threshold(None),
-            backchannel=event.backchannel_probability,
-            inference_s=event.inference_duration,
-            wall_s=wall_s,
-        )
+                chat_ctx = ChatContext.empty()
+                chat_ctx.add_message(role="assistant", content=agent_text)
+            started = time.monotonic()
+            future = self._stream.predict(chat_ctx=chat_ctx)
+        except Exception as exc:
+            handle.set_exception(exc)
+            return
+        self._loop.create_task(self._settle(future, started, handle))
+
+    async def _settle(self, future, started: float, handle: concurrent.futures.Future) -> None:
+        try:
+            event = await future
+            wall_s = time.monotonic() - started
+            stream = self._stream
+            if stream.is_degraded or stream.is_fallback or stream.model != self.detector.model:
+                raise RuntimeError(f"LiveKit turn detector stream degraded (model {stream.model}); "
+                                   "prediction discarded")
+            handle.set_result(Prediction(
+                probability=float(event.end_of_turn_probability),
+                threshold=await stream.unlikely_threshold(None),
+                backchannel=event.backchannel_probability,
+                inference_s=event.inference_duration,
+                wall_s=wall_s,
+            ))
+        except Exception as exc:
+            handle.set_exception(exc)
 
     def result(self, handle, timeout_s: float | None) -> Prediction | None:
         if timeout_s is not None and timeout_s <= 0:
@@ -270,14 +301,13 @@ class SdkDetector:
         except TimeoutError:
             return None
         except Exception as exc:
-            text = f"{type(exc).__name__}: {exc}"
-            raise RuntimeError(text.replace(self._key, "[REDACTED]") if self._key else text) from None
+            raise self._redacted(exc) from None
 
     def cancel(self) -> None:
-        self._loop.call_soon_threadsafe(self._stream.cancel_inference)
+        self._queue(self._stream.cancel_inference)
 
     def flush(self) -> None:
-        self._loop.call_soon_threadsafe(self._stream.flush, "turn committed")
+        self._queue(self._stream.flush, "turn committed")
 
     def close(self) -> None:
         loop = self._loop
@@ -286,9 +316,8 @@ class SdkDetector:
         self._loop = None
 
         async def _close() -> None:
-            stream = getattr(self, "_stream", None)
-            if stream is not None:
-                await stream.aclose()
+            if self._stream is not None:
+                await self._stream.aclose()
             if self._http is not None:
                 await self._http.close()
 
@@ -417,7 +446,7 @@ class _Wait:
     speech_end_s: float
     handle: Any = None
     record: dict[str, Any] = field(default_factory=dict)
-    commit_s: float | None = None  # known once the prediction (or its timeout) is in
+    commit_s: float | None = None
 
 
 class LiveKitTurn:
@@ -436,7 +465,6 @@ class LiveKitTurn:
         self._detector: Detector | None = None
         self._conversation: tuple[str, int] | None = None
 
-    # optional runner hook: which channel is next (for the agent's last message)
     def begin_channel(self, conversation_id: str, speaker: int, artifacts_dir: Path | None = None) -> bool:
         self._conversation = (str(conversation_id), int(speaker))
         return True
@@ -445,25 +473,26 @@ class LiveKitTurn:
         self._close()
         self._decimate = None
         self._sample_rate = int(sample_rate)
-        if self.config["resampler"] == "decimator" and self._sample_rate != MODEL_SR:
-            if self._sample_rate % MODEL_SR:
-                raise ValueError(f"resampler=decimator needs a multiple of {MODEL_SR} Hz, got {sample_rate}")
+        self._resampler = "none" if self._sample_rate == MODEL_SR else "livekit"
+        decimate = self._sample_rate > MODEL_SR and self._sample_rate % MODEL_SR == 0
+        if self.config["resampler"] == "decimator" and decimate:
             self._decimate = Decimator(self._sample_rate // MODEL_SR)
             self._sample_rate = MODEL_SR
+            self._resampler = "decimator"
         predict, resample = self._vad_factory(self._sample_rate)
         c = self.config
         self._vad = VadLoop(predict, resample, activation=c["vad_activation_threshold"],
                             deactivation=c["vad_deactivation_threshold"], min_speech_s=c["vad_min_speech_s"],
                             min_silence_s=c["vad_min_silence_s"])
-        # v1.1-mini reads audio only; the SDK's local transport ignores the chat context
         self._lines = []
         if self.live and c["agent_text"] and self._conversation:
             self._lines = agent_lines(c["agent_text"], *self._conversation)
         self._detector = self._detector_factory(c)
         self._speaking = False
         self._turn_open = False
-        self._pending: tuple[Any, dict[str, Any]] | None = None  # (handle, record) of the live request
-        self._wait: _Wait | None = None  # the end of speech waiting on its endpointing delay
+        self._pending: tuple[Any, dict[str, Any]] | None = None
+        self._wait: _Wait | None = None
+        self._sent: deque[tuple[float, np.ndarray]] = deque(maxlen=16)
         self._predictions: list[dict[str, Any]] = []
         self._t_pushed = 0.0
         self._wall0: float | None = None
@@ -479,13 +508,14 @@ class LiveKitTurn:
             pcm = np.round(np.clip(frame, -1.0, 1.0) * 32767.0).astype(np.int16)
             self._t_pushed = t_end_s
             self._detector.push(pcm, self._sample_rate)
+            self._sent.append((t_end_s, pcm))
             events: list[Event] = []
             for vad_event in self._vad.push(pcm):
                 events.extend(self._on_vad(vad_event))
             events.extend(self._resolve_wait(self._vad.t, t_end_s))
             return events
         except BaseException:
-            self._close()  # the runner drops a failed channel without flush()
+            self._close()
             raise
 
     def flush(self, t_end_s: float) -> list[Event]:
@@ -494,7 +524,6 @@ class LiveKitTurn:
             if wait is None:
                 return []
             if wait.commit_s is None:
-                # the prediction may still arrive within its timeout, after the audio ended
                 prediction = self._detector.result(wait.handle, self._timeout_left(wait, t_end_s))
                 if prediction is None:
                     wait.record["outcome"] = "audio ended before the prediction"
@@ -508,12 +537,11 @@ class LiveKitTurn:
         return {
             "version": self.config["version"],
             "endpointing": {"min_delay": self.config["min_delay"], "max_delay": self.config["max_delay"]},
+            "resampler": self._resampler,
             "vad_windows": self._vad.windows,
             "predictions": self._predictions,
             "agent_text": bool(self._lines),
         }
-
-    # -- the session's VAD handler (audio_recognition._on_vad_event)
 
     def _on_vad(self, ev: VadEvent) -> list[Event]:
         events: list[Event] = []
@@ -525,7 +553,7 @@ class LiveKitTurn:
             if ev.raw_silence >= PREDICT_SILENCE_S and self._speaking and self._pending is None:
                 self._request(ev.t)
         elif ev.kind == "start":
-            events.extend(self._resolve_wait(ev.t, self._t_pushed))  # a delay that ran out first commits
+            events.extend(self._resolve_wait(ev.t, self._t_pushed))
             if not self._turn_open:
                 self._turn_open = True
                 self._detector.start_of_turn(max(0.0, self._t_pushed - (ev.t - ev.duration)))
@@ -563,18 +591,18 @@ class LiveKitTurn:
         self._predictions.append(record)
         self._pending = (self._detector.request(text), record)
 
-    # -- endpointing (audio_recognition._run_eou_detection)
-
     def _timeout_left(self, wait: _Wait, t_now: float) -> float:
         return float(self.config["prediction_timeout_s"]) - (t_now - wait.eos_s)
 
     def _decide(self, wait: _Wait, prediction: Prediction | None, t_arrived: float) -> None:
         delay = float(self.config["min_delay"])
         if prediction is not None:
-            wait.record.update(probability=round(prediction.probability, 6), threshold=prediction.threshold,
-                               backchannel=prediction.backchannel, inference_ms=_ms(prediction.inference_s),
-                               wall_ms=_ms(prediction.wall_s))
-            if prediction.threshold is not None and prediction.probability < prediction.threshold:
+            override = self.config["unlikely_threshold"]
+            threshold = float(override) if override is not None else prediction.threshold
+            wait.record.update(probability=round(prediction.probability, 6), threshold=threshold,
+                               model_threshold=prediction.threshold, backchannel=prediction.backchannel,
+                               inference_ms=_ms(prediction.inference_s), wall_ms=_ms(prediction.wall_s))
+            if threshold is not None and prediction.probability < threshold:
                 delay = float(self.config["max_delay"])
         elif wait.handle is not None:
             wait.record["timed_out"] = True
@@ -600,8 +628,17 @@ class LiveKitTurn:
         wait.record["outcome"] = "committed"
         self._wait = None
         self._turn_open = False
-        self._detector.flush()
+        self._flush_at(wait.commit_s)
         return [Event("eot", min(wait.commit_s, t_heard))]
+
+    def _flush_at(self, commit_s: float) -> None:
+        """Flush the detector as of ``commit_s``: the audio it already has from
+        after the commit goes back in, as it would arrive after a session's flush."""
+        self._detector.flush()
+        for t_end_s, pcm in self._sent:
+            if t_end_s > commit_s:
+                cut = max(0, round((commit_s - (t_end_s - FRAME_S)) / FRAME_S * len(pcm)))
+                self._detector.push(pcm[cut:], self._sample_rate)
 
     def _check_pacing(self, t_end_s: float) -> None:
         now = time.monotonic()

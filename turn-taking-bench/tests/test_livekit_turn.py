@@ -8,13 +8,15 @@ import asyncio
 import importlib.util
 import json
 import os
+import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 
 from turn_taking_bench.adapters import build_model, livekit_turn, model_names, resolve_config
-from turn_taking_bench.adapters.livekit_turn import WINDOW_S, LiveKitTurn, Prediction
+from turn_taking_bench.adapters.livekit_turn import WINDOW_S, LiveKitTurn, Prediction, SdkDetector
 from turn_taking_bench.runner import stream_speaker
 
 SR = 16_000
@@ -26,9 +28,11 @@ class FakeDetector:
     prediction arrive only after that many more pushes (a live service);
     ``None`` in the script never arrives."""
 
-    def __init__(self, probabilities, arrive_after: int = 0) -> None:
+    def __init__(self, probabilities, arrive_after: int = 0, rate: int = SR) -> None:
         self.probabilities = list(probabilities)
         self.arrive_after = arrive_after
+        self.rate = rate
+        self.log: list[tuple[str, int]] = []
         self.pushes = 0
         self.requests: list[str | None] = []
         self.turn_starts: list[float] = []
@@ -40,10 +44,12 @@ class FakeDetector:
         return self
 
     def push(self, pcm, sample_rate):
-        assert pcm.dtype == np.int16 and sample_rate == SR and len(pcm) == SR // 50
+        assert pcm.dtype == np.int16 and sample_rate == self.rate and len(pcm) <= self.rate // 50
+        self.log.append(("push", len(pcm)))
         self.pushes += 1
 
     def start_of_turn(self, elapsed_s):
+        self.log.append(("start_of_turn", 0))
         self.turn_starts.append(elapsed_s)
 
     def request(self, agent_text):
@@ -62,6 +68,7 @@ class FakeDetector:
         self.cancels += 1
 
     def flush(self):
+        self.log.append(("flush", 0))
         self.flushes += 1
 
     def close(self):
@@ -125,6 +132,24 @@ def test_unlikely_end_waits_max_delay_and_resumed_speech_cancels_it():
     assert detector.flushes == 1
 
 
+def test_commit_flushes_the_detector_as_of_the_commit_time():
+    # the next utterance starts at window 71 and its start of speech (window 72, 2.304 s)
+    # is seen after the commit (2.284 s) is due, in the same push
+    detector = FakeDetector([0.9, 0.1])
+    samples = audio(4.0, SPEECH, (71, 100))
+    out = run(detector, samples)
+
+    commit = SPEECH_END + 0.3
+    assert [(e.kind, round(e.commit_time_s, 4)) for e in out.events][1:3] == [
+        ("eot", round(commit, 4)), ("interruption", round(72 * WINDOW_S, 4))]
+    flush = detector.log.index(("flush", 0))
+    before = sum(n for kind, n in detector.log[:flush] if kind == "push")
+    after = sum(n for kind, n in detector.log[flush:] if kind == "push")
+    assert before >= round(commit * SR)
+    assert after == len(samples) - round(commit * SR)
+    assert detector.log[flush:].index(("start_of_turn", 0)) > 1
+
+
 def test_unlikely_end_commits_at_max_delay_without_new_speech():
     out = run(FakeDetector([0.1]), audio(5.0, SPEECH))
     assert [e.commit_time_s for e in out.events if e.kind == "eot"] == [pytest.approx(SPEECH_END + 2.5)]
@@ -174,12 +199,27 @@ def test_48k_input_is_decimated_to_16k_unless_the_sdk_resamples():
     assert SPEECH_END + 0.3 <= out.events[1].commit_time_s <= SPEECH_END + 0.3 + WINDOW_S + 1e-9
 
     rates = []
-    model = LiveKitTurn({"resampler": "livekit"}, detector_factory=lambda c: FakeDetector([]),
+    model = LiveKitTurn({"resampler": "livekit"}, detector_factory=lambda c: FakeDetector([], rate=48_000),
                         vad_factory=lambda rate: rates.append(rate) or (lambda w: 0.0, lambda pcm: pcm[::3]))
     model.reset(48_000)
-    assert rates == [48_000]
-    with pytest.raises(ValueError, match="multiple of 16000"):
-        LiveKitTurn({}, detector_factory=FakeDetector([]), vad_factory=energy_vad).reset(44_100)
+    assert rates == [48_000] and model.diagnostics()["resampler"] == "livekit"
+
+
+def test_rates_the_decimator_cannot_take_fall_back_to_the_sdk_resampler():
+    for rate in (8_000, 44_100):
+        rates = []
+        detector = FakeDetector([], rate=rate)
+        model = LiveKitTurn({}, detector_factory=detector,
+                            vad_factory=lambda r: rates.append(r) or (lambda w: 0.0, lambda pcm: pcm))
+        out = stream_speaker(model, np.zeros(rate, dtype=np.float32), rate)
+        assert rates == [rate] and out.diagnostics["resampler"] == "livekit"
+        assert detector.pushes == 50 and detector.log[0] == ("push", rate // 50)
+
+
+def test_threshold_override_applies_to_the_decision_and_keeps_the_model_threshold():
+    out = run(FakeDetector([0.4]), audio(5.0, SPEECH), unlikely_threshold=0.5)
+    (record,) = out.diagnostics["predictions"]
+    assert (record["threshold"], record["model_threshold"], record["delay_s"]) == (0.5, THRESHOLD, 2.5)
 
 
 def test_live_version_refuses_without_realtime_pacing():
@@ -208,6 +248,89 @@ def test_agent_text_is_the_other_channels_last_finished_line(tmp_path):
     assert mini.requests == [None]
 
 
+class FakeStream:
+    model = "turn-detector-v1"
+    is_degraded = is_fallback = False
+
+    def __init__(self, fail: str | None = None) -> None:
+        self.log: list[str] = []
+        self.fail = fail
+
+    def push_audio(self, frame):
+        self.log.append("push")
+
+    def predict(self, chat_ctx=None):
+        self.log.append("predict")
+        if self.fail:
+            raise RuntimeError(self.fail)
+        future = asyncio.get_running_loop().create_future()
+        future.set_result(SimpleNamespace(end_of_turn_probability=0.7, backchannel_probability=None,
+                                          inference_duration=0.0))
+        return future
+
+    def cancel_inference(self):
+        self.log.append("cancel")
+
+    def flush(self, reason=None):
+        self.log.append("flush")
+
+    async def unlikely_threshold(self, language):
+        return 0.3
+
+    async def aclose(self):
+        pass
+
+
+def sdk_detector(stream: FakeStream) -> SdkDetector:
+    detector = SdkDetector.__new__(SdkDetector)
+    detector.version, detector._http, detector._credentials = "v1", None, {}
+    detector._key, detector._secrets = "key-not-real", ["key-not-real", "secret-not-real"]
+    detector._loop = asyncio.new_event_loop()
+    detector._thread = threading.Thread(target=detector._loop.run_forever, daemon=True)
+    detector._thread.start()
+    detector._stream, detector.detector = stream, SimpleNamespace(model=stream.model)
+    return detector
+
+
+def test_sdk_calls_reach_the_stream_in_the_order_they_were_made():
+    pytest.importorskip("livekit.rtc")
+    stream = FakeStream()
+    detector = sdk_detector(stream)
+    gate = threading.Event()
+    detector._loop.call_soon_threadsafe(gate.wait)
+    frame = np.zeros(320, dtype=np.int16)
+    detector.push(frame, SR)
+    handle = detector.request(None)
+    detector.push(frame, SR)
+    detector.cancel()
+    detector.flush()
+    gate.set()
+    assert detector.result(handle, 5) == Prediction(probability=0.7, threshold=0.3, inference_s=0.0,
+                                                    wall_s=pytest.approx(0.0, abs=1.0))
+    detector.close()
+    assert stream.log == ["push", "predict", "push", "cancel", "flush"]
+
+
+def test_sdk_errors_never_carry_the_key_or_the_secret(monkeypatch):
+    detector = sdk_detector(FakeStream(fail="denied for key-not-real / secret-not-real"))
+    with pytest.raises(RuntimeError) as error:
+        detector.result(detector.request(None), 5)
+    detector.close()
+    assert "denied" in str(error.value)
+    assert "key-not-real" not in str(error.value) and "secret-not-real" not in str(error.value)
+
+    monkeypatch.setenv("LIVEKIT_API_KEY", "key-not-real")
+    monkeypatch.setenv("LIVEKIT_API_SECRET", "secret-not-real")
+
+    async def failing_open(self, config):
+        raise ConnectionError(f"handshake with {os.environ['LIVEKIT_API_KEY']}:{os.environ['LIVEKIT_API_SECRET']}")
+
+    monkeypatch.setattr(SdkDetector, "_open", failing_open)
+    with pytest.raises(RuntimeError, match="handshake") as error:
+        SdkDetector(resolve_config(livekit_turn.CLOUD_MODEL_NAME))
+    assert "key-not-real" not in str(error.value) and "secret-not-real" not in str(error.value)
+
+
 def test_config_and_registry():
     assert {livekit_turn.MINI_MODEL_NAME, livekit_turn.CLOUD_MODEL_NAME} <= set(model_names())
     assert resolve_config(livekit_turn.CLOUD_MODEL_NAME)["version"] == "v1"
@@ -218,6 +341,8 @@ def test_config_and_registry():
         LiveKitTurn({"version": "v2"})
     with pytest.raises(ValueError, match="min_delay"):
         LiveKitTurn({"min_delay": 3.0, "max_delay": 1.0})
+    cloud = resolve_config(livekit_turn.CLOUD_MODEL_NAME)
+    assert (cloud["min_delay"], cloud["max_delay"]) == (1.2, 3.0)
     info = livekit_turn.provenance(resolve_config(livekit_turn.CLOUD_MODEL_NAME))
     assert info["requires_realtime"] is True and "env_file" not in info["settings"]
 
@@ -328,8 +453,11 @@ class FakeInference:
     """LiveKit Inference's /eot websocket on localhost: session_created with a
     threshold, then one eot_prediction per inference_start."""
 
-    def __init__(self, probability: float = 0.8, threshold: float = 0.3, status: int | None = None) -> None:
+    def __init__(self, probability: float = 0.8, threshold: float = 0.3, status: int | None = None,
+                 accept_after_s: float = 0.0) -> None:
         self.probability, self.threshold, self.status = probability, threshold, status
+        self.accept_after_s = accept_after_s
+        self.sessions = 0
         self.authorized: list[bool] = []
         self.agent_texts: list[list[str]] = []
         self.turn_samples: list[int] = []
@@ -342,6 +470,7 @@ class FakeInference:
         self.authorized.append(request.headers.get("Authorization", "").startswith("Bearer "))
         if self.status is not None:
             return web.Response(status=self.status, text="LLM token credit quota exceeded")
+        await asyncio.sleep(self.accept_after_s)
         ws = web.WebSocketResponse()
         await ws.prepare(request)
         context: list[str] = []
@@ -353,6 +482,7 @@ class FakeInference:
             reply = ai.ServerMessage()
             kind = client.WhichOneof("message")
             if kind == "session_create":
+                self.sessions += 1
                 reply.session_created.default_thresholds["en"] = self.threshold
                 reply.session_created.default_threshold = self.threshold
             elif kind == "input_audio":
@@ -399,10 +529,10 @@ def test_v1_1_through_the_sdk_cloud_transport_against_a_local_fake(monkeypatch):
     monkeypatch.setenv("LIVEKIT_API_KEY", "key-not-real")
     monkeypatch.setenv("LIVEKIT_API_SECRET", "secret-not-real-but-long-enough-for-hs256")
     try:
-        config = resolve_config(livekit_turn.CLOUD_MODEL_NAME, {"agent_text": str(Path(PUBLIC) / "ground_truth.json")})
+        config = resolve_config(livekit_turn.CLOUD_MODEL_NAME, {
+            "agent_text": str(Path(PUBLIC) / "ground_truth.json"), "min_delay": 0.3, "max_delay": 2.5})
         model = build_model(livekit_turn.CLOUD_MODEL_NAME, config)
         model.begin_channel("9061", 1)
-        # live: paced in real time, so replies land at the audio time they would in a session
         out = stream_speaker(model, caller_speech(seconds=6.5), SR, realtime=True)
     finally:
         server.stop()
@@ -431,3 +561,23 @@ def test_v1_1_out_of_credit_fails_the_channel_instead_of_scoring_mini(monkeypatc
     finally:
         server.stop()
     assert server.authorized and "secret-not-real" not in str(error.value)
+
+
+@needs_sdk_and_speech
+def test_v1_1_with_a_threshold_override_still_waits_for_the_session(monkeypatch):
+    server = FakeInference(probability=0.4, accept_after_s=0.6)
+    monkeypatch.setenv("LIVEKIT_INFERENCE_URL", server.start())
+    monkeypatch.setenv("LIVEKIT_API_KEY", "key-not-real")
+    monkeypatch.setenv("LIVEKIT_API_SECRET", "secret-not-real-but-long-enough-for-hs256")
+    speech = caller_speech(seconds=6.5)
+    try:
+        model = build_model(livekit_turn.CLOUD_MODEL_NAME,
+                            resolve_config(livekit_turn.CLOUD_MODEL_NAME, {"unlikely_threshold": 0.5}))
+        model.reset(SR)
+        assert server.sessions == 1
+        out = stream_speaker(model, speech, SR, realtime=True)
+    finally:
+        server.stop()
+    answered = [p for p in out.diagnostics["predictions"] if "probability" in p]
+    assert answered and all((p["threshold"], p["model_threshold"]) == (0.5, 0.3) for p in answered)
+    assert all(p["delay_s"] == 3.0 for p in answered)

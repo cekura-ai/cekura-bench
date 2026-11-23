@@ -58,8 +58,11 @@ as does any input rate that is not a multiple of 16 kHz (recorded in
 ``diagnostics()["resampler"]``).
 
 The agent's last message (v1.1 only): ``agent_text`` names the dataset's
-``ground_truth.json``; for a channel, the last scripted line of the other
-channel that ended before the prediction is sent as the assistant message.
+``ground_truth.json``, or is ``"dataset"`` for the ``ground_truth.json`` of the
+directory given to ``run --dataset`` (read from the command line, which
+spawned workers inherit; one setting then serves every condition's dataset).
+For a channel, the last scripted line of the other channel that ended before
+the prediction is sent as the assistant message.
 Without it v1.1 decides from audio and turn length alone. The cloud stream
 runs with ``local_fallback=False``: a failed or degraded stream fails the
 channel instead of silently scoring v1.1-mini.
@@ -80,6 +83,7 @@ import asyncio
 import concurrent.futures
 import os
 import re
+import sys
 import threading
 import time
 from collections import deque
@@ -117,7 +121,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "vad_min_silence_s": 0.25,
     "prediction_timeout_s": PREDICTION_TIMEOUT_S,
     "resampler": "decimator",  # "decimator" (reproducible) | "livekit" (the SDK's dithering resampler)
-    "agent_text": None,  # v1: the dataset's ground_truth.json, for the agent's last message
+    "agent_text": None,  # v1: a ground_truth.json path, or "dataset" for the run's --dataset
     "ready_timeout_s": 15.0,
     "max_ahead_s": 0.5,
     "env_file": None,  # v1 credentials; default: turn-taking-bench/.env
@@ -418,10 +422,23 @@ def _ground_truth(path: str) -> dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
+def run_dataset_truth(argv: list[str] | None = None) -> Path:
+    """``ground_truth.json`` of the ``--dataset`` directory on this process's command line."""
+    argv = sys.argv if argv is None else argv
+    for i, arg in enumerate(argv):
+        if arg == "--dataset" and i + 1 < len(argv):
+            return Path(argv[i + 1]) / "ground_truth.json"
+        if arg.startswith("--dataset="):
+            return Path(arg.split("=", 1)[1]) / "ground_truth.json"
+    raise RuntimeError("agent_text=dataset needs `run --dataset <dir>` on the command line")
+
+
 def agent_lines(path: str | None, conversation_id: str, speaker: int) -> list[tuple[float, str]]:
     """The other channel's spoken lines as (end time, text), in end-time order."""
     if not path:
         return []
+    if path == "dataset":
+        path = str(run_dataset_truth())
     conversation = _ground_truth(str(path)).get(str(conversation_id))
     if conversation is None:
         raise KeyError(f"agent_text: conversation {conversation_id} not in {path}")
@@ -694,7 +711,9 @@ def provenance(config: dict[str, Any]) -> dict[str, Any]:
         "model": "turn-detector-v1 (v1.1, LiveKit Inference)" if config.get("version") == "v1"
         else "turn-detector-v1-mini (v1.1-mini, local)",
         "settings": {k: config.get(k) for k in DEFAULT_CONFIG if k != "env_file"},
-        "agent_text": "last line of the other channel from ground_truth.json"
+        "agent_text": ("last line of the other channel from "
+                       + ("the run dataset's ground_truth.json" if config.get("agent_text") == "dataset"
+                          else "ground_truth.json"))
         if config.get("agent_text") and config.get("version") == "v1" else None,
         "event_mapping": {"turn committed": "eot", "VAD start of speech": "interruption (speech-start semantics)"},
         "decision_rule": "livekit-agents AgentSession without STT (voice/audio_recognition.py)",

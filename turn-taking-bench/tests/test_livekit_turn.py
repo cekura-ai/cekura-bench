@@ -357,6 +357,19 @@ def test_sdk_errors_never_carry_the_key_or_the_secret(monkeypatch):
     assert "key-not-real" not in str(error.value) and "secret-not-real" not in str(error.value)
 
 
+def test_agent_text_dataset_reads_the_ground_truth_of_the_run_dataset(tmp_path, monkeypatch):
+    truth = {"c2": {"items": [{"channel": 2, "kind": "turn", "end_s": 0.4, "text": "How can I help?", "segments": []}]}}
+    (tmp_path / "ground_truth.json").write_text(json.dumps(truth), encoding="utf-8")
+    monkeypatch.setattr("sys.argv", ["turn-taking-bench", "run", "--model", "livekit_turn_v1_1", "--realtime",
+                                     "--dataset", str(tmp_path), "--out", "x"])
+    detector = FakeDetector([0.9])
+    run(detector, audio(4.0, SPEECH), conversation=("c2", 1), agent_text="dataset", version="v1", max_ahead_s=1e9)
+    assert detector.requests == ["How can I help?"]
+    assert livekit_turn.run_dataset_truth(["run", f"--dataset={tmp_path}"]) == tmp_path / "ground_truth.json"
+    with pytest.raises(RuntimeError, match="--dataset"):
+        livekit_turn.run_dataset_truth(["run", "--split", "dev"])
+
+
 def test_config_and_registry():
     assert {livekit_turn.MINI_MODEL_NAME, livekit_turn.CLOUD_MODEL_NAME} <= set(model_names())
     assert resolve_config(livekit_turn.CLOUD_MODEL_NAME)["version"] == "v1"

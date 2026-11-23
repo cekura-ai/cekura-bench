@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 import threading
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -220,6 +221,31 @@ def test_threshold_override_applies_to_the_decision_and_keeps_the_model_threshol
     out = run(FakeDetector([0.4]), audio(5.0, SPEECH), unlikely_threshold=0.5)
     (record,) = out.diagnostics["predictions"]
     assert (record["threshold"], record["model_threshold"], record["delay_s"]) == (0.5, THRESHOLD, 2.5)
+
+
+def test_live_host_pacing_slip_is_recorded_and_voids_past_threshold():
+    samples = audio(1.0)
+    out = run(FakeDetector([]), samples, realtime=True, version="v1")
+    pacing = out.diagnostics["pacing"]
+    assert pacing["void_threshold_ms"] == 25.0 and pacing["pacing_void"] is False
+
+    class StalledHost(LiveKitTurn):
+        def push(self, frame, t_end_s):
+            if abs(t_end_s - 0.5) < 1e-9:
+                time.sleep(0.06)
+            return super().push(frame, t_end_s)
+
+    model = StalledHost({"version": "v1"}, detector_factory=FakeDetector([]), vad_factory=energy_vad)
+    out = stream_speaker(model, samples, SR, realtime=True)
+    assert out.diagnostics["pacing"]["max_slip_ms"] > 25.0
+    assert out.diagnostics["pacing"]["pacing_void"] is True and out.diagnostics["pacing"]["slip_events"] >= 1
+    assert "pacing" not in run(FakeDetector([]), samples).diagnostics
+
+
+def test_live_end_of_audio_forces_no_turn_end():
+    out = run(FakeDetector([0.9], arrive_after=1000), audio(2.6, SPEECH), version="v1", max_ahead_s=1e9)
+    assert [e.kind for e in out.events] == ["interruption"]
+    assert out.diagnostics["predictions"][0]["outcome"] == "audio ended before the prediction"
 
 
 def test_live_version_refuses_without_realtime_pacing():

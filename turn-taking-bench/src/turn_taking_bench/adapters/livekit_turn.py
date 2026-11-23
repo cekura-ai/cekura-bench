@@ -92,6 +92,7 @@ from typing import Any, Protocol
 import numpy as np
 
 from turn_taking_bench.adapters.cascade_flux import TURN_TAKING_BENCH_ROOT, Decimator
+from turn_taking_bench.author import service_bridge
 from turn_taking_bench.model import FRAME_S, Event
 
 MINI_MODEL_NAME = "livekit_turn_v1_1_mini"
@@ -496,6 +497,8 @@ class LiveKitTurn:
         self._predictions: list[dict[str, Any]] = []
         self._t_pushed = 0.0
         self._wall0: float | None = None
+        self._max_slip_ms = 0.0
+        self._slip_events = 0
 
     def push(self, frame: np.ndarray, t_end_s: float) -> list[Event]:
         if self._detector is None:
@@ -541,7 +544,13 @@ class LiveKitTurn:
             "vad_windows": self._vad.windows,
             "predictions": self._predictions,
             "agent_text": bool(self._lines),
+            **({"pacing": self._pacing()} if self.live else {}),
         }
+
+    def _pacing(self) -> dict[str, Any]:
+        void_ms = service_bridge.caller().VOID_SLIP_MS
+        return {"max_slip_ms": round(self._max_slip_ms, 2), "slip_events": self._slip_events,
+                "void_threshold_ms": void_ms, "pacing_void": self._max_slip_ms > void_ms}
 
     def _on_vad(self, ev: VadEvent) -> list[Event]:
         events: list[Event] = []
@@ -641,10 +650,16 @@ class LiveKitTurn:
                 self._detector.push(pcm[cut:], self._sample_rate)
 
     def _check_pacing(self, t_end_s: float) -> None:
+        """``cascade_flux``'s pacing: the push's lateness against the channel's
+        wall-clock schedule (origin = its first push) is recorded, and audio
+        running ahead of wall-clock time is refused."""
         now = time.monotonic()
         if self._wall0 is None:
             self._wall0 = now - t_end_s
         ahead = t_end_s - (now - self._wall0)
+        self._max_slip_ms = max(self._max_slip_ms, -ahead * 1000.0)
+        if -ahead * 1000.0 > service_bridge.caller().SLIP_WARN_MS:
+            self._slip_events += 1
         if ahead > float(self.config["max_ahead_s"]):
             raise RuntimeError(f"{CLOUD_MODEL_NAME} requires real-time pacing (run with --realtime): "
                                f"audio is {ahead:.2f}s ahead of wall-clock time")

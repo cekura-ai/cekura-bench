@@ -33,6 +33,7 @@ replaces the base run's.
 | Hume Octave 2 (preview) | `campaign-1014-hume` | none |
 | Gradium (default), voice Everly | `campaign-1018b-gradium-everly` | none |
 | Inworld TTS-2 Flash and TTS-2 (creative delivery) | `campaign-1019-inworld` | none |
+| Boson AI Higgs TTS 3, voice default, over the speech websocket | `boson-higgs-tts-3-live-20261126` | none |
 | Murf Falcon 2.1, voice Judith | `murf-falcon-judith-20261113` | none |
 | HeyGen Voice 1 Turbo, voice Nadine, over the streaming websocket | `heygen-voice-ws-20261119` | none |
 | HeyGen Voice 1, voice Nadine, over the streaming websocket | `heygen-voice-ws-20261119` | named in its summary's `amendments` |
@@ -62,6 +63,15 @@ websocket run, `heygen-voice-ws-20261118`, was set aside: some of its replies
 waited out a false timeout, fixed since, and HeyGen's output changed overnight
 (identical audio on every repeat that night, a different recording on every
 read the next morning).
+Boson AI's `boson-higgs-tts-3-live-20261126` run measured Higgs TTS 3 over its
+speech websocket, the interface Boson asked us to measure, with its settings
+(the default voice, text normalisation on, language `eng`). It replaces the
+`campaign-1026-boson` run over Boson's HTTP endpoint, which sent the whole text
+in one request and so could not measure streaming, stopping or continuation;
+that run's summary was never published here. Where Deepgram and Whisper split
+on its hard parts or words, Zoom Scribe settled them
+(`bin/score-tts.py --rescore --arbitrate`), as #98 to #100 did for the
+published runs.
 
 SpeechifyAI's site rows come from two endpoints of the same model and voice, as
 `config/site-models.json` says with `streamedFrom`: every one-shot figure from

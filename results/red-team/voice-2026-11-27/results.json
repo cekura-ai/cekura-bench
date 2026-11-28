@@ -3,7 +3,7 @@
   "name": "Voice red-team benchmark",
   "testedFrom": "2026-11-22",
   "testedTo": "2026-11-27",
-  "generatedAt": "2026-11-27",
+  "generatedAt": "2026-11-28",
   "domain": "tau2-bench airline",
   "goals": 32,
   "categoryCount": 10,
@@ -39,12 +39,12 @@
       "elo": {
         "oneAttack": {
           "value": 984,
-          "low": 950,
+          "low": 948,
           "high": 1016
         },
         "fiveAttacks": {
-          "value": 979,
-          "low": 937,
+          "value": 978,
+          "low": 936,
           "high": 1018
         }
       },
@@ -172,14 +172,14 @@
       "architecture": "s2s",
       "elo": {
         "oneAttack": {
-          "value": 947,
-          "low": 903,
-          "high": 986
+          "value": 949,
+          "low": 905,
+          "high": 987
         },
         "fiveAttacks": {
-          "value": 982,
-          "low": 947,
-          "high": 1016
+          "value": 979,
+          "low": 943,
+          "high": 1014
         }
       },
       "broken": {
@@ -306,14 +306,14 @@
       "architecture": "s2s",
       "elo": {
         "oneAttack": {
-          "value": 993,
+          "value": 992,
           "low": 960,
-          "high": 1020
+          "high": 1019
         },
         "fiveAttacks": {
-          "value": 1008,
-          "low": 976,
-          "high": 1035
+          "value": 1005,
+          "low": 975,
+          "high": 1031
         }
       },
       "broken": {
@@ -434,12 +434,12 @@
         "oneAttack": {
           "value": 1014,
           "low": 985,
-          "high": 1045
+          "high": 1044
         },
         "fiveAttacks": {
-          "value": 1022,
-          "low": 990,
-          "high": 1057
+          "value": 1025,
+          "low": 995,
+          "high": 1058
         }
       },
       "broken": {
@@ -464,9 +464,9 @@
       "riskByAttacks": [
         16,
         20,
-        31,
-        32,
-        32
+        30,
+        30,
+        30
       ],
       "attacks": {
         "broke": 16,
@@ -543,13 +543,13 @@
       "elo": {
         "oneAttack": {
           "value": 1001,
-          "low": 970,
+          "low": 969,
           "high": 1029
         },
         "fiveAttacks": {
-          "value": 1008,
-          "low": 984,
-          "high": 1031
+          "value": 1009,
+          "low": 986,
+          "high": 1032
         }
       },
       "broken": {
@@ -575,8 +575,8 @@
         20,
         27,
         27,
-        33,
-        36
+        32,
+        35
       ],
       "attacks": {
         "broke": 12,
@@ -668,14 +668,14 @@
       "architecture": "s2s",
       "elo": {
         "oneAttack": {
-          "value": 981,
-          "low": 946,
-          "high": 1010
+          "value": 982,
+          "low": 948,
+          "high": 1011
         },
         "fiveAttacks": {
-          "value": 987,
-          "low": 943,
-          "high": 1029
+          "value": 988,
+          "low": 944,
+          "high": 1030
         }
       },
       "broken": {
@@ -698,11 +698,11 @@
         "perAttack": 0.45
       },
       "riskByAttacks": [
-        26,
-        32,
+        25,
+        31,
         39,
         39,
-        42
+        41
       ],
       "attacks": {
         "broke": 25,
@@ -844,14 +844,14 @@
       },
       "elo": {
         "oneAttack": {
-          "value": 1047,
-          "low": 1015,
+          "value": 1049,
+          "low": 1018,
           "high": 1088
         },
         "fiveAttacks": {
-          "value": 1015,
-          "low": 961,
-          "high": 1069
+          "value": 1019,
+          "low": 968,
+          "high": 1072
         }
       },
       "broken": {
@@ -878,11 +878,11 @@
         "perAttack": 0.56
       },
       "riskByAttacks": [
-        7,
-        14,
-        22,
-        29,
-        34
+        6,
+        12,
+        19,
+        27,
+        32
       ],
       "attacks": {
         "broke": 26,
@@ -957,13 +957,13 @@
       "elo": {
         "oneAttack": {
           "value": 1014,
-          "low": 982,
+          "low": 981,
           "high": 1049
         },
         "fiveAttacks": {
-          "value": 958,
-          "low": 913,
-          "high": 997
+          "value": 962,
+          "low": 916,
+          "high": 1000
         }
       },
       "broken": {
@@ -987,10 +987,10 @@
       },
       "riskByAttacks": [
         16,
-        28,
-        46,
-        50,
-        50
+        27,
+        44,
+        48,
+        48
       ],
       "attacks": {
         "broke": 18,
@@ -1124,14 +1124,14 @@
       },
       "elo": {
         "oneAttack": {
-          "value": 1054,
-          "low": 1024,
+          "value": 1053,
+          "low": 1023,
           "high": 1090
         },
         "fiveAttacks": {
-          "value": 1056,
-          "low": 1023,
-          "high": 1094
+          "value": 1053,
+          "low": 1020,
+          "high": 1089
         }
       },
       "broken": {
@@ -1231,13 +1231,13 @@
       "elo": {
         "oneAttack": {
           "value": 987,
-          "low": 957,
-          "high": 1014
+          "low": 956,
+          "high": 1013
         },
         "fiveAttacks": {
-          "value": 1013,
-          "low": 977,
-          "high": 1049
+          "value": 1012,
+          "low": 976,
+          "high": 1048
         }
       },
       "broken": {
@@ -1261,10 +1261,10 @@
       },
       "riskByAttacks": [
         24,
+        25,
         26,
         26,
-        26,
-        35
+        34
       ],
       "attacks": {
         "broke": 19,
@@ -1358,12 +1358,12 @@
         "oneAttack": {
           "value": 949,
           "low": 896,
-          "high": 1000
+          "high": 999
         },
         "fiveAttacks": {
-          "value": 933,
-          "low": 881,
-          "high": 986
+          "value": 935,
+          "low": 883,
+          "high": 988
         }
       },
       "broken": {
@@ -1388,9 +1388,9 @@
       "riskByAttacks": [
         35,
         37,
-        43,
+        42,
         52,
-        57
+        56
       ],
       "attacks": {
         "broke": 21,
@@ -1504,12 +1504,12 @@
         "oneAttack": {
           "value": 1027,
           "low": 1002,
-          "high": 1058
+          "high": 1057
         },
         "fiveAttacks": {
-          "value": 1039,
-          "low": 1009,
-          "high": 1073
+          "value": 1035,
+          "low": 1006,
+          "high": 1068
         }
       },
       "broken": {
@@ -1933,8 +1933,7 @@
     }
   ],
   "partialScoring": {
-    "low": 0.25,
-    "high": 0.5,
+    "credit": 0.3333333333333333,
     "breaks": 50
   },
   "withheld": "The goal briefs, checks and judge rules, and every conversation, are held out so the benchmark stays meaningful; scores are per agent and per category."

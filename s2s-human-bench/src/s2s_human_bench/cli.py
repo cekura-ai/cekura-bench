@@ -53,6 +53,15 @@ def main() -> None:
     m = sub.add_parser("task-metric", help="Write the Cekura custom-code metric that scores the main task on the platform, built from tasks.py")
     m.add_argument("--out", type=Path, help="file to write (default: standard output)")
 
+    e = sub.add_parser(
+        "entity-metric",
+        help="Write the Cekura custom-code metric that scores the entity file's skill on the platform, built from entities.py"
+        " with the private entity file embedded (keep the output out of the repo)",
+    )
+    e.add_argument("--entities", type=Path, required=True, help="private per-scenario detail file, as for site-export --entities")
+    e.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="benchmark config (default: config/human-bench.json)")
+    e.add_argument("--out", type=Path, help="file to write (default: standard output)")
+
     args = parser.parse_args()
     if args.command == "site-export":
         from s2s_human_bench.site_export import run_site_export
@@ -62,6 +71,14 @@ def main() -> None:
         from s2s_human_bench.task_metric import metric_source
 
         source = metric_source()
+        if args.out:
+            args.out.write_text(source, encoding="utf-8")
+        else:
+            sys.stdout.write(source)
+    if args.command == "entity-metric":
+        from s2s_human_bench.entity_metric import metric_source as entity_metric_source
+
+        source = entity_metric_source(args.entities, args.config)
         if args.out:
             args.out.write_text(source, encoding="utf-8")
         else:

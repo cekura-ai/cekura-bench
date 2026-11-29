@@ -9,6 +9,7 @@ exported runs into the website's data files.
 | --- | --- |
 | `s2s-human-bench site-export` | Scores every call, rates the models and writes the website's data files: leaderboard, insights, reports, per-language view, per-skill view and reviewed example calls |
 | `s2s-human-bench task-metric` | Writes the Cekura custom-code metric that checks the main task on the platform, built from the scorer's own checker |
+| `s2s-human-bench entity-metric` | Writes the Cekura custom-code metric that scores entity capture on the platform, built from the scorer's own checker with the private entity file embedded; the output stays out of this repository |
 
 ## Scoring
 
@@ -46,7 +47,12 @@ holds none of them.
   (M/N, B/P/D) are a fail only if the tool carries the same letters, and any other wrong reading
   is a pass if the tool carries the right value and the caller did not give it again in between.
   See [`entities.py`](src/s2s_human_bench/entities.py). Without the flag the skill comes from
-  its platform metric.
+  its platform metric. `entity-metric` builds that metric from the same checker
+  ([`entity_metric.py`](src/s2s_human_bench/entity_metric.py)): it reads the scenario from the
+  test profile's `agent_dir`, the agent's own words from the run record or else the execution
+  log the platform passes for harness runs, and the transcript, so a rescored run gets the
+  verdict `--entities` would give. The details are private, so the built code is pasted into the
+  platform metric and its hash recorded, never committed.
 * **Pass**: call score of at least 80. **pass³**: the scenario passed in all three runs.
 * **ELO**: per scenario, a model's call score averaged over its runs; two models draw when
   their scores are within 5 points, otherwise the higher wins. Ranked models get

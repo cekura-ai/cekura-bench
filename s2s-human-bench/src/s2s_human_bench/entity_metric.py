@@ -16,10 +16,9 @@ an exported call, its ``call_additional_metadata.json`` and the ``--agent-logs``
 from __future__ import annotations
 
 import ast
-import json
 from pathlib import Path
-from typing import Any
 
+from s2s_human_bench.config import load_config
 from s2s_human_bench.entities import load_entities
 from s2s_human_bench.task_metric import _StripAnnotations
 
@@ -118,31 +117,14 @@ def _top_names(body: list[ast.stmt]) -> set[str]:
     return names
 
 
-def _skill_ids(config: dict[str, Any]) -> set[str]:
-    ids: set[str] = set()
-
-    def walk(value: Any) -> None:
-        if isinstance(value, dict):
-            if isinstance(value.get("id"), str) and "metric" in value:
-                ids.add(value["id"])
-            for item in value.values():
-                walk(item)
-        elif isinstance(value, list):
-            for item in value:
-                walk(item)
-
-    walk(config)
-    return ids
-
-
 def metric_source(entities_path: Path, config_path: Path | None = None) -> str:
     """The metric's code: the entity checker and the task helpers it uses, the entity file's details and the wrapper."""
-    config = json.loads((config_path or _DEFAULT_CONFIG).read_text(encoding="utf-8"))
-    details = load_entities(entities_path, _skill_ids(config)).details
+    cfg = load_config(config_path or _DEFAULT_CONFIG)
+    details = load_entities(entities_path, {s.id for s in cfg.skills}).details
     tasks, entities = _body("tasks.py"), _body("entities.py")
     renamer = _Rename(_top_names(tasks) & _top_names(entities))
     tree = ast.Module(body=[renamer.visit(node) for node in tasks] + entities, type_ignores=[])
     tree = ast.fix_missing_locations(_StripAnnotations().visit(tree))
-    inputs = config["inputs"]
+    inputs = cfg["inputs"]
     constants = f"\n\nENTITIES = {details!r}\nAGENT_PREFIX = {inputs['agentRolePrefix']!r}\nCALLER_PREFIX = {inputs['callerRolePrefix']!r}\n"
     return HEADER + "\n" + ast.unparse(tree) + constants + WRAPPER

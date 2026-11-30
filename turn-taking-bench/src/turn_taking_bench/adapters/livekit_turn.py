@@ -94,9 +94,11 @@ from typing import Any, Protocol
 
 import numpy as np
 
-from turn_taking_bench.adapters.cascade_flux import TURN_TAKING_BENCH_ROOT, Decimator
+from turn_taking_bench.adapters.cascade_flux import Decimator
+from turn_taking_bench.assets import TURN_TAKING_BENCH_ROOT, sha256_of
 from turn_taking_bench.author import service_bridge
 from turn_taking_bench.model import FRAME_S, Event
+from turn_taking_bench.s2s.credentials import dotenv_values
 
 MINI_MODEL_NAME = "livekit_turn_v1_1_mini"
 CLOUD_MODEL_NAME = "livekit_turn_v1_1"
@@ -161,19 +163,7 @@ def read_credentials(env_file: str | os.PathLike[str] | None) -> dict[str, str]:
     wanted = (*CREDENTIAL_NAMES, "LIVEKIT_INFERENCE_URL")
     environ = {name: os.environ[name].strip() for name in wanted if os.environ.get(name, "").strip()}
     path = Path(env_file) if env_file else TURN_TAKING_BENCH_ROOT / ".env"
-    from_file: dict[str, str] = {}
-    if path.is_file():
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if line.startswith("export "):
-                line = line[len("export "):].strip()
-            name, sep, raw = line.partition("=")
-            name, raw = name.strip(), raw.strip()
-            if sep and name in wanted:
-                if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
-                    raw = raw[1:-1]
-                if raw.strip():
-                    from_file[name] = raw.strip()
+    from_file = {k: v.strip() for k, v in dotenv_values(path).items() if k in wanted and v.strip()}
     found = {**environ, **from_file} if env_file else {**from_file, **environ}
     missing = [name for name in CREDENTIAL_NAMES if name not in found]
     if missing:
@@ -376,10 +366,13 @@ class VadLoop:
         self.min_speech_s, self.min_silence_s = float(min_speech_s), float(min_silence_s)
         self.pending = np.zeros(0, dtype=np.int16)
         self.windows = 0
-        self.t = 0.0
         self.speaking = False
         self.speech_acc = 0.0
         self.silence_acc = 0.0
+
+    @property
+    def t(self) -> float:
+        return self.windows * WINDOW_S
 
     def push(self, pcm: np.ndarray) -> list[VadEvent]:
         audio = self.resample(pcm) if self.resample is not None else pcm
@@ -389,7 +382,6 @@ class VadLoop:
             window, self.pending = self.pending[:VAD_WINDOW], self.pending[VAD_WINDOW:]
             p = self.predict(np.ascontiguousarray(window, dtype=np.int16))
             self.windows += 1
-            self.t = self.windows * WINDOW_S
             events.append(VadEvent("done", self.t, raw_silence=self.silence_acc, raw_speech=self.speech_acc))
             if p >= self.activation or (self.speaking and p > self.deactivation):
                 self.speech_acc += WINDOW_S
@@ -548,8 +540,7 @@ class LiveKitTurn:
         events: list[Event] = []
         if ev.kind == "done":
             if ev.raw_speech > 0.0 and self._speaking and self._pending is not None:
-                self._pending[1]["outcome"] = "cancelled (speech)"
-                self._pending = None
+                self._drop_pending()
                 self._detector.cancel()
             if ev.raw_silence >= PREDICT_SILENCE_S and self._speaking and self._pending is None:
                 self._request(ev.t)
@@ -560,8 +551,7 @@ class LiveKitTurn:
                 self._detector.start_of_turn(max(0.0, self._t_pushed - (ev.t - ev.duration)))
             self._speaking = True
             if self._pending is not None:
-                self._pending[1]["outcome"] = "cancelled (speech)"
-                self._pending = None
+                self._drop_pending()
             self._detector.cancel()
             if self._wait is not None:
                 self._wait.record["outcome"] = "user resumed"
@@ -595,8 +585,9 @@ class LiveKitTurn:
         self._predictions.append(record)
         self._pending = (self._detector.request(text), record)
 
-    def _timeout_left(self, wait: _Wait, t_now: float) -> float:
-        return float(self.config["prediction_timeout_s"]) - (t_now - wait.eos_s)
+    def _drop_pending(self) -> None:
+        self._pending[1]["outcome"] = "cancelled (speech)"
+        self._pending = None
 
     def _decide(self, wait: _Wait, prediction: Prediction | None, t_arrived: float) -> None:
         delay = float(self.config["min_delay"])
@@ -625,7 +616,7 @@ class LiveKitTurn:
             prediction = self._detector.result(wait.handle, 0)
             if prediction is not None:
                 self._decide(wait, prediction, t_heard)
-            elif self._timeout_left(wait, t_heard) <= 0:
+            elif t_heard - wait.eos_s >= float(self.config["prediction_timeout_s"]):
                 self._decide(wait, None, t_heard)
         if wait.commit_s is None or wait.commit_s > min(t_vad, t_heard):
             return []
@@ -669,6 +660,15 @@ def _ms(seconds: float | None) -> float | None:
     return None if seconds is None else round(seconds * 1000.0, 1)
 
 
+def resolve_dataset(config: dict[str, Any], dataset_dir: Path | None) -> dict[str, Any]:
+    """``agent_text="dataset"`` becomes the ``ground_truth.json`` of the run's dataset directory."""
+    if config.get("agent_text") != "dataset":
+        return config
+    if dataset_dir is None:
+        raise ValueError("agent_text=dataset needs a local dataset (run --dataset <dir>)")
+    return {**config, "agent_text": str(Path(dataset_dir) / "ground_truth.json")}
+
+
 def build(config: dict[str, Any]) -> LiveKitTurn:
     unknown = set(config) - set(DEFAULT_CONFIG)
     if unknown:
@@ -699,15 +699,13 @@ def provenance(config: dict[str, Any]) -> dict[str, Any]:
         except metadata.PackageNotFoundError:
             info["libraries"][name] = None
     try:
-        import hashlib
-
         from livekit import local_inference
 
         native = sorted(Path(local_inference.__file__).parent.glob("_native*"))
         native = [p for p in native if p.suffix in (".so", ".pyd", ".dylib")]
         if native:
             info["native_library"] = {"file": native[0].name,
-                                      "sha256": hashlib.sha256(native[0].read_bytes()).hexdigest()}
+                                      "sha256": sha256_of(native[0])}
     except ImportError:
         info["native_library"] = None
     return info

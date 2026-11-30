@@ -333,10 +333,8 @@ class FakeStream:
 def sdk_detector(stream: FakeStream) -> SdkDetector:
     detector = SdkDetector.__new__(SdkDetector)
     detector.version, detector._http, detector._credentials = "v1", None, {}
-    detector._key, detector._secrets = "key-not-real", ["key-not-real", "secret-not-real"]
-    detector._loop = asyncio.new_event_loop()
-    detector._thread = threading.Thread(target=detector._loop.run_forever, daemon=True)
-    detector._thread.start()
+    detector._secrets = ["key-not-real", "secret-not-real"]
+    detector._start_loop()
     detector._stream, detector.detector = stream, SimpleNamespace(model=stream.model)
     return detector
 
@@ -581,7 +579,6 @@ class FakeInference:
         return ws
 
     def start(self) -> str:
-        import threading
 
         from aiohttp import web
 

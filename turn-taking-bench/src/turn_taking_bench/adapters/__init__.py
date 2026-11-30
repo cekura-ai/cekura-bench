@@ -27,6 +27,11 @@ MODELS: dict[str, tuple[ModelFactory, dict[str, Any]]] = {
     **{f"{s2s.MODEL_PREFIX}{provider}": (s2s.build, s2s.default_config(provider)) for provider in s2s.S2S_PROVIDERS},
 }
 
+CONFIG_RESOLVERS: dict[str, Callable[[dict[str, Any], Path | None], dict[str, Any]]] = {
+    livekit_turn.MINI_MODEL_NAME: livekit_turn.resolve_dataset,
+    livekit_turn.CLOUD_MODEL_NAME: livekit_turn.resolve_dataset,
+}
+
 ASSETS: dict[str, list[assets.Asset]] = {
     "smart_turn_v3": smart_turn_v3.ASSETS,
 }
@@ -52,17 +57,14 @@ def model_names() -> list[str]:
 
 def resolve_config(name: str, overrides: dict[str, Any] | None = None,
                    dataset_dir: Path | None = None) -> dict[str, Any]:
-    """The model's default config with `overrides` applied; unknown names fail.
-    ``agent_text="dataset"`` becomes the ``ground_truth.json`` of ``dataset_dir``."""
+    """The model's default config with `overrides` applied, then the model's
+    resolver (if any) given the run's local dataset directory; unknown names fail."""
     if name not in MODELS:
         raise KeyError(f"unknown model {name!r}; known: {', '.join(model_names())}")
     config = dict(MODELS[name][1])
     config.update(overrides or {})
-    if config.get("agent_text") == "dataset":
-        if dataset_dir is None:
-            raise ValueError("agent_text=dataset needs a local dataset (run --dataset <dir>)")
-        config["agent_text"] = str(Path(dataset_dir) / "ground_truth.json")
-    return config
+    resolver = CONFIG_RESOLVERS.get(name)
+    return resolver(config, dataset_dir) if resolver else config
 
 
 def build_model(name: str, config: dict[str, Any]) -> TurnModel:

@@ -684,5 +684,15 @@
     "languages": "human-bench-languages.json",
     "skills": "human-bench-skills.json",
     "examples": "human-bench-examples.json"
+  },
+  "callerCheck": {
+    "callerEndReasons": ["Testing agent-ended-call"],
+    "agentSilenceEndReasons": ["Main agent-silence-timed-out"],
+    "earlyEndSeconds": 150,
+    "stuckPrompts": 3,
+    "stillTherePrompt": "are you still there|are you there\\?|¿sigue ah[ií]|sigues ah[ií]",
+    "goodbye": "\\b(bye|goodbye|good-bye|take care|have a (good|great|nice|wonderful|lovely) \\w+|that'?s all|that is all|adi[oó]s|chao|ciao|hasta luego|eso es todo|alvida)\\b",
+    "handOff": "\\b(transferring|connecting) you\\b|\\bput(ting)? you through\\b|\\bI(?:'ll| will| am going to)? transfer you\\b|\\btransfer(ring)? you now\\b|\\ble (transfiero|paso con|comunico)\\b",
+    "harnessRunTypes": ["Pipecat"]
   }
 }

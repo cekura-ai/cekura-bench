@@ -9,6 +9,8 @@ exported runs into the website's data files.
 | --- | --- |
 | `s2s-human-bench site-export` | Scores every call, rates the models and writes the website's data files: leaderboard, insights, reports, per-language view, per-skill view and reviewed example calls |
 | `s2s-human-bench task-metric` | Writes the Cekura custom-code metric that checks the main task on the platform, built from the scorer's own checker |
+| `s2s-human-bench entity-metric` | Writes the Cekura custom-code metric that scores entity capture on the platform, built from the scorer's own checker with the private entity file embedded; the output stays out of this repository |
+| `s2s-human-bench caller-check` | After a run, lists the calls where the test itself went wrong, for a person to decide which to re-run (see [After-run check](#after-run-check)) |
 
 ## Scoring
 
@@ -46,7 +48,12 @@ holds none of them.
   (M/N, B/P/D) are a fail only if the tool carries the same letters, and any other wrong reading
   is a pass if the tool carries the right value and the caller did not give it again in between.
   See [`entities.py`](src/s2s_human_bench/entities.py). Without the flag the skill comes from
-  its platform metric.
+  its platform metric. `entity-metric` builds that metric from the same checker
+  ([`entity_metric.py`](src/s2s_human_bench/entity_metric.py)): it reads the scenario from the
+  test profile's `agent_dir`, the agent's own words from the run record or else the execution
+  log the platform passes for harness runs, and the transcript, so a rescored run gets the
+  verdict `--entities` would give. The details are private, so the built code is pasted into the
+  platform metric and its hash recorded, never committed.
 * **Pass**: call score of at least 80. **pass³**: the scenario passed in all three runs.
 * **ELO**: per scenario, a model's call score averaged over its runs; two models draw when
   their scores are within 5 points, otherwise the higher wins. Ranked models get
@@ -103,3 +110,26 @@ repository.
 ```sh
 uv run --locked pytest
 ```
+
+## After-run check
+
+```sh
+uv run --locked s2s-human-bench caller-check --runs <exported calls> --clips <scenario_clips.json> --out <report.md>
+```
+
+It reads every `run.json` under `--runs` (the platform's record of one call, as the run-set export saves it) and
+lists, per run set, the calls where the test broke rather than the model:
+
+* **The caller hung up early:** it ended the call in the first 150 s without a scripted ending. Its last line is none
+  of the lines the script ends the call with (clip texts from `--clips`), and nobody said goodbye or announced a
+  transfer.
+* **The caller got stuck:** 3 or more times, it asked whether the agent was still there instead of answering the
+  agent's question. A prompt after the caller's own answer does not count: there the agent went quiet.
+* **The agent stopped responding:** the platform ended the call on silence, with the caller's last line unanswered.
+* **The simulation health check failed.**
+* **The harness record is off:** a harness run has no harness record, ran a definition other than the one its test
+  profile names, or has an agent commit missing or different from the rest of its run set.
+
+It never reads the model's verdicts; the only metric it reads is the health check, which is about the call. It changes
+nothing and re-runs nothing: a person reads the list and decides. The settings are the config's `callerCheck` block.
+The report quotes call lines, so keep it out of this repository.

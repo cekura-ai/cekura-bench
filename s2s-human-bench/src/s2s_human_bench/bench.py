@@ -5,7 +5,8 @@ from __future__ import annotations
 import statistics
 from collections import Counter
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 
 from s2s_human_bench import rating
@@ -26,18 +27,21 @@ class Entry:
 
 
 def load_bench(cfg: Config, root: Path, exclude_unhealthy: bool = False) -> list[Entry]:
-    """Models with at least ``minRuns`` usable runs, in config order: pass³ and ELO need every run."""
+    """Models with at least ``minRuns`` usable runs, in config order: pass³ and ELO need every run. A platform-only row
+    is scored without the task file, entity file and agent logs, and every call it uses must carry the platform's own
+    verdicts."""
     out = []
     for model in cfg.models:
         runs = model_runs(cfg, model, root)
         if len(runs) >= cfg["inputs"]["minRuns"]:
-            loaded = [load_run(cfg, r, exclude_unhealthy) for r in runs]
+            row_cfg = replace(cfg, tasks=None, entities=None, agent_logs=None) if model.platform_only else cfg
+            load = partial(load_run, row_cfg, exclude_unhealthy=exclude_unhealthy, platform_only=model.platform_only)
+            loaded = [load(r) for r in runs]
             for agent, codes in model.swaps:
                 other = swap_runs(cfg, agent, codes, root)
                 # Run i takes the swapped scenarios from the other agent's run i; runs without a partner are dropped.
                 loaded = [
-                    {**{k: c for k, c in mine.items() if k not in codes}, **{k: c for k, c in load_run(cfg, theirs, exclude_unhealthy).items() if k in codes}}
-                    for mine, theirs in zip(loaded, other, strict=False)
+                    {**{k: c for k, c in mine.items() if k not in codes}, **load(theirs, codes=codes)} for mine, theirs in zip(loaded, other, strict=False)
                 ]
             if len(loaded) >= cfg["inputs"]["minRuns"]:
                 out.append(Entry(model, loaded))

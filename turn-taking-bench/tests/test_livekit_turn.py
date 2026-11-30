@@ -18,6 +18,7 @@ import pytest
 
 from turn_taking_bench.adapters import build_model, livekit_turn, model_names, resolve_config
 from turn_taking_bench.adapters.livekit_turn import WINDOW_S, LiveKitTurn, Prediction, SdkDetector
+from turn_taking_bench import runner
 from turn_taking_bench.runner import stream_speaker
 
 SR = 16_000
@@ -242,10 +243,32 @@ def test_live_host_pacing_slip_is_recorded_and_voids_past_threshold():
     assert "pacing" not in run(FakeDetector([]), samples).diagnostics
 
 
+class ArrivesWhileWaitedFor(FakeDetector):
+    def result(self, handle, timeout_s):
+        if timeout_s:
+            return Prediction(probability=0.9, threshold=THRESHOLD)
+        return super().result(handle, timeout_s)
+
+
 def test_live_end_of_audio_forces_no_turn_end():
-    out = run(FakeDetector([0.9], arrive_after=1000), audio(2.6, SPEECH), version="v1", max_ahead_s=1e9)
-    assert [e.kind for e in out.events] == ["interruption"]
-    assert out.diagnostics["predictions"][0]["outcome"] == "audio ended before the prediction"
+    for detector in (FakeDetector([0.9], arrive_after=1000), ArrivesWhileWaitedFor([0.9], arrive_after=1000)):
+        out = run(detector, audio(2.6, SPEECH), version="v1", max_ahead_s=1e9)
+        assert [e.kind for e in out.events] == ["interruption"]
+        assert out.diagnostics["predictions"][0]["outcome"] == "audio ended before the prediction"
+
+
+def test_mini_waits_a_bounded_time_for_its_prediction():
+    class Lost(FakeDetector):
+        timeouts: list = []
+
+        def result(self, handle, timeout_s):
+            self.timeouts.append(timeout_s)
+            return super().result(handle, timeout_s)
+
+    detector = Lost([None])
+    with pytest.raises(RuntimeError, match="not returned within"):
+        run(detector, audio(4.0, SPEECH))
+    assert detector.timeouts and all(t is not None for t in detector.timeouts) and detector.closed
 
 
 def test_live_version_refuses_without_realtime_pacing():
@@ -360,14 +383,24 @@ def test_sdk_errors_never_carry_the_key_or_the_secret(monkeypatch):
 def test_agent_text_dataset_reads_the_ground_truth_of_the_run_dataset(tmp_path, monkeypatch):
     truth = {"c2": {"items": [{"channel": 2, "kind": "turn", "end_s": 0.4, "text": "How can I help?", "segments": []}]}}
     (tmp_path / "ground_truth.json").write_text(json.dumps(truth), encoding="utf-8")
-    monkeypatch.setattr("sys.argv", ["turn-taking-bench", "run", "--model", "livekit_turn_v1_1", "--realtime",
-                                     "--dataset", str(tmp_path), "--out", "x"])
+    monkeypatch.setattr("sys.argv", ["turn-taking-bench", "run", "--dataset", "elsewhere"])
+    resolved = []
+
+    def stop_at_split(dataset_dir):
+        raise LookupError(dataset_dir)
+
+    monkeypatch.setattr(runner, "resolve_config", lambda *a: resolved.append(resolve_config(*a)) or resolved[-1])
+    monkeypatch.setattr(runner, "local_split", stop_at_split)
+    with pytest.raises(LookupError):
+        runner.run_benchmark(model_name=livekit_turn.CLOUD_MODEL_NAME, out=tmp_path / "out", dataset_dir=tmp_path,
+                             config_overrides={"agent_text": "dataset", "max_ahead_s": 1e9})
+    (config,) = resolved
+    assert config["agent_text"] == str(tmp_path / "ground_truth.json")
     detector = FakeDetector([0.9])
-    run(detector, audio(4.0, SPEECH), conversation=("c2", 1), agent_text="dataset", version="v1", max_ahead_s=1e9)
+    run(detector, audio(4.0, SPEECH), conversation=("c2", 1), **config)
     assert detector.requests == ["How can I help?"]
-    assert livekit_turn.run_dataset_truth(["run", f"--dataset={tmp_path}"]) == tmp_path / "ground_truth.json"
-    with pytest.raises(RuntimeError, match="--dataset"):
-        livekit_turn.run_dataset_truth(["run", "--split", "dev"])
+    with pytest.raises(ValueError, match="--dataset"):
+        resolve_config(livekit_turn.CLOUD_MODEL_NAME, {"agent_text": "dataset"})
 
 
 def test_config_and_registry():
@@ -398,6 +431,13 @@ def test_credentials_from_env_file_never_leak(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="LIVEKIT_API_SECRET not set") as error:
         livekit_turn.read_credentials(env)
     assert "key-not-real" not in str(error.value)
+
+    env.write_text("LIVEKIT_API_KEY=file-key\nLIVEKIT_API_SECRET=file-secret\n", encoding="utf-8")
+    monkeypatch.setenv("LIVEKIT_API_KEY", "shell-key")
+    monkeypatch.setenv("LIVEKIT_API_SECRET", "shell-secret")
+    assert livekit_turn.read_credentials(env)["LIVEKIT_API_KEY"] == "file-key"
+    monkeypatch.setattr(livekit_turn, "TURN_TAKING_BENCH_ROOT", tmp_path)
+    assert livekit_turn.read_credentials(None)["LIVEKIT_API_KEY"] == "shell-key"
 
 
 # ---- the SDK-backed path (needs `uv sync --extra livekit-turn` and real speech) --------

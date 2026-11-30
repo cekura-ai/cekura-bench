@@ -8,6 +8,7 @@ An adapter module may also define ``ASSETS`` (pinned downloads that
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from turn_taking_bench import assets, s2s
@@ -49,12 +50,18 @@ def model_names() -> list[str]:
     return sorted(MODELS)
 
 
-def resolve_config(name: str, overrides: dict[str, Any] | None = None) -> dict[str, Any]:
-    """The model's default config with `overrides` applied; unknown names fail."""
+def resolve_config(name: str, overrides: dict[str, Any] | None = None,
+                   dataset_dir: Path | None = None) -> dict[str, Any]:
+    """The model's default config with `overrides` applied; unknown names fail.
+    ``agent_text="dataset"`` becomes the ``ground_truth.json`` of ``dataset_dir``."""
     if name not in MODELS:
         raise KeyError(f"unknown model {name!r}; known: {', '.join(model_names())}")
     config = dict(MODELS[name][1])
     config.update(overrides or {})
+    if config.get("agent_text") == "dataset":
+        if dataset_dir is None:
+            raise ValueError("agent_text=dataset needs a local dataset (run --dataset <dir>)")
+        config["agent_text"] = str(Path(dataset_dir) / "ground_truth.json")
     return config
 
 

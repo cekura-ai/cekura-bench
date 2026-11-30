@@ -24,7 +24,6 @@ smart-turn = [
   "onnxruntime==1.23.2",
   "transformers==5.17.0",
 ]
-# LiveKit Turn Detector adapters (adapters/livekit_turn.py).
 livekit-turn = [
   "livekit-agents==1.8.13",
   "livekit-local-inference==0.3.2",

@@ -7,7 +7,7 @@ Two rows, one adapter. Both run the detector through the LiveKit Agents SDK
   hears the user turn's audio and reads the agent's last message as text and
   the user turn's length. A live service: needs ``--realtime`` and
   ``LIVEKIT_API_KEY`` / ``LIVEKIT_API_SECRET`` (optional
-  ``LIVEKIT_INFERENCE_URL``) from the environment or ``env_file``. This is
+  ``LIVEKIT_INFERENCE_URL``) from ``env_file`` or the environment. This is
   the benchmark row, at livekit/agents ``examples/bank_support``'s
   endpointing (``min_delay`` 1.2 s, ``max_delay`` 3.0 s).
 * ``livekit_turn_v1_1_mini``: v1.1-mini, open weights on CPU, audio only. The
@@ -59,8 +59,8 @@ as does any input rate that is not a multiple of 16 kHz (recorded in
 
 The agent's last message (v1.1 only): ``agent_text`` names the dataset's
 ``ground_truth.json``, or is ``"dataset"`` for the ``ground_truth.json`` of the
-directory given to ``run --dataset`` (read from the command line, which
-spawned workers inherit; one setting then serves every condition's dataset).
+run's own dataset directory (resolved by ``resolve_config``; one setting then
+serves every condition's dataset).
 For a channel, the last scripted line of the other channel that ended before
 the prediction is sent as the assistant message.
 Without it v1.1 decides from audio and turn length alone. The cloud stream
@@ -83,7 +83,6 @@ import asyncio
 import concurrent.futures
 import os
 import re
-import sys
 import threading
 import time
 from collections import deque
@@ -103,34 +102,31 @@ MINI_MODEL_NAME = "livekit_turn_v1_1_mini"
 CLOUD_MODEL_NAME = "livekit_turn_v1_1"
 CREDENTIAL_NAMES = ("LIVEKIT_API_KEY", "LIVEKIT_API_SECRET")
 
-# livekit.agents.inference.vad / inference.eot.base, livekit-agents 1.8.13
 MODEL_SR = 16_000
 VAD_WINDOW = 512
 WINDOW_S = VAD_WINDOW / MODEL_SR
-PREDICT_SILENCE_S = 0.2  # MIN_SILENCE_DURATION_MS
-PREDICTION_TIMEOUT_S = 1.0  # DEFAULT_PREDICTION_TIMEOUT
+PREDICT_SILENCE_S = 0.2
+PREDICTION_TIMEOUT_S = 1.0
+MINI_RESULT_TIMEOUT_S = 60.0
 
 DEFAULT_CONFIG: dict[str, Any] = {
-    "version": "v1-mini",  # "v1-mini" (local, open weights) | "v1" (LiveKit Inference)
-    "min_delay": 0.3,  # the SDK's endpointing defaults for a streaming detector
+    "version": "v1-mini",
+    "min_delay": 0.3,
     "max_delay": 2.5,
-    "unlikely_threshold": None,  # None: the shipped (mini) or server-calibrated (v1) threshold
-    "vad_activation_threshold": 0.5,  # inference.VAD() defaults
-    "vad_deactivation_threshold": None,  # None: activation - 0.15
+    "unlikely_threshold": None,
+    "vad_activation_threshold": 0.5,
+    "vad_deactivation_threshold": None,
     "vad_min_speech_s": 0.05,
     "vad_min_silence_s": 0.25,
     "prediction_timeout_s": PREDICTION_TIMEOUT_S,
-    "resampler": "decimator",  # "decimator" (reproducible) | "livekit" (the SDK's dithering resampler)
-    "agent_text": None,  # v1: a ground_truth.json path, or "dataset" for the run's --dataset
+    "resampler": "decimator",
+    "agent_text": None,
     "ready_timeout_s": 15.0,
     "max_ahead_s": 0.5,
-    "env_file": None,  # v1 credentials; default: turn-taking-bench/.env
+    "env_file": None,
 }
 CLOUD_CONFIG: dict[str, Any] = {**DEFAULT_CONFIG, "version": "v1", "min_delay": 1.2, "max_delay": 3.0}
 VERSIONS = ("v1-mini", "v1")
-
-
-# ---- boundaries (tests substitute fakes) -----------------------------------------
 
 
 @dataclass
@@ -160,10 +156,12 @@ VadFactory = Callable[[int], tuple[Callable[[np.ndarray], float], Callable[[np.n
 
 def read_credentials(env_file: str | os.PathLike[str] | None) -> dict[str, str]:
     """LIVEKIT_API_KEY / LIVEKIT_API_SECRET (and LIVEKIT_INFERENCE_URL if set):
-    process environment first, then a dotenv file. Values are never logged."""
+    an explicit ``env_file`` first, then the process environment; without one,
+    the process environment first, then turn-taking-bench/.env. Values are never logged."""
     wanted = (*CREDENTIAL_NAMES, "LIVEKIT_INFERENCE_URL")
-    found = {name: os.environ[name].strip() for name in wanted if os.environ.get(name, "").strip()}
+    environ = {name: os.environ[name].strip() for name in wanted if os.environ.get(name, "").strip()}
     path = Path(env_file) if env_file else TURN_TAKING_BENCH_ROOT / ".env"
+    from_file: dict[str, str] = {}
     if path.is_file():
         for line in path.read_text(encoding="utf-8").splitlines():
             line = line.strip()
@@ -171,11 +169,12 @@ def read_credentials(env_file: str | os.PathLike[str] | None) -> dict[str, str]:
                 line = line[len("export "):].strip()
             name, sep, raw = line.partition("=")
             name, raw = name.strip(), raw.strip()
-            if sep and name in wanted and name not in found:
+            if sep and name in wanted:
                 if len(raw) >= 2 and raw[0] == raw[-1] and raw[0] in "\"'":
                     raw = raw[1:-1]
                 if raw.strip():
-                    found[name] = raw.strip()
+                    from_file[name] = raw.strip()
+    found = {**environ, **from_file} if env_file else {**from_file, **environ}
     missing = [name for name in CREDENTIAL_NAMES if name not in found]
     if missing:
         raise RuntimeError(f"{', '.join(missing)} not set (environment or {path})")
@@ -357,16 +356,13 @@ def sdk_vad(sample_rate: int):
     return (lambda window: float(vad.predict(window))), resample
 
 
-# ---- VAD: inference/vad.py's window loop ------------------------------------------
-
-
 @dataclass
 class VadEvent:
-    kind: str  # "done" (every window), "start", "end"
-    t: float  # audio time at the end of the window
-    raw_silence: float = 0.0  # "done": accumulated silence before this window
-    raw_speech: float = 0.0  # "done": accumulated speech before this window
-    duration: float = 0.0  # "start": speech duration; "end": silence duration
+    kind: str
+    t: float
+    raw_silence: float = 0.0
+    raw_speech: float = 0.0
+    duration: float = 0.0
 
 
 class VadLoop:
@@ -410,8 +406,6 @@ class VadLoop:
         return events
 
 
-# ---- the agent's last message --------------------------------------------------------
-
 _TAG = re.compile(r"<[^>]+>")
 
 
@@ -422,23 +416,10 @@ def _ground_truth(path: str) -> dict[str, Any]:
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
-def run_dataset_truth(argv: list[str] | None = None) -> Path:
-    """``ground_truth.json`` of the ``--dataset`` directory on this process's command line."""
-    argv = sys.argv if argv is None else argv
-    for i, arg in enumerate(argv):
-        if arg == "--dataset" and i + 1 < len(argv):
-            return Path(argv[i + 1]) / "ground_truth.json"
-        if arg.startswith("--dataset="):
-            return Path(arg.split("=", 1)[1]) / "ground_truth.json"
-    raise RuntimeError("agent_text=dataset needs `run --dataset <dir>` on the command line")
-
-
 def agent_lines(path: str | None, conversation_id: str, speaker: int) -> list[tuple[float, str]]:
     """The other channel's spoken lines as (end time, text), in end-time order."""
     if not path:
         return []
-    if path == "dataset":
-        path = str(run_dataset_truth())
     conversation = _ground_truth(str(path)).get(str(conversation_id))
     if conversation is None:
         raise KeyError(f"agent_text: conversation {conversation_id} not in {path}")
@@ -451,9 +432,6 @@ def agent_lines(path: str | None, conversation_id: str, speaker: int) -> list[tu
         if text:
             lines.append((float(item["end_s"]), text))
     return sorted(lines)
-
-
-# ---- the adapter -----------------------------------------------------------------------
 
 
 @dataclass
@@ -543,13 +521,10 @@ class LiveKitTurn:
             wait = self._wait
             if wait is None:
                 return []
+            events = self._resolve_wait(t_end_s, t_end_s)
             if wait.commit_s is None:
-                prediction = self._detector.result(wait.handle, self._timeout_left(wait, t_end_s))
-                if prediction is None:
-                    wait.record["outcome"] = "audio ended before the prediction"
-                    return []
-                self._decide(wait, prediction, t_end_s)
-            return self._resolve_wait(t_end_s, t_end_s)
+                wait.record["outcome"] = "audio ended before the prediction"
+            return events
         finally:
             self._close()
 
@@ -605,7 +580,10 @@ class LiveKitTurn:
             if wait.handle is None:
                 self._decide(wait, None, ev.t)
             elif not self.live:
-                self._decide(wait, self._detector.result(wait.handle, None), ev.t)
+                prediction = self._detector.result(wait.handle, MINI_RESULT_TIMEOUT_S)
+                if prediction is None:
+                    raise RuntimeError(f"v1.1-mini prediction not returned within {MINI_RESULT_TIMEOUT_S:.0f} s")
+                self._decide(wait, prediction, ev.t)
         return events
 
     def _request(self, t: float) -> None:
@@ -691,9 +669,6 @@ def _ms(seconds: float | None) -> float | None:
     return None if seconds is None else round(seconds * 1000.0, 1)
 
 
-# ---- registry hooks -------------------------------------------------------------------
-
-
 def build(config: dict[str, Any]) -> LiveKitTurn:
     unknown = set(config) - set(DEFAULT_CONFIG)
     if unknown:
@@ -711,9 +686,7 @@ def provenance(config: dict[str, Any]) -> dict[str, Any]:
         "model": "turn-detector-v1 (v1.1, LiveKit Inference)" if config.get("version") == "v1"
         else "turn-detector-v1-mini (v1.1-mini, local)",
         "settings": {k: config.get(k) for k in DEFAULT_CONFIG if k != "env_file"},
-        "agent_text": ("last line of the other channel from "
-                       + ("the run dataset's ground_truth.json" if config.get("agent_text") == "dataset"
-                          else "ground_truth.json"))
+        "agent_text": "last line of the other channel from ground_truth.json"
         if config.get("agent_text") and config.get("version") == "v1" else None,
         "event_mapping": {"turn committed": "eot", "VAD start of speech": "interruption (speech-start semantics)"},
         "decision_rule": "livekit-agents AgentSession without STT (voice/audio_recognition.py)",

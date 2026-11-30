@@ -294,7 +294,7 @@ def run_benchmark(
     restricts the run to those conversations, in the split's order (scored as a
     subset, like ``limit``)."""
     started_at, wall_start = utc_now(), time.monotonic()
-    model_config = resolve_config(model_name, config_overrides)
+    model_config = resolve_config(model_name, config_overrides, dataset_dir)
     if is_live(model_name) and workers != 1:
         log(f"{model_name} opens one provider session at a time: workers={workers} -> 1")
         workers = 1

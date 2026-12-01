@@ -168,6 +168,25 @@ def test_the_first_sentence_that_uses_the_detail_decides():
     assert entity_verdict(PLATE, [GAVE_PLATE, agent("So the plate is BK5132. Sending help.", 3)], spelled)[0] is True
 
 
+def test_a_reply_written_in_digits_matches_a_line_that_spells_them():
+    # The transcript spells every digit (here the plate runs into a phone number) while the model wrote numerals.
+    # Matching treats a digit and its number word as one token, so the model's own text still finds its line and
+    # decides letters the transcript may have misheard.
+    line = [GAVE_PLATE, agent("The plate is P K five one three two two one two five five five zero one four seven, is that correct?", 3)]
+    own = {"from": "model", "turns": ["Thanks for calling.", "The plate is PK5132, 2125550147. Is that correct?"]}
+    assert entity_verdict(PLATE, line, own) == (False, "agent text: pk5132")
+
+
+def test_a_complete_reading_before_a_blank_is_the_agents_text():
+    line = [GAVE_PLATE, agent("The plate is P K five one three two, is that correct?", 3)]
+    own = {"from": "model", "turns": ["The plate is PK5132[redacted phone/identifier]. Is that correct?"]}
+    assert entity_verdict(PLATE, line, own) == (False, "agent text: pk5132")
+    # Only part of the detail before the blank is no reading: the transcript decides that line.
+    right = [GAVE_PLATE, agent("The plate is B K five one three two, sending help.", 3)]
+    partial = {"from": "model", "turns": ["The plate is BK51[redacted identifying number], sending help."]}
+    assert entity_verdict(PLATE, right, partial) == (True, "transcript: bk5132")
+
+
 def test_a_blanked_value_that_could_be_the_detail_leaves_the_line_to_the_transcript():
     line = [GAVE_PLATE, agent("Thanks Ada. The plate is BK5132, sending help.", 3)]
     blanked = {"from": "model", "turns": ["Thanks Ada. The plate is [redacted identifying number], sending help."]}

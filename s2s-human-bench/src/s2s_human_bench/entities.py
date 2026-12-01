@@ -406,8 +406,13 @@ def _tool_use(spec: dict[str, Any], entry: dict[str, Any]) -> tuple[bool, str] |
     return None
 
 
+_DIGIT_WORDS = {w: str(i) for i, w in enumerate("zero one two three four five six seven eight nine".split())}
+
+
 def _words(text: str) -> set[str]:
-    return set(re.findall(r"[a-z]+", text.lower()))
+    """Tokens for matching a reply to a transcript line. A digit and its number word are one token, so a reply the
+    model wrote as 'BK5132' matches a line transcribed as 'B K five one three two'."""
+    return {_DIGIT_WORDS.get(t, t) for t in re.findall(r"[a-z]+|\d", text.lower())}
 
 
 def _sentences(text: str) -> list[str]:
@@ -424,7 +429,8 @@ def _sentences(text: str) -> list[str]:
 def _own_text_attempt(spec: dict[str, Any], line: str, turns: list[str], turn_words: list[set[str]]) -> tuple[bool, str] | None:
     """The detail as the agent's own text has it, for the reply that best matches a transcript line: its first
     sentence that uses the detail. None when no reply matches, or a blanked value that could be the detail comes
-    first (the transcript reads that line instead)."""
+    first (the transcript reads that line instead). A complete reading before a blank still counts: the blank
+    comes after the detail, so it cannot hide it. Part of the detail before a blank is no reading."""
     if not turns:
         return None
     words = _words(line)
@@ -432,6 +438,10 @@ def _own_text_attempt(spec: dict[str, Any], line: str, turns: list[str], turn_wo
     if len(words & turn_words[i]) < max(3, 0.4 * len(words)):
         return None
     for sentence in _sentences(turns[i]):
+        cut = _BLANK.search(sentence)
+        before = spoken_attempt(spec, sentence[: cut.start()]) if cut else None
+        if before is not None and len(_alnum(before[1])) == len(_alnum(spec["true"])):
+            return before
         if any(re.search(_BLANKED_AS[spec["kind"]], blank, re.I) for blank in _BLANK.findall(sentence)):
             return None
         if (read := spoken_attempt(spec, _BLANK.sub(" ", sentence))) is not None:

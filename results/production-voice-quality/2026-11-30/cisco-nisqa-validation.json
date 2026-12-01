@@ -1,0 +1,4406 @@
+{
+  "engine": "NISQA discontinuity",
+  "checkpoint_sha256": "7ec4cf937514dd3f8860b21e66fabd8ca87a168572675ef8d979c4c4ad2e805c",
+  "boundary_source": "recording_vad",
+  "scope": "Interactive AI responses after first substantive caller request; initial greeting, entry recordings and terminal closing excluded. Complete recording VAD message boundaries; short samples repeated to exactly30s;60s cap.",
+  "scored_calls": 45,
+  "scores": [
+    {
+      "run_id": 4840831,
+      "spans": [
+        [
+          28.060000000000002,
+          32.71
+        ],
+        [
+          37.19,
+          51.79
+        ]
+      ],
+      "first_request_seconds": 23.21,
+      "first_goodbye_seconds": 55.433,
+      "source_seconds": 19.25,
+      "unique_active_seconds": 16.629999999999985,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "5408e3e467ee37577196372bedab40661983eccc110f720b94d2c1ccb94b4fd8",
+      "model_input_samples_sha256": "37fa1c1945ae2794656fa75b9f028aa456c6a5f5317fbab34e797d1c1edb3b48",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.527744770050049,
+      "source_vad_segments": [
+        [
+          0.73,
+          2.39
+        ],
+        [
+          2.86,
+          4.22
+        ],
+        [
+          5.14,
+          7.09
+        ],
+        [
+          7.5,
+          11.9
+        ],
+        [
+          12.61,
+          16.37
+        ],
+        [
+          16.84,
+          18.67
+        ],
+        [
+          19.23,
+          19.88
+        ],
+        [
+          28.060000000000002,
+          30.29
+        ],
+        [
+          31.09,
+          32.71
+        ],
+        [
+          37.19,
+          38.75
+        ],
+        [
+          39.56,
+          43.19
+        ],
+        [
+          43.660000000000004,
+          48.58
+        ],
+        [
+          49.120000000000005,
+          51.79
+        ],
+        [
+          59.67,
+          61.28
+        ],
+        [
+          61.910000000000004,
+          62.38
+        ]
+      ],
+      "recording_seconds": 65.36
+    },
+    {
+      "run_id": 4840830,
+      "spans": [
+        [
+          27.88,
+          49.03
+        ],
+        [
+          56.58,
+          61.22
+        ],
+        [
+          66.72,
+          80.04
+        ]
+      ],
+      "first_request_seconds": 22.471,
+      "first_goodbye_seconds": 82.781,
+      "source_seconds": 39.11,
+      "unique_active_seconds": 32.32000000000001,
+      "model_seconds": 39.11,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "1dfe8fb9f55e1835eab7b0fc8d7ec2b9c3c8f4b756d1c3a5b109d1f7c877aa99",
+      "model_input_samples_sha256": "0d5a95ead20a4cfbe7478d0154540d68e86664b16f524597a190771b3657e322",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.506842613220215,
+      "source_vad_segments": [
+        [
+          0.47000000000000003,
+          2.08
+        ],
+        [
+          2.56,
+          4.12
+        ],
+        [
+          4.87,
+          11.46
+        ],
+        [
+          12.15,
+          13.31
+        ],
+        [
+          13.74,
+          15.950000000000001
+        ],
+        [
+          16.4,
+          18.240000000000002
+        ],
+        [
+          18.8,
+          19.47
+        ],
+        [
+          27.88,
+          29.6
+        ],
+        [
+          30.310000000000002,
+          32.43
+        ],
+        [
+          33.160000000000004,
+          34.12
+        ],
+        [
+          34.59,
+          38.660000000000004
+        ],
+        [
+          39.19,
+          43.77
+        ],
+        [
+          44.21,
+          47.230000000000004
+        ],
+        [
+          47.81,
+          49.03
+        ],
+        [
+          56.58,
+          56.870000000000005
+        ],
+        [
+          57.34,
+          57.58
+        ],
+        [
+          58.04,
+          59.75
+        ],
+        [
+          60.26,
+          61.22
+        ],
+        [
+          66.72,
+          68.76
+        ],
+        [
+          69.53,
+          73.2
+        ],
+        [
+          73.82000000000001,
+          77.2
+        ],
+        [
+          77.7,
+          80.04
+        ],
+        [
+          87.11,
+          88.36
+        ],
+        [
+          89.27,
+          89.75
+        ]
+      ],
+      "recording_seconds": 92.46
+    },
+    {
+      "run_id": 4840829,
+      "spans": [
+        [
+          30.2,
+          62.690000000000005
+        ],
+        [
+          72.13,
+          86.73
+        ]
+      ],
+      "first_request_seconds": 22.7,
+      "first_goodbye_seconds": 90.286,
+      "source_seconds": 47.09,
+      "unique_active_seconds": 40.80999999999999,
+      "model_seconds": 47.09,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "9a792a1f20b86dce12587dd130c369f2e2ac68eb41c69b462350d98774033c87",
+      "model_input_samples_sha256": "e3f8f40d7e0988987abd8eddf76046f7521267fc2ee9fd9c3ccdf3de47fc1afb",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.478661060333252,
+      "source_vad_segments": [
+        [
+          0.56,
+          2.2
+        ],
+        [
+          2.71,
+          4.09
+        ],
+        [
+          4.93,
+          6.9
+        ],
+        [
+          7.32,
+          11.71
+        ],
+        [
+          12.39,
+          18.34
+        ],
+        [
+          18.85,
+          19.56
+        ],
+        [
+          30.2,
+          33.31
+        ],
+        [
+          33.85,
+          34.93
+        ],
+        [
+          35.36,
+          35.97
+        ],
+        [
+          36.46,
+          43.26
+        ],
+        [
+          43.96,
+          51.08
+        ],
+        [
+          51.550000000000004,
+          52.4
+        ],
+        [
+          53.01,
+          55.95
+        ],
+        [
+          56.47,
+          60.43
+        ],
+        [
+          60.99,
+          62.690000000000005
+        ],
+        [
+          72.13,
+          74.02
+        ],
+        [
+          75.01,
+          81.72
+        ],
+        [
+          82.29,
+          85.31
+        ],
+        [
+          85.71000000000001,
+          86.73
+        ],
+        [
+          94.62,
+          97.59
+        ],
+        [
+          98.22,
+          98.7
+        ]
+      ],
+      "recording_seconds": 102.22
+    },
+    {
+      "run_id": 4840828,
+      "spans": [
+        [
+          27.18,
+          45.81
+        ],
+        [
+          53.75,
+          61.84
+        ]
+      ],
+      "first_request_seconds": 22.33,
+      "first_goodbye_seconds": 64.702,
+      "source_seconds": 26.72,
+      "unique_active_seconds": 23.280000000000005,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "e76515c8ea776a80e9802b9df447e243e942c8dbf84618b1de77684e3351fa7c",
+      "model_input_samples_sha256": "8ef17bf45234d8739bee32eb51014c878cf7420bbaef1fec7f51379ce2a306a2",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.567512512207031,
+      "source_vad_segments": [
+        [
+          0.4,
+          2.0300000000000002
+        ],
+        [
+          2.52,
+          3.89
+        ],
+        [
+          4.74,
+          9.26
+        ],
+        [
+          9.68,
+          11.6
+        ],
+        [
+          12.25,
+          13.44
+        ],
+        [
+          13.86,
+          15.97
+        ],
+        [
+          16.43,
+          18.27
+        ],
+        [
+          18.830000000000002,
+          19.51
+        ],
+        [
+          27.18,
+          28.98
+        ],
+        [
+          29.71,
+          31.68
+        ],
+        [
+          32.27,
+          39.35
+        ],
+        [
+          40,
+          45.81
+        ],
+        [
+          53.75,
+          55.2
+        ],
+        [
+          56.03,
+          59.34
+        ],
+        [
+          59.980000000000004,
+          61.84
+        ],
+        [
+          68.92,
+          70.46000000000001
+        ],
+        [
+          71.10000000000001,
+          71.60000000000001
+        ]
+      ],
+      "recording_seconds": 74.3
+    },
+    {
+      "run_id": 4840827,
+      "spans": [
+        [
+          28.2,
+          50.550000000000004
+        ],
+        [
+          58.1,
+          71.31
+        ]
+      ],
+      "first_request_seconds": 22.41,
+      "first_goodbye_seconds": 74.15,
+      "source_seconds": 35.56,
+      "unique_active_seconds": 32.20000000000002,
+      "model_seconds": 35.56,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "b954183791129f1a856ebf3e2d0628c314149a7b431f578d7b65136e16a1c249",
+      "model_input_samples_sha256": "3203e631718a20d01ef18e57e56ac517f2a1ab2eb005de9bb350532b938d35ae",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.457095623016357,
+      "source_vad_segments": [
+        [
+          0.68,
+          2.25
+        ],
+        [
+          2.71,
+          4.0600000000000005
+        ],
+        [
+          4.93,
+          11.68
+        ],
+        [
+          12.370000000000001,
+          16.06
+        ],
+        [
+          16.53,
+          18.35
+        ],
+        [
+          18.900000000000002,
+          19.56
+        ],
+        [
+          28.2,
+          30.080000000000002
+        ],
+        [
+          30.73,
+          32.480000000000004
+        ],
+        [
+          32.89,
+          42.04
+        ],
+        [
+          42.61,
+          46.71
+        ],
+        [
+          47.17,
+          50.550000000000004
+        ],
+        [
+          58.1,
+          59.84
+        ],
+        [
+          60.54,
+          67.15
+        ],
+        [
+          67.72,
+          71.31
+        ],
+        [
+          78.43,
+          79.92
+        ],
+        [
+          80.62,
+          81.08
+        ]
+      ],
+      "recording_seconds": 83.74
+    },
+    {
+      "run_id": 4840826,
+      "spans": [
+        [
+          27.47,
+          50.19
+        ]
+      ],
+      "first_request_seconds": 22.662,
+      "first_goodbye_seconds": 53.005,
+      "source_seconds": 22.72,
+      "unique_active_seconds": 19.859999999999996,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "8a45144069e797457fc25359aaa1a8662f8326044119f086af4b83290d643dc0",
+      "model_input_samples_sha256": "90e91f342f9d35910c66de3d6a491a53570b95b9d651cb3d52f632a320badb82",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.5010786056518555,
+      "source_vad_segments": [
+        [
+          0.7000000000000001,
+          2.36
+        ],
+        [
+          2.84,
+          4.25
+        ],
+        [
+          5.11,
+          11.72
+        ],
+        [
+          12.370000000000001,
+          16.13
+        ],
+        [
+          16.580000000000002,
+          18.39
+        ],
+        [
+          18.92,
+          19.580000000000002
+        ],
+        [
+          27.47,
+          28.98
+        ],
+        [
+          30,
+          32.82
+        ],
+        [
+          33.28,
+          40.71
+        ],
+        [
+          41.52,
+          46.38
+        ],
+        [
+          46.95,
+          50.19
+        ],
+        [
+          57.19,
+          58.83
+        ],
+        [
+          59.44,
+          59.93
+        ]
+      ],
+      "recording_seconds": 62.66
+    },
+    {
+      "run_id": 4840825,
+      "spans": [
+        [
+          31.46,
+          50.01
+        ],
+        [
+          56.88,
+          58.58
+        ],
+        [
+          60.44,
+          74.86
+        ]
+      ],
+      "first_request_seconds": 22.7,
+      "first_goodbye_seconds": 78.004,
+      "source_seconds": 34.67,
+      "unique_active_seconds": 32.539999999999985,
+      "model_seconds": 34.67,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "1db69ee057e8dcd5b4d3a856984e0d9968b6464a9ad2549eadbd451aacbc0167",
+      "model_input_samples_sha256": "fbbdf2f5110c017bc8146fca2a136cda7c49089f599ec5dc6a23552868b9c959",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.20249080657959,
+      "source_vad_segments": [
+        [
+          0.41000000000000003,
+          2.06
+        ],
+        [
+          2.5500000000000003,
+          4.15
+        ],
+        [
+          4.89,
+          6.87
+        ],
+        [
+          7.29,
+          11.77
+        ],
+        [
+          12.44,
+          16.14
+        ],
+        [
+          16.57,
+          18.42
+        ],
+        [
+          18.98,
+          19.69
+        ],
+        [
+          31.46,
+          34.51
+        ],
+        [
+          34.96,
+          41.08
+        ],
+        [
+          41.97,
+          50.01
+        ],
+        [
+          56.88,
+          58.58
+        ],
+        [
+          60.44,
+          67.85
+        ],
+        [
+          68.64,
+          74.86
+        ],
+        [
+          82.06,
+          83.69
+        ],
+        [
+          84.31,
+          84.83
+        ]
+      ],
+      "recording_seconds": 87.68
+    },
+    {
+      "run_id": 4840824,
+      "spans": [
+        [
+          34.42,
+          53.81
+        ],
+        [
+          61.96,
+          64.01
+        ]
+      ],
+      "first_request_seconds": 24.491,
+      "first_goodbye_seconds": 70.928,
+      "source_seconds": 21.44,
+      "unique_active_seconds": 19.310000000000002,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "1b78cb951483350947280bb8dc922ded0db1a5e61dcc43cd208846f08edc18e0",
+      "model_input_samples_sha256": "3581113b07f2491bcf9012882697dbd7dae962df3f8942baf10f9204dbb8b95b",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.5211591720581055,
+      "source_vad_segments": [
+        [
+          1.45,
+          3.0100000000000002
+        ],
+        [
+          3.5100000000000002,
+          4.87
+        ],
+        [
+          5.71,
+          12.46
+        ],
+        [
+          13.15,
+          16.82
+        ],
+        [
+          17.23,
+          19.07
+        ],
+        [
+          19.59,
+          20.28
+        ],
+        [
+          34.42,
+          38.050000000000004
+        ],
+        [
+          38.51,
+          39.25
+        ],
+        [
+          39.730000000000004,
+          45.58
+        ],
+        [
+          46.35,
+          50.19
+        ],
+        [
+          50.61,
+          53.81
+        ],
+        [
+          61.96,
+          64.01
+        ],
+        [
+          75.93,
+          77.18
+        ],
+        [
+          79.85000000000001,
+          80.33
+        ]
+      ],
+      "recording_seconds": 80.9
+    },
+    {
+      "run_id": 4840823,
+      "spans": [
+        [
+          34.54,
+          55.33
+        ],
+        [
+          65.48,
+          70.59
+        ]
+      ],
+      "first_request_seconds": 23.071,
+      "first_goodbye_seconds": 73.58,
+      "source_seconds": 25.9,
+      "unique_active_seconds": 23.0,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "a0bf15ff785719418a7389fc82ba5fec55114b2ea3ebc29c3d8ab774d2624327",
+      "model_input_samples_sha256": "170dbd8ce19218ee5e8616e7e7a1d2067e127fe8b8f4b2a7a88fd52be3574dff",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.5234832763671875,
+      "source_vad_segments": [
+        [
+          0.68,
+          2.3000000000000003
+        ],
+        [
+          2.83,
+          4.21
+        ],
+        [
+          5.1000000000000005,
+          7.04
+        ],
+        [
+          7.46,
+          9.56
+        ],
+        [
+          9.96,
+          11.72
+        ],
+        [
+          12.63,
+          16.37
+        ],
+        [
+          16.86,
+          18.7
+        ],
+        [
+          19.3,
+          19.990000000000002
+        ],
+        [
+          34.54,
+          37.07
+        ],
+        [
+          37.96,
+          40.94
+        ],
+        [
+          41.44,
+          47.58
+        ],
+        [
+          48.43,
+          55.33
+        ],
+        [
+          65.48,
+          67.96000000000001
+        ],
+        [
+          68.62,
+          70.59
+        ],
+        [
+          77.73,
+          79.34
+        ],
+        [
+          79.98,
+          80.5
+        ]
+      ],
+      "recording_seconds": 83.2
+    },
+    {
+      "run_id": 4840822,
+      "spans": [
+        [
+          31.86,
+          51.6
+        ],
+        [
+          59.27,
+          83.05
+        ]
+      ],
+      "first_request_seconds": 22.7,
+      "first_goodbye_seconds": 85.921,
+      "source_seconds": 43.52,
+      "unique_active_seconds": 38.5,
+      "model_seconds": 43.52,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "957f24ff780dd6acce48c373d086117de9de5e49c7f2d8bbe9d2abbef5c40027",
+      "model_input_samples_sha256": "425e961be74c30f3e22e89a8938745169146d9ae1d0df168f8f3d8c9a4f2985d",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.493995666503906,
+      "source_vad_segments": [
+        [
+          0.53,
+          2.16
+        ],
+        [
+          2.66,
+          4.03
+        ],
+        [
+          4.95,
+          11.700000000000001
+        ],
+        [
+          12.38,
+          16.080000000000002
+        ],
+        [
+          16.55,
+          18.32
+        ],
+        [
+          18.87,
+          19.51
+        ],
+        [
+          31.86,
+          43.45
+        ],
+        [
+          44.14,
+          47.97
+        ],
+        [
+          48.46,
+          51.6
+        ],
+        [
+          59.27,
+          60.980000000000004
+        ],
+        [
+          61.99,
+          66.7
+        ],
+        [
+          67.27,
+          73.67
+        ],
+        [
+          74.29,
+          75.94
+        ],
+        [
+          76.52,
+          77.35000000000001
+        ],
+        [
+          77.97,
+          80.88
+        ],
+        [
+          81.32000000000001,
+          83.05
+        ],
+        [
+          90.38,
+          92.97
+        ],
+        [
+          93.66,
+          94.16
+        ]
+      ],
+      "recording_seconds": 98.2
+    },
+    {
+      "run_id": 4840841,
+      "spans": [
+        [
+          28.5,
+          50.39
+        ]
+      ],
+      "first_request_seconds": 22.16,
+      "first_goodbye_seconds": 53.25,
+      "source_seconds": 21.89,
+      "unique_active_seconds": 18.899999999999995,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "77db598cdb976a4c3e8bc0681df5b032153ac53f7bb5eef4e31dedb233f80799",
+      "model_input_samples_sha256": "46c0deff7b6c2c973cebf828be94106791146d7fb514ed85a64ab8564a2c4e49",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.487361431121826,
+      "source_vad_segments": [
+        [
+          0.54,
+          2.13
+        ],
+        [
+          2.6,
+          3.95
+        ],
+        [
+          4.8100000000000005,
+          11.49
+        ],
+        [
+          12.16,
+          15.82
+        ],
+        [
+          16.25,
+          18.05
+        ],
+        [
+          18.57,
+          19.28
+        ],
+        [
+          28.5,
+          30.39
+        ],
+        [
+          31.16,
+          34.54
+        ],
+        [
+          34.980000000000004,
+          38.52
+        ],
+        [
+          38.95,
+          42.17
+        ],
+        [
+          42.97,
+          45.22
+        ],
+        [
+          45.77,
+          50.39
+        ],
+        [
+          57.71,
+          59.28
+        ],
+        [
+          59.980000000000004,
+          60.49
+        ]
+      ],
+      "recording_seconds": 63.24
+    },
+    {
+      "run_id": 4840840,
+      "spans": [
+        [
+          31.52,
+          50.19
+        ],
+        [
+          57.27,
+          59.410000000000004
+        ],
+        [
+          61.13,
+          78.10000000000001
+        ]
+      ],
+      "first_request_seconds": 22.23,
+      "first_goodbye_seconds": 81.131,
+      "source_seconds": 37.78,
+      "unique_active_seconds": 34.870000000000005,
+      "model_seconds": 37.78,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "6af3b1d9ebac7ba46e7f227f9660dc40b98f917d428cf95d2a91fe42410c3f7a",
+      "model_input_samples_sha256": "8a129265494ce72e86f0376b2ae2e5327ccf81031c7120c9ff15eeaec100982d",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.514254570007324,
+      "source_vad_segments": [
+        [
+          0.6,
+          2.15
+        ],
+        [
+          2.62,
+          4.08
+        ],
+        [
+          4.94,
+          11.55
+        ],
+        [
+          12.22,
+          15.84
+        ],
+        [
+          16.32,
+          18.1
+        ],
+        [
+          18.63,
+          19.31
+        ],
+        [
+          31.52,
+          34.59
+        ],
+        [
+          35.07,
+          42.410000000000004
+        ],
+        [
+          43.17,
+          47.02
+        ],
+        [
+          47.52,
+          50.19
+        ],
+        [
+          57.27,
+          59.410000000000004
+        ],
+        [
+          61.13,
+          64.75
+        ],
+        [
+          65.15,
+          71.07000000000001
+        ],
+        [
+          71.84,
+          78.10000000000001
+        ],
+        [
+          85.62,
+          86.47
+        ],
+        [
+          87.02,
+          87.74
+        ],
+        [
+          88.36,
+          88.88
+        ]
+      ],
+      "recording_seconds": 91.96
+    },
+    {
+      "run_id": 4840839,
+      "spans": [
+        [
+          28.54,
+          54.410000000000004
+        ],
+        [
+          62.08,
+          64.19
+        ]
+      ],
+      "first_request_seconds": 22.852,
+      "first_goodbye_seconds": 70.987,
+      "source_seconds": 27.98,
+      "unique_active_seconds": 24.269999999999992,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "ef20690475163b852dee89a239ea35a9ea8e18d5f68156d799ab4ddc2c09c26f",
+      "model_input_samples_sha256": "481c314c060fde34d2ea9cc7bd141e6cbcc9c50cad616f1357db203e3dc99218",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.460443019866943,
+      "source_vad_segments": [
+        [
+          0.51,
+          2.18
+        ],
+        [
+          2.67,
+          4.26
+        ],
+        [
+          5.01,
+          6.95
+        ],
+        [
+          7.43,
+          11.89
+        ],
+        [
+          12.56,
+          13.71
+        ],
+        [
+          14.13,
+          16.240000000000002
+        ],
+        [
+          16.69,
+          18.580000000000002
+        ],
+        [
+          19.150000000000002,
+          19.84
+        ],
+        [
+          28.54,
+          30.86
+        ],
+        [
+          31.8,
+          37.47
+        ],
+        [
+          37.88,
+          40
+        ],
+        [
+          40.81,
+          45.17
+        ],
+        [
+          45.59,
+          47.89
+        ],
+        [
+          48.300000000000004,
+          52.67
+        ],
+        [
+          53.39,
+          54.410000000000004
+        ],
+        [
+          62.08,
+          64.19
+        ],
+        [
+          75.41,
+          77.61
+        ],
+        [
+          78.22,
+          78.69
+        ],
+        [
+          79.16,
+          79.57000000000001
+        ]
+      ],
+      "recording_seconds": 82.9
+    },
+    {
+      "run_id": 4840838,
+      "spans": [
+        [
+          34.47,
+          57.29
+        ],
+        [
+          67.24,
+          73.83
+        ]
+      ],
+      "first_request_seconds": 22.76,
+      "first_goodbye_seconds": 76.632,
+      "source_seconds": 29.41,
+      "unique_active_seconds": 24.979999999999997,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "448d72f1a6b140156902b0b243a4deee0c77c11c90a2b40620face0a7b776307",
+      "model_input_samples_sha256": "7ac1fbd39d0f5b28e6666a70088b53e939a0c89bc2bb2a2bbd3dbb6c2fc42ca6",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.457850456237793,
+      "source_vad_segments": [
+        [
+          0.53,
+          2.19
+        ],
+        [
+          2.66,
+          3.08
+        ],
+        [
+          3.49,
+          4.0600000000000005
+        ],
+        [
+          4.94,
+          11.57
+        ],
+        [
+          12.21,
+          16.01
+        ],
+        [
+          16.490000000000002,
+          18.6
+        ],
+        [
+          19.13,
+          19.830000000000002
+        ],
+        [
+          34.47,
+          36.78
+        ],
+        [
+          37.74,
+          39.93
+        ],
+        [
+          40.44,
+          46.24
+        ],
+        [
+          47.04,
+          51.17
+        ],
+        [
+          51.7,
+          54.4
+        ],
+        [
+          55.050000000000004,
+          57.29
+        ],
+        [
+          67.24,
+          69.56
+        ],
+        [
+          70.54,
+          73.83
+        ],
+        [
+          80.74,
+          82.26
+        ],
+        [
+          82.94,
+          83.46000000000001
+        ]
+      ],
+      "recording_seconds": 86.08
+    },
+    {
+      "run_id": 4840837,
+      "spans": [
+        [
+          31.71,
+          50.59
+        ],
+        [
+          58.300000000000004,
+          80.81
+        ]
+      ],
+      "first_request_seconds": 22.631,
+      "first_goodbye_seconds": 83.691,
+      "source_seconds": 41.39,
+      "unique_active_seconds": 36.86000000000001,
+      "model_seconds": 41.39,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "eeba8f16ad5263f0e19e90f5dd0b6e2911f236024120a1279b8f670e32f83515",
+      "model_input_samples_sha256": "37e6b147672acc3dba115a20fbf6049bbcbe2b2c14ddff899e3d74aa392a7878",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.461333274841309,
+      "source_vad_segments": [
+        [
+          0.58,
+          2.21
+        ],
+        [
+          2.7,
+          4.11
+        ],
+        [
+          4.99,
+          11.68
+        ],
+        [
+          12.38,
+          16.06
+        ],
+        [
+          16.51,
+          18.35
+        ],
+        [
+          18.89,
+          19.56
+        ],
+        [
+          31.71,
+          34.800000000000004
+        ],
+        [
+          35.29,
+          43.45
+        ],
+        [
+          44.24,
+          47.25
+        ],
+        [
+          47.84,
+          48.36
+        ],
+        [
+          48.82,
+          50.59
+        ],
+        [
+          58.300000000000004,
+          60.4
+        ],
+        [
+          61.25,
+          63.120000000000005
+        ],
+        [
+          63.67,
+          70.42
+        ],
+        [
+          71.22,
+          80.81
+        ],
+        [
+          87.78,
+          89.09
+        ],
+        [
+          89.79,
+          90.3
+        ]
+      ],
+      "recording_seconds": 92.98
+    },
+    {
+      "run_id": 4840836,
+      "spans": [
+        [
+          33.1,
+          50.620000000000005
+        ],
+        [
+          61.230000000000004,
+          69.78
+        ]
+      ],
+      "first_request_seconds": 23.471,
+      "first_goodbye_seconds": 73,
+      "source_seconds": 26.07,
+      "unique_active_seconds": 22.63000000000001,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "cf1d3959a55f69f702cca538f97c95ac7dbde9a6df7118e102ac91d745a687e1",
+      "model_input_samples_sha256": "2ad80086b6cb465f0454049da99273efc00fcb2bb645c548dd8213ca25f59f77",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.463019371032715,
+      "source_vad_segments": [
+        [
+          0.53,
+          0.8
+        ],
+        [
+          1.23,
+          2.17
+        ],
+        [
+          2.65,
+          4.0200000000000005
+        ],
+        [
+          4.87,
+          6.8
+        ],
+        [
+          7.22,
+          9.33
+        ],
+        [
+          9.73,
+          11.66
+        ],
+        [
+          12.3,
+          13.42
+        ],
+        [
+          13.86,
+          15.99
+        ],
+        [
+          16.47,
+          18.31
+        ],
+        [
+          18.84,
+          19.52
+        ],
+        [
+          33.1,
+          35.050000000000004
+        ],
+        [
+          35.75,
+          38.24
+        ],
+        [
+          38.72,
+          42.480000000000004
+        ],
+        [
+          43.27,
+          47.47
+        ],
+        [
+          47.95,
+          50.620000000000005
+        ],
+        [
+          61.230000000000004,
+          64.03
+        ],
+        [
+          65.02,
+          69.78
+        ],
+        [
+          77.3,
+          78.44
+        ],
+        [
+          79.05,
+          79.39
+        ]
+      ],
+      "recording_seconds": 80.28
+    },
+    {
+      "run_id": 4840835,
+      "spans": [
+        [
+          27.580000000000002,
+          51.01
+        ]
+      ],
+      "first_request_seconds": 22.51,
+      "first_goodbye_seconds": 53.772,
+      "source_seconds": 23.43,
+      "unique_active_seconds": 19.789999999999992,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "ddfbe670e4e09828ac4fd7c83ecf163ace91aa451d20fa8f88e9c8bda9a05ec0",
+      "model_input_samples_sha256": "97073cedaede2fb5c8f1439bda4f9e7ea209737366ebcf093b17842b4ea99f4b",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.529407501220703,
+      "source_vad_segments": [
+        [
+          0.55,
+          2.1
+        ],
+        [
+          2.6,
+          3.97
+        ],
+        [
+          4.8100000000000005,
+          6.8
+        ],
+        [
+          7.2,
+          11.6
+        ],
+        [
+          12.25,
+          15.96
+        ],
+        [
+          16.41,
+          18.23
+        ],
+        [
+          18.8,
+          19.47
+        ],
+        [
+          27.580000000000002,
+          29.25
+        ],
+        [
+          30.16,
+          33.08
+        ],
+        [
+          33.67,
+          40.83
+        ],
+        [
+          41.44,
+          42.300000000000004
+        ],
+        [
+          42.78,
+          45.36
+        ],
+        [
+          45.79,
+          49.15
+        ],
+        [
+          49.77,
+          51.01
+        ],
+        [
+          57.86,
+          59.480000000000004
+        ],
+        [
+          60.1,
+          60.57
+        ]
+      ],
+      "recording_seconds": 63.54
+    },
+    {
+      "run_id": 4840834,
+      "spans": [
+        [
+          27.23,
+          47.93
+        ],
+        [
+          60.120000000000005,
+          67.13
+        ]
+      ],
+      "first_request_seconds": 22.29,
+      "first_goodbye_seconds": 69.96,
+      "source_seconds": 27.71,
+      "unique_active_seconds": 23.38999999999999,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "02f0d9158d1b947fcd15082bb8fec23efd7a86cda62328a8b8a9a6be81446362",
+      "model_input_samples_sha256": "8cb6f162c701ff5ff715e529f9fe32310ad1a0118d37d3f184c3a10549cfd2ff",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.507555961608887,
+      "source_vad_segments": [
+        [
+          0.6,
+          0.85
+        ],
+        [
+          1.29,
+          2.23
+        ],
+        [
+          2.74,
+          4.0600000000000005
+        ],
+        [
+          4.92,
+          11.46
+        ],
+        [
+          12.280000000000001,
+          13.46
+        ],
+        [
+          13.9,
+          16.03
+        ],
+        [
+          16.45,
+          18.29
+        ],
+        [
+          18.830000000000002,
+          19.490000000000002
+        ],
+        [
+          27.23,
+          29.27
+        ],
+        [
+          29.94,
+          31.740000000000002
+        ],
+        [
+          32.21,
+          37.92
+        ],
+        [
+          38.75,
+          41.92
+        ],
+        [
+          42.56,
+          43.480000000000004
+        ],
+        [
+          43.910000000000004,
+          47.93
+        ],
+        [
+          60.120000000000005,
+          61.95
+        ],
+        [
+          62.61,
+          65.3
+        ],
+        [
+          65.92,
+          67.13
+        ],
+        [
+          74.11,
+          75.65
+        ],
+        [
+          76.28,
+          76.74
+        ]
+      ],
+      "recording_seconds": 79.5
+    },
+    {
+      "run_id": 4840833,
+      "spans": [
+        [
+          27.490000000000002,
+          43.95
+        ],
+        [
+          52.38,
+          66.68
+        ]
+      ],
+      "first_request_seconds": 22.28,
+      "first_goodbye_seconds": 69.525,
+      "source_seconds": 30.76,
+      "unique_active_seconds": 26.520000000000007,
+      "model_seconds": 30.76,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "35ee86799c3a97a33804192773656cba08566512e7d9274ad4b4a9bc0d897078",
+      "model_input_samples_sha256": "cedae63995f7bf65770a8bf1e8e7777e87035232435b4e378713b852afd4666f",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.470224380493164,
+      "source_vad_segments": [
+        [
+          0.68,
+          2.31
+        ],
+        [
+          2.77,
+          3.2
+        ],
+        [
+          3.62,
+          4.15
+        ],
+        [
+          5.01,
+          11.72
+        ],
+        [
+          12.38,
+          16
+        ],
+        [
+          16.490000000000002,
+          18.27
+        ],
+        [
+          18.77,
+          19.490000000000002
+        ],
+        [
+          27.490000000000002,
+          29.37
+        ],
+        [
+          30.05,
+          31.38
+        ],
+        [
+          31.86,
+          37.12
+        ],
+        [
+          37.83,
+          41.72
+        ],
+        [
+          42.15,
+          43.95
+        ],
+        [
+          52.38,
+          54.43
+        ],
+        [
+          55.01,
+          57.11
+        ],
+        [
+          57.61,
+          62.68
+        ],
+        [
+          63.54,
+          66.68
+        ],
+        [
+          73.72,
+          75.33
+        ],
+        [
+          75.99,
+          76.41
+        ]
+      ],
+      "recording_seconds": 79.2
+    },
+    {
+      "run_id": 4840832,
+      "spans": [
+        [
+          33.46,
+          56.06
+        ]
+      ],
+      "first_request_seconds": 22.55,
+      "first_goodbye_seconds": 59.019,
+      "source_seconds": 22.6,
+      "unique_active_seconds": 19.4,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "3f0d0053c4a9310641f9b412e86ef1757412889da6dae130237095fde60953f0",
+      "model_input_samples_sha256": "5c365fe7b6894df6d6ef0633c8fe7f8334e031c26121edd51286c9e85015f83b",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.466757297515869,
+      "source_vad_segments": [
+        [
+          0.62,
+          2.17
+        ],
+        [
+          2.63,
+          3.98
+        ],
+        [
+          4.87,
+          6.8
+        ],
+        [
+          7.23,
+          9.370000000000001
+        ],
+        [
+          9.81,
+          11.58
+        ],
+        [
+          12.39,
+          13.56
+        ],
+        [
+          14.02,
+          16.16
+        ],
+        [
+          16.63,
+          18.45
+        ],
+        [
+          19.01,
+          19.67
+        ],
+        [
+          33.46,
+          40.61
+        ],
+        [
+          41.050000000000004,
+          44.71
+        ],
+        [
+          45.51,
+          46.06
+        ],
+        [
+          46.57,
+          50.07
+        ],
+        [
+          50.75,
+          54.11
+        ],
+        [
+          54.88,
+          56.06
+        ],
+        [
+          63.84,
+          64.35
+        ],
+        [
+          64.77,
+          65.23
+        ]
+      ],
+      "recording_seconds": 66.32
+    },
+    {
+      "run_id": 4840851,
+      "spans": [
+        [
+          32.46,
+          48.33
+        ],
+        [
+          58.15,
+          71.15
+        ]
+      ],
+      "first_request_seconds": 22.601,
+      "first_goodbye_seconds": 74.076,
+      "source_seconds": 28.87,
+      "unique_active_seconds": 25.010000000000005,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "805216db3af875dbae8528a12f3eb057c8f5225dadd38baac48613b9d215bfe4",
+      "model_input_samples_sha256": "543e5b08d24100488211230afe10bc7dac63423c08ff9c56d9d24d8600994f55",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.514345169067383,
+      "source_vad_segments": [
+        [
+          0.58,
+          2.18
+        ],
+        [
+          2.66,
+          4.05
+        ],
+        [
+          4.91,
+          6.88
+        ],
+        [
+          7.28,
+          7.84
+        ],
+        [
+          8.26,
+          11.6
+        ],
+        [
+          12.42,
+          16.15
+        ],
+        [
+          16.59,
+          18.34
+        ],
+        [
+          18.88,
+          19.56
+        ],
+        [
+          32.46,
+          34.42
+        ],
+        [
+          35.15,
+          39.34
+        ],
+        [
+          39.94,
+          44.72
+        ],
+        [
+          45.24,
+          46.99
+        ],
+        [
+          47.57,
+          48.33
+        ],
+        [
+          58.15,
+          60.01
+        ],
+        [
+          60.800000000000004,
+          64.07000000000001
+        ],
+        [
+          64.71000000000001,
+          71.15
+        ],
+        [
+          79.15,
+          80.3
+        ],
+        [
+          80.91,
+          81.25
+        ]
+      ],
+      "recording_seconds": 82.18
+    },
+    {
+      "run_id": 4840850,
+      "spans": [
+        [
+          27.87,
+          48.22
+        ]
+      ],
+      "first_request_seconds": 23.012,
+      "first_goodbye_seconds": 51.068,
+      "source_seconds": 20.35,
+      "unique_active_seconds": 17.16999999999999,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "88af2b309d8b10cd189af6a918853b870261c659d69f639fbf43b4f60dfec0cc",
+      "model_input_samples_sha256": "3592fddf405df27d43e6f607644d270a597d2d5e7e0efb0fb8a62b0a20a5861f",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.532937049865723,
+      "source_vad_segments": [
+        [
+          0.6,
+          2.25
+        ],
+        [
+          2.72,
+          4.08
+        ],
+        [
+          5,
+          6.97
+        ],
+        [
+          7.4,
+          7.95
+        ],
+        [
+          8.38,
+          9.700000000000001
+        ],
+        [
+          10.13,
+          12.06
+        ],
+        [
+          12.77,
+          16.48
+        ],
+        [
+          16.93,
+          18.77
+        ],
+        [
+          19.31,
+          20
+        ],
+        [
+          27.87,
+          29.67
+        ],
+        [
+          30.35,
+          33.06
+        ],
+        [
+          33.65,
+          39.62
+        ],
+        [
+          40.45,
+          44.58
+        ],
+        [
+          45.08,
+          46.87
+        ],
+        [
+          47.45,
+          48.22
+        ],
+        [
+          55.17,
+          56.800000000000004
+        ],
+        [
+          57.53,
+          57.99
+        ]
+      ],
+      "recording_seconds": 60.94
+    },
+    {
+      "run_id": 4840849,
+      "spans": [
+        [
+          27.5,
+          45.88
+        ],
+        [
+          57.82,
+          67.61
+        ]
+      ],
+      "first_request_seconds": 22.79,
+      "first_goodbye_seconds": 70.365,
+      "source_seconds": 28.17,
+      "unique_active_seconds": 24.199999999999996,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "57464c05a43f2971c0c0f7100832c2cc626854cbfa252727f6f373d93867a6e8",
+      "model_input_samples_sha256": "1810a374305ce8f52fc6fc64f298a587b43c8c6a5a5144e1339846131d2eaf8f",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.395995616912842,
+      "source_vad_segments": [
+        [
+          0.6900000000000001,
+          2.25
+        ],
+        [
+          2.74,
+          4.37
+        ],
+        [
+          5.11,
+          7.09
+        ],
+        [
+          7.5,
+          8.03
+        ],
+        [
+          8.47,
+          12.06
+        ],
+        [
+          12.76,
+          18.64
+        ],
+        [
+          19.22,
+          19.900000000000002
+        ],
+        [
+          27.5,
+          29.27
+        ],
+        [
+          29.900000000000002,
+          32.1
+        ],
+        [
+          32.64,
+          38.62
+        ],
+        [
+          39.410000000000004,
+          44.02
+        ],
+        [
+          44.6,
+          45.88
+        ],
+        [
+          57.82,
+          59.54
+        ],
+        [
+          60.31,
+          62.99
+        ],
+        [
+          63.65,
+          67.61
+        ],
+        [
+          74.84,
+          76.49
+        ],
+        [
+          77.22,
+          77.73
+        ]
+      ],
+      "recording_seconds": 80.46
+    },
+    {
+      "run_id": 4840848,
+      "spans": [
+        [
+          28.91,
+          46.87
+        ],
+        [
+          55.75,
+          76.51
+        ]
+      ],
+      "first_request_seconds": 23.44,
+      "first_goodbye_seconds": 79.28,
+      "source_seconds": 38.72,
+      "unique_active_seconds": 34.019999999999996,
+      "model_seconds": 38.72,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "11ad9a6551d45e8e054d80f855413ca0abd70b281e6053039b1d4812a5118391",
+      "model_input_samples_sha256": "7e7355ad5e9f10df9d66f6384cdfd3b8271aaa29b302431969be2fa637580552",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.510828495025635,
+      "source_vad_segments": [
+        [
+          1.24,
+          2.8000000000000003
+        ],
+        [
+          3.2600000000000002,
+          4.83
+        ],
+        [
+          5.58,
+          12.17
+        ],
+        [
+          12.82,
+          13.96
+        ],
+        [
+          14.39,
+          18.69
+        ],
+        [
+          19.25,
+          19.92
+        ],
+        [
+          28.91,
+          30.8
+        ],
+        [
+          31.52,
+          32.85
+        ],
+        [
+          33.28,
+          40.61
+        ],
+        [
+          41.160000000000004,
+          46.87
+        ],
+        [
+          55.75,
+          58.27
+        ],
+        [
+          59.09,
+          60.410000000000004
+        ],
+        [
+          60.84,
+          64.54
+        ],
+        [
+          65.04,
+          66.46000000000001
+        ],
+        [
+          67.03,
+          72.78
+        ],
+        [
+          73.46000000000001,
+          76.51
+        ],
+        [
+          83.58,
+          84.96000000000001
+        ],
+        [
+          85.61,
+          85.88
+        ]
+      ],
+      "recording_seconds": 87.38
+    },
+    {
+      "run_id": 4840847,
+      "spans": [
+        [
+          32.05,
+          56.56
+        ]
+      ],
+      "first_request_seconds": 22.74,
+      "first_goodbye_seconds": 59.386,
+      "source_seconds": 24.510125,
+      "unique_active_seconds": 20.039999999999992,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "33e0eb71c932aef4c16753704206ce49958aad52260bbc1fd3a7577d5ed89e37",
+      "model_input_samples_sha256": "32c71705bcfba774a19dedf7499b9afffccfda390f30ba56995e5ecf57f5829a",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.456554412841797,
+      "source_vad_segments": [
+        [
+          0.53,
+          2.21
+        ],
+        [
+          2.68,
+          4.01
+        ],
+        [
+          4.87,
+          11.66
+        ],
+        [
+          12.31,
+          16.05
+        ],
+        [
+          16.48,
+          18.35
+        ],
+        [
+          18.88,
+          19.59
+        ],
+        [
+          27.26,
+          27.32
+        ],
+        [
+          32.05,
+          33.88
+        ],
+        [
+          34.71,
+          36.89
+        ],
+        [
+          37.43,
+          38.54
+        ],
+        [
+          38.95,
+          39.54
+        ],
+        [
+          39.97,
+          42.01
+        ],
+        [
+          42.410000000000004,
+          45.69
+        ],
+        [
+          46.11,
+          47.93
+        ],
+        [
+          48.67,
+          54.64
+        ],
+        [
+          55.34,
+          56.56
+        ],
+        [
+          64.31,
+          64.81
+        ],
+        [
+          65.24,
+          65.67
+        ]
+      ],
+      "recording_seconds": 66.8
+    },
+    {
+      "run_id": 4840846,
+      "spans": [
+        [
+          27.54,
+          31.92
+        ],
+        [
+          37.44,
+          44.31
+        ]
+      ],
+      "first_request_seconds": 22.6,
+      "first_goodbye_seconds": 47.599,
+      "source_seconds": 11.25,
+      "unique_active_seconds": 9.640000000000011,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "b5cafe7af90806b6f1b4748b57111a34bdfe11645a2939468fc7d31f02c6353a",
+      "model_input_samples_sha256": "4d1c3e7aa218813834e960c91480cee12b0e88ad13d9bb8a4cd12dd946f9f8b5",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.414426803588867,
+      "source_vad_segments": [
+        [
+          0.58,
+          2.2
+        ],
+        [
+          2.67,
+          4.05
+        ],
+        [
+          4.91,
+          11.6
+        ],
+        [
+          12.26,
+          16.080000000000002
+        ],
+        [
+          16.53,
+          18.330000000000002
+        ],
+        [
+          18.84,
+          19.48
+        ],
+        [
+          27.54,
+          29.53
+        ],
+        [
+          30.3,
+          31.92
+        ],
+        [
+          37.44,
+          41.31
+        ],
+        [
+          42.15,
+          44.31
+        ],
+        [
+          51.910000000000004,
+          53.2
+        ],
+        [
+          53.94,
+          54.410000000000004
+        ]
+      ],
+      "recording_seconds": 56.72
+    },
+    {
+      "run_id": 4840845,
+      "spans": [
+        [
+          27.82,
+          51.97
+        ],
+        [
+          59.660000000000004,
+          63.82
+        ],
+        [
+          68.78,
+          76.45
+        ]
+      ],
+      "first_request_seconds": 22.691,
+      "first_goodbye_seconds": 79.635,
+      "source_seconds": 35.98,
+      "unique_active_seconds": 32.8,
+      "model_seconds": 35.98,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "dce9a5030a9ce50973565cdf968a08942d11a93ff8fc44d41b5216e92235e9e7",
+      "model_input_samples_sha256": "851f1b181d923d27704323692c60a835966ecef5cb693d7d264115b60af92fff",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.525645732879639,
+      "source_vad_segments": [
+        [
+          0.49,
+          2.1
+        ],
+        [
+          2.5500000000000003,
+          4.21
+        ],
+        [
+          4.95,
+          11.58
+        ],
+        [
+          12.26,
+          13.4
+        ],
+        [
+          13.83,
+          15.98
+        ],
+        [
+          16.41,
+          18.28
+        ],
+        [
+          18.8,
+          19.490000000000002
+        ],
+        [
+          27.82,
+          29.82
+        ],
+        [
+          30.59,
+          36.56
+        ],
+        [
+          37.06,
+          42.94
+        ],
+        [
+          43.53,
+          51.97
+        ],
+        [
+          59.660000000000004,
+          59.94
+        ],
+        [
+          60.4,
+          63.82
+        ],
+        [
+          68.78,
+          70.75
+        ],
+        [
+          71.61,
+          76.45
+        ],
+        [
+          83.72,
+          86.07000000000001
+        ],
+        [
+          86.74,
+          87.08
+        ]
+      ],
+      "recording_seconds": 90.7
+    },
+    {
+      "run_id": 4840844,
+      "spans": [
+        [
+          29.59,
+          58.300000000000004
+        ],
+        [
+          67.66,
+          79.32000000000001
+        ]
+      ],
+      "first_request_seconds": 22.26,
+      "first_goodbye_seconds": 82.202,
+      "source_seconds": 40.37,
+      "unique_active_seconds": 35.45,
+      "model_seconds": 40.37,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "c128916ffbaab2be47b0be62f8d9499a1b3d6e09553fd6d0d4d15a8386e67a9e",
+      "model_input_samples_sha256": "8718c9218d076807cfbfcfafe378376e28bc58cfb8dedc0318e89f33a8d93d04",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.495778560638428,
+      "source_vad_segments": [
+        [
+          0.56,
+          2.19
+        ],
+        [
+          2.66,
+          4.04
+        ],
+        [
+          4.9,
+          6.88
+        ],
+        [
+          7.29,
+          11.68
+        ],
+        [
+          12.370000000000001,
+          13.5
+        ],
+        [
+          13.92,
+          18.32
+        ],
+        [
+          18.830000000000002,
+          19.51
+        ],
+        [
+          29.59,
+          34.57
+        ],
+        [
+          35.13,
+          36.44
+        ],
+        [
+          36.89,
+          41.29
+        ],
+        [
+          41.76,
+          43.51
+        ],
+        [
+          44,
+          47.92
+        ],
+        [
+          48.6,
+          51.58
+        ],
+        [
+          52.08,
+          56.06
+        ],
+        [
+          56.620000000000005,
+          58.300000000000004
+        ],
+        [
+          67.66,
+          69.47
+        ],
+        [
+          70.23,
+          74.49
+        ],
+        [
+          74.94,
+          79.32000000000001
+        ],
+        [
+          86.33,
+          87.96000000000001
+        ],
+        [
+          88.71000000000001,
+          89.22
+        ]
+      ],
+      "recording_seconds": 92.08
+    },
+    {
+      "run_id": 4840843,
+      "spans": [
+        [
+          27.42,
+          46.03
+        ],
+        [
+          53.620000000000005,
+          66.22
+        ]
+      ],
+      "first_request_seconds": 22.58,
+      "first_goodbye_seconds": 69.144,
+      "source_seconds": 31.21,
+      "unique_active_seconds": 28.73999999999999,
+      "model_seconds": 31.21,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "b925e4028de1edd3d77cf8aca8dc5a83e14c264cac91972994e32d01462ec8c7",
+      "model_input_samples_sha256": "314fb649b38af87fbb44a34473b6bd32366eb7bf82f8942f46b2dfbbf7b07128",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.495632171630859,
+      "source_vad_segments": [
+        [
+          0.81,
+          2.38
+        ],
+        [
+          2.83,
+          4.23
+        ],
+        [
+          5.07,
+          11.86
+        ],
+        [
+          12.530000000000001,
+          13.67
+        ],
+        [
+          14.11,
+          16.18
+        ],
+        [
+          16.6,
+          18.62
+        ],
+        [
+          19.12,
+          19.79
+        ],
+        [
+          27.42,
+          29.900000000000002
+        ],
+        [
+          30.53,
+          39.89
+        ],
+        [
+          40.63,
+          46.03
+        ],
+        [
+          53.620000000000005,
+          55.81
+        ],
+        [
+          56.370000000000005,
+          59.57
+        ],
+        [
+          60.11,
+          66.22
+        ],
+        [
+          73.37,
+          75.75
+        ],
+        [
+          76.5,
+          76.97
+        ]
+      ],
+      "recording_seconds": 80.52
+    },
+    {
+      "run_id": 4840842,
+      "spans": [
+        [
+          29.57,
+          49.61
+        ],
+        [
+          56.31,
+          70.94
+        ]
+      ],
+      "first_request_seconds": 23.311,
+      "first_goodbye_seconds": 73.781,
+      "source_seconds": 34.67,
+      "unique_active_seconds": 30.569999999999993,
+      "model_seconds": 34.67,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "3eea593e2b33efaa2b366e3ca7424ef6529c2b6c3b602a9fd92cdbf8956dda1d",
+      "model_input_samples_sha256": "b446941504c13f520896e74ead57fbaf83cc3fa5b967aa614e24720b7d0abb02",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.512054443359375,
+      "source_vad_segments": [
+        [
+          1.29,
+          2.96
+        ],
+        [
+          3.43,
+          4.7700000000000005
+        ],
+        [
+          5.64,
+          12.4
+        ],
+        [
+          13.07,
+          14.23
+        ],
+        [
+          14.68,
+          16.79
+        ],
+        [
+          17.27,
+          19.22
+        ],
+        [
+          19.73,
+          20.44
+        ],
+        [
+          29.57,
+          31.96
+        ],
+        [
+          32.93,
+          41.17
+        ],
+        [
+          42.01,
+          45.9
+        ],
+        [
+          46.33,
+          49.61
+        ],
+        [
+          56.31,
+          57.86
+        ],
+        [
+          58.65,
+          64.39
+        ],
+        [
+          64.98,
+          68.86
+        ],
+        [
+          69.34,
+          70.94
+        ],
+        [
+          78.18,
+          79.89
+        ],
+        [
+          80.58,
+          81.04
+        ]
+      ],
+      "recording_seconds": 84.4
+    },
+    {
+      "run_id": 4840861,
+      "spans": [
+        [
+          27.19,
+          31.87
+        ],
+        [
+          36.47,
+          52.08
+        ]
+      ],
+      "first_request_seconds": 22.21,
+      "first_goodbye_seconds": 54.906,
+      "source_seconds": 20.29,
+      "unique_active_seconds": 17.05999999999999,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "18e4d75928f65dcf138365235063fdc50d6cb86744e0a710917bae731783a0b6",
+      "model_input_samples_sha256": "3ab5fa351bf69d1c4227e15ae046ef844ad0020c912879cbc42fb84b03ee22cd",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.382272243499756,
+      "source_vad_segments": [
+        [
+          0.67,
+          2.22
+        ],
+        [
+          2.68,
+          3.12
+        ],
+        [
+          3.5300000000000002,
+          4.0600000000000005
+        ],
+        [
+          4.92,
+          11.56
+        ],
+        [
+          12.23,
+          15.91
+        ],
+        [
+          16.36,
+          18.16
+        ],
+        [
+          18.68,
+          19.37
+        ],
+        [
+          27.19,
+          29.14
+        ],
+        [
+          29.900000000000002,
+          31.87
+        ],
+        [
+          36.47,
+          38.33
+        ],
+        [
+          39.08,
+          40.5
+        ],
+        [
+          41.1,
+          42.69
+        ],
+        [
+          43.24,
+          47.99
+        ],
+        [
+          48.56,
+          52.08
+        ],
+        [
+          59.620000000000005,
+          61.160000000000004
+        ],
+        [
+          61.81,
+          62.24
+        ]
+      ],
+      "recording_seconds": 64.9
+    },
+    {
+      "run_id": 4840860,
+      "spans": [
+        [
+          27.63,
+          48.75
+        ],
+        [
+          56.230000000000004,
+          60.980000000000004
+        ],
+        [
+          66.1,
+          82.15
+        ]
+      ],
+      "first_request_seconds": 22.42,
+      "first_goodbye_seconds": 84.968,
+      "source_seconds": 41.92,
+      "unique_active_seconds": 34.970000000000034,
+      "model_seconds": 41.92,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "e2cb6499270b302f2e3f1a82f0e2636cee4805abd9b4a7ef068ad64f5d2db5f3",
+      "model_input_samples_sha256": "2d1d1cad4060df10fa422abf8b8b059d1f4e42fa782df4118b0a95d0d8b58519",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.482276916503906,
+      "source_vad_segments": [
+        [
+          0.5700000000000001,
+          0.84
+        ],
+        [
+          1.27,
+          2.2
+        ],
+        [
+          2.69,
+          4.05
+        ],
+        [
+          4.91,
+          11.69
+        ],
+        [
+          12.38,
+          16.05
+        ],
+        [
+          16.51,
+          18.27
+        ],
+        [
+          18.87,
+          19.53
+        ],
+        [
+          27.63,
+          29.43
+        ],
+        [
+          30.080000000000002,
+          32.8
+        ],
+        [
+          33.46,
+          34.35
+        ],
+        [
+          34.79,
+          38.77
+        ],
+        [
+          39.34,
+          43.300000000000004
+        ],
+        [
+          43.81,
+          46.96
+        ],
+        [
+          47.51,
+          48.75
+        ],
+        [
+          56.230000000000004,
+          56.52
+        ],
+        [
+          56.99,
+          60.980000000000004
+        ],
+        [
+          66.1,
+          68.12
+        ],
+        [
+          68.95,
+          70.62
+        ],
+        [
+          71.27,
+          72.69
+        ],
+        [
+          73.13,
+          74.82000000000001
+        ],
+        [
+          75.47,
+          79.34
+        ],
+        [
+          79.87,
+          82.15
+        ],
+        [
+          89.21000000000001,
+          91.75
+        ],
+        [
+          92.38,
+          92.88
+        ]
+      ],
+      "recording_seconds": 96.44
+    },
+    {
+      "run_id": 4840859,
+      "spans": [
+        [
+          31.02,
+          58.79
+        ],
+        [
+          68.73,
+          79.2
+        ]
+      ],
+      "first_request_seconds": 23.12,
+      "first_goodbye_seconds": 82.046,
+      "source_seconds": 38.24,
+      "unique_active_seconds": 33.17999999999998,
+      "model_seconds": 38.24,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "ff38a960703b6526e3edb544de24f486748491d93b6c1a18ea40ba01798753d6",
+      "model_input_samples_sha256": "d6ca1b2f1f7b9c452f53dd3b26fa84a42273dd5b919879d184882e1d68e9df6b",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.4868669509887695,
+      "source_vad_segments": [
+        [
+          1.28,
+          2.83
+        ],
+        [
+          3.3200000000000003,
+          4.68
+        ],
+        [
+          5.54,
+          7.51
+        ],
+        [
+          7.91,
+          12.27
+        ],
+        [
+          13,
+          16.65
+        ],
+        [
+          17.080000000000002,
+          18.88
+        ],
+        [
+          19.43,
+          20.080000000000002
+        ],
+        [
+          31.02,
+          32.53
+        ],
+        [
+          32.94,
+          40.52
+        ],
+        [
+          41.09,
+          42.28
+        ],
+        [
+          42.76,
+          43.35
+        ],
+        [
+          43.800000000000004,
+          47.43
+        ],
+        [
+          47.93,
+          50.65
+        ],
+        [
+          51.06,
+          54.36
+        ],
+        [
+          55.120000000000005,
+          58.79
+        ],
+        [
+          68.73,
+          70.61
+        ],
+        [
+          71.68,
+          73.44
+        ],
+        [
+          73.85000000000001,
+          79.2
+        ],
+        [
+          86.36,
+          88.66
+        ],
+        [
+          89.31,
+          89.82000000000001
+        ],
+        [
+          90.24,
+          90.65
+        ]
+      ],
+      "recording_seconds": 94.14
+    },
+    {
+      "run_id": 4840858,
+      "spans": [
+        [
+          27.43,
+          42.27
+        ],
+        [
+          50.1,
+          60.47
+        ]
+      ],
+      "first_request_seconds": 22.27,
+      "first_goodbye_seconds": 63.273,
+      "source_seconds": 25.21,
+      "unique_active_seconds": 22.669999999999998,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "d5207abef77b59b31cc01aca49733b0cdaa1f1f678989dbc9acc8b900b96390a",
+      "model_input_samples_sha256": "8654bd2d5f92be0a739a1189e209e6c8b983c7ca23843eedde52efd0f27a418a",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.424075126647949,
+      "source_vad_segments": [
+        [
+          0.5700000000000001,
+          2.14
+        ],
+        [
+          2.56,
+          3.96
+        ],
+        [
+          4.82,
+          11.46
+        ],
+        [
+          12.25,
+          15.93
+        ],
+        [
+          16.330000000000002,
+          18.26
+        ],
+        [
+          18.740000000000002,
+          19.43
+        ],
+        [
+          27.43,
+          29.3
+        ],
+        [
+          29.990000000000002,
+          36.57
+        ],
+        [
+          37.32,
+          42.27
+        ],
+        [
+          50.1,
+          51.71
+        ],
+        [
+          52.29,
+          55.43
+        ],
+        [
+          55.95,
+          60.47
+        ],
+        [
+          67.52,
+          69.23
+        ],
+        [
+          69.8,
+          70.29
+        ]
+      ],
+      "recording_seconds": 73.22
+    },
+    {
+      "run_id": 4840857,
+      "spans": [
+        [
+          28.41,
+          49.96
+        ],
+        [
+          56.77,
+          70.98
+        ]
+      ],
+      "first_request_seconds": 22.53,
+      "first_goodbye_seconds": 73.794,
+      "source_seconds": 35.76,
+      "unique_active_seconds": 31.889999999999997,
+      "model_seconds": 35.76,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "b584efc3db437d92ceeb7548e29d4da6d44fbf9d270b0e6d52cd7fc6b6f77ce8",
+      "model_input_samples_sha256": "dfa9fbb6cf4b850bcbad705982e371c2292ed37140fa972d6d73bfb90b606568",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.478437900543213,
+      "source_vad_segments": [
+        [
+          0.61,
+          2.23
+        ],
+        [
+          2.72,
+          4.08
+        ],
+        [
+          4.94,
+          6.91
+        ],
+        [
+          7.33,
+          11.790000000000001
+        ],
+        [
+          12.46,
+          18.46
+        ],
+        [
+          19,
+          19.67
+        ],
+        [
+          28.41,
+          30.150000000000002
+        ],
+        [
+          30.970000000000002,
+          32.77
+        ],
+        [
+          33.2,
+          39.5
+        ],
+        [
+          40.28,
+          42.93
+        ],
+        [
+          43.47,
+          49.96
+        ],
+        [
+          56.77,
+          58.46
+        ],
+        [
+          59.19,
+          65.55
+        ],
+        [
+          66.12,
+          70.98
+        ],
+        [
+          78.16,
+          79.75
+        ],
+        [
+          80.47,
+          80.97
+        ]
+      ],
+      "recording_seconds": 83.74
+    },
+    {
+      "run_id": 4840856,
+      "spans": [
+        [
+          28.17,
+          50.97
+        ]
+      ],
+      "first_request_seconds": 22.932,
+      "first_goodbye_seconds": 53.779,
+      "source_seconds": 22.8,
+      "unique_active_seconds": 20.200000000000003,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "551c01239a8490c3fd8077c6aa9d9f7b20ebad55f1399f93dcd064af7ceed82c",
+      "model_input_samples_sha256": "3628672cc1194561a336ca97cb2b84f09653c61b403c67859764958ca5a38dd2",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.472515106201172,
+      "source_vad_segments": [
+        [
+          0.51,
+          2.16
+        ],
+        [
+          2.64,
+          3.08
+        ],
+        [
+          3.49,
+          4.2700000000000005
+        ],
+        [
+          5.01,
+          11.96
+        ],
+        [
+          12.61,
+          16.38
+        ],
+        [
+          16.85,
+          18.67
+        ],
+        [
+          19.22,
+          19.900000000000002
+        ],
+        [
+          28.17,
+          29.89
+        ],
+        [
+          30.79,
+          33.27
+        ],
+        [
+          33.83,
+          43.13
+        ],
+        [
+          43.77,
+          48.02
+        ],
+        [
+          48.52,
+          50.97
+        ],
+        [
+          58.02,
+          59.67
+        ],
+        [
+          60.38,
+          60.89
+        ]
+      ],
+      "recording_seconds": 63.64
+    },
+    {
+      "run_id": 4840855,
+      "spans": [
+        [
+          32.24,
+          53.69
+        ],
+        [
+          60.95,
+          78.88
+        ]
+      ],
+      "first_request_seconds": 22.86,
+      "first_goodbye_seconds": 82.503,
+      "source_seconds": 39.38,
+      "unique_active_seconds": 34.30999999999998,
+      "model_seconds": 39.38,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "213e17ee6b5f8ac9bf05655313aafd4f149a3c5502a9005cade0f009aac64711",
+      "model_input_samples_sha256": "33c5ea21a07b4fb0ce2b359cc8572278dc45a614848850c38e53538a248c57ca",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.541987895965576,
+      "source_vad_segments": [
+        [
+          0.5,
+          2.14
+        ],
+        [
+          2.63,
+          3.99
+        ],
+        [
+          4.92,
+          6.890000000000001
+        ],
+        [
+          7.3,
+          11.71
+        ],
+        [
+          12.46,
+          16.22
+        ],
+        [
+          16.72,
+          18.43
+        ],
+        [
+          19.05,
+          19.72
+        ],
+        [
+          32.24,
+          32.53
+        ],
+        [
+          33.09,
+          36.09
+        ],
+        [
+          36.6,
+          45.13
+        ],
+        [
+          46.12,
+          49.97
+        ],
+        [
+          50.39,
+          53.69
+        ],
+        [
+          60.95,
+          62.54
+        ],
+        [
+          63.59,
+          65.59
+        ],
+        [
+          66.03,
+          68.19
+        ],
+        [
+          68.62,
+          72.51
+        ],
+        [
+          73.18,
+          78.88
+        ],
+        [
+          86.75,
+          88
+        ],
+        [
+          88.68,
+          89.14
+        ]
+      ],
+      "recording_seconds": 91.48
+    },
+    {
+      "run_id": 4840854,
+      "spans": [
+        [
+          27.990000000000002,
+          51.07
+        ],
+        [
+          58.69,
+          60.57
+        ]
+      ],
+      "first_request_seconds": 22.451,
+      "first_goodbye_seconds": 67.653,
+      "source_seconds": 24.96,
+      "unique_active_seconds": 20.650000000000002,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "da9cf7ce202e2d26fbac3268218bcc5b7dbfdda7b2d2cc5c8865a2e73949d4b6",
+      "model_input_samples_sha256": "777d939f3fd43501d667d575e613ae677d134b27573bc218079208cb0b5bc618",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.481939315795898,
+      "source_vad_segments": [
+        [
+          0.68,
+          2.24
+        ],
+        [
+          2.73,
+          4.07
+        ],
+        [
+          4.94,
+          11.53
+        ],
+        [
+          12.23,
+          13.370000000000001
+        ],
+        [
+          13.82,
+          15.96
+        ],
+        [
+          16.44,
+          18.240000000000002
+        ],
+        [
+          18.79,
+          19.48
+        ],
+        [
+          27.990000000000002,
+          30.47
+        ],
+        [
+          31.38,
+          32.89
+        ],
+        [
+          33.44,
+          39.28
+        ],
+        [
+          40,
+          41.79
+        ],
+        [
+          42.27,
+          43.82
+        ],
+        [
+          44.33,
+          47.11
+        ],
+        [
+          47.550000000000004,
+          49.300000000000004
+        ],
+        [
+          50,
+          51.07
+        ],
+        [
+          58.69,
+          60.57
+        ],
+        [
+          71.99,
+          73.61
+        ],
+        [
+          74.3,
+          74.78
+        ]
+      ],
+      "recording_seconds": 77.58
+    },
+    {
+      "run_id": 4840853,
+      "spans": [
+        [
+          34.63,
+          56.21
+        ],
+        [
+          66.38,
+          75.77
+        ]
+      ],
+      "first_request_seconds": 22.62,
+      "first_goodbye_seconds": 78.591,
+      "source_seconds": 30.97,
+      "unique_active_seconds": 26.279999999999994,
+      "model_seconds": 30.97,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "ca8604eb6b8abe61a6305272e2c371177c8e1b7aa84890ca663da702aab39f5c",
+      "model_input_samples_sha256": "adcc458dcd8c356afac4c4f1309abd625dbcaf3ac876824af9336a4acb97f066",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.4616594314575195,
+      "source_vad_segments": [
+        [
+          0.64,
+          2.29
+        ],
+        [
+          2.74,
+          4.16
+        ],
+        [
+          5.0600000000000005,
+          11.84
+        ],
+        [
+          12.49,
+          16.21
+        ],
+        [
+          16.66,
+          18.490000000000002
+        ],
+        [
+          19.04,
+          19.72
+        ],
+        [
+          34.63,
+          37.7
+        ],
+        [
+          38.300000000000004,
+          39.47
+        ],
+        [
+          39.980000000000004,
+          45.1
+        ],
+        [
+          45.76,
+          47.6
+        ],
+        [
+          48.03,
+          49.64
+        ],
+        [
+          50.06,
+          54.56
+        ],
+        [
+          55.07,
+          56.21
+        ],
+        [
+          66.38,
+          68.23
+        ],
+        [
+          69.08,
+          74
+        ],
+        [
+          74.71000000000001,
+          75.77
+        ],
+        [
+          83.21000000000001,
+          85.94
+        ],
+        [
+          86.62,
+          87.11
+        ]
+      ],
+      "recording_seconds": 90.7
+    },
+    {
+      "run_id": 4840852,
+      "spans": [
+        [
+          31.94,
+          50.82
+        ],
+        [
+          58.7,
+          85.33
+        ]
+      ],
+      "first_request_seconds": 22.81,
+      "first_goodbye_seconds": 88.151,
+      "source_seconds": 45.51,
+      "unique_active_seconds": 39.44999999999999,
+      "model_seconds": 45.51,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "0803c4b870ce9bb748888c2c4a2ed0a45684225e8bab06f348995b20411afb75",
+      "model_input_samples_sha256": "361681ff090bfb52bf8a8b277c33c6faa7623b93a664e85f371fb95858cdad32",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.471263408660889,
+      "source_vad_segments": [
+        [
+          0.38,
+          2.04
+        ],
+        [
+          2.5100000000000002,
+          3.9
+        ],
+        [
+          4.8,
+          6.7700000000000005
+        ],
+        [
+          7.19,
+          11.75
+        ],
+        [
+          12.42,
+          13.59
+        ],
+        [
+          13.99,
+          16.13
+        ],
+        [
+          16.56,
+          18.55
+        ],
+        [
+          19.150000000000002,
+          19.85
+        ],
+        [
+          31.94,
+          34.14
+        ],
+        [
+          34.58,
+          42.59
+        ],
+        [
+          43.31,
+          47.22
+        ],
+        [
+          47.68,
+          50.82
+        ],
+        [
+          58.7,
+          60.64
+        ],
+        [
+          61.7,
+          65.36
+        ],
+        [
+          65.86,
+          66.78
+        ],
+        [
+          67.21000000000001,
+          68.85000000000001
+        ],
+        [
+          69.39,
+          71.49
+        ],
+        [
+          71.89,
+          78.49
+        ],
+        [
+          79,
+          79.89
+        ],
+        [
+          80.3,
+          81.92
+        ],
+        [
+          82.51,
+          85.33
+        ],
+        [
+          92.52,
+          93.63
+        ],
+        [
+          94.21000000000001,
+          94.55
+        ]
+      ],
+      "recording_seconds": 95.4
+    },
+    {
+      "run_id": 4840866,
+      "spans": [
+        [
+          32.86,
+          53.04
+        ],
+        [
+          62.730000000000004,
+          76.21000000000001
+        ]
+      ],
+      "first_request_seconds": 23.041,
+      "first_goodbye_seconds": 79.206,
+      "source_seconds": 33.66,
+      "unique_active_seconds": 28.85,
+      "model_seconds": 33.66,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "d093772386846638c6ed73775b7753bc8955c175756e7a2e88fbcea4a19a73e4",
+      "model_input_samples_sha256": "ae3bbd9fdd710e2bf0f4d49cac32405bf7bf4fec1c41cf739e441155a4e6f85f",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.491857051849365,
+      "source_vad_segments": [
+        [
+          0.65,
+          2.3000000000000003
+        ],
+        [
+          2.74,
+          4.32
+        ],
+        [
+          4.98,
+          11.67
+        ],
+        [
+          12.35,
+          16.14
+        ],
+        [
+          16.580000000000002,
+          18.8
+        ],
+        [
+          19.36,
+          20.03
+        ],
+        [
+          32.86,
+          34.86
+        ],
+        [
+          35.6,
+          37.56
+        ],
+        [
+          37.99,
+          43.74
+        ],
+        [
+          44.75,
+          48.96
+        ],
+        [
+          49.410000000000004,
+          51.21
+        ],
+        [
+          51.81,
+          53.04
+        ],
+        [
+          62.730000000000004,
+          65.29
+        ],
+        [
+          66.21000000000001,
+          69.72
+        ],
+        [
+          70.38,
+          76.21000000000001
+        ],
+        [
+          84.02,
+          85.36
+        ],
+        [
+          86.18,
+          87.12
+        ],
+        [
+          87.8,
+          88.3
+        ]
+      ],
+      "recording_seconds": 91.96
+    },
+    {
+      "run_id": 4840865,
+      "spans": [
+        [
+          27.98,
+          47.67
+        ]
+      ],
+      "first_request_seconds": 22.752,
+      "first_goodbye_seconds": 50.495,
+      "source_seconds": 19.69,
+      "unique_active_seconds": 17.61,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "5ad10bcf91b22d83e38b51e83d51021b14aa9f685e8bcd9862f92a219f3e0cf8",
+      "model_input_samples_sha256": "9763c09e625c9ad169329b013775f29e3fdec8d81a292b11caed379808228aa6",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.498950004577637,
+      "source_vad_segments": [
+        [
+          0.63,
+          2.29
+        ],
+        [
+          2.82,
+          4.19
+        ],
+        [
+          5.11,
+          7.09
+        ],
+        [
+          7.5,
+          9.51
+        ],
+        [
+          9.92,
+          11.83
+        ],
+        [
+          12.51,
+          13.620000000000001
+        ],
+        [
+          14.06,
+          16.18
+        ],
+        [
+          16.66,
+          18.41
+        ],
+        [
+          19,
+          19.68
+        ],
+        [
+          27.98,
+          29.63
+        ],
+        [
+          30.42,
+          32.29
+        ],
+        [
+          32.85,
+          42.06
+        ],
+        [
+          42.79,
+          47.67
+        ],
+        [
+          54.52,
+          56.32
+        ],
+        [
+          56.96,
+          57.46
+        ]
+      ],
+      "recording_seconds": 60.3
+    },
+    {
+      "run_id": 4840864,
+      "spans": [
+        [
+          28,
+          42.72
+        ],
+        [
+          55.06,
+          62
+        ]
+      ],
+      "first_request_seconds": 23.33,
+      "first_goodbye_seconds": 65.135,
+      "source_seconds": 21.66,
+      "unique_active_seconds": 18.509999999999998,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "611c606b16193a5a285f38f1dc382855d80fa6f43f6c8213e6f1732fcaf2a0df",
+      "model_input_samples_sha256": "02d4e9e76fbfd4b0e3e76c6246cd983650559b9e3cd4837647090bdfa2e8ae39",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.442587375640869,
+      "source_vad_segments": [
+        [
+          0.62,
+          2.27
+        ],
+        [
+          2.75,
+          4.09
+        ],
+        [
+          4.99,
+          7
+        ],
+        [
+          7.41,
+          11.8
+        ],
+        [
+          12.51,
+          15.9
+        ],
+        [
+          16.59,
+          18.400000000000002
+        ],
+        [
+          18.990000000000002,
+          19.68
+        ],
+        [
+          28,
+          29.78
+        ],
+        [
+          30.37,
+          31.720000000000002
+        ],
+        [
+          32.14,
+          36.94
+        ],
+        [
+          37.69,
+          42.72
+        ],
+        [
+          55.06,
+          56.88
+        ],
+        [
+          57.67,
+          60.39
+        ],
+        [
+          60.99,
+          62
+        ],
+        [
+          69.14,
+          70.79
+        ],
+        [
+          71.41,
+          71.87
+        ]
+      ],
+      "recording_seconds": 74.66
+    },
+    {
+      "run_id": 4840863,
+      "spans": [
+        [
+          27.34,
+          47.08
+        ],
+        [
+          55.92,
+          71.14
+        ]
+      ],
+      "first_request_seconds": 22.692,
+      "first_goodbye_seconds": 73.944,
+      "source_seconds": 34.96,
+      "unique_active_seconds": 30.44999999999998,
+      "model_seconds": 34.96,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "053ba82401b76d8083f9d0c0f6d962deb6153ad2caa8b3ffe3bf861b8c6da884",
+      "model_input_samples_sha256": "310d06079fdf8f801225e894bbcb3166a04855035470fd4d5f8c971e332bd7ef",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.486525535583496,
+      "source_vad_segments": [
+        [
+          0.53,
+          0.78
+        ],
+        [
+          1.22,
+          2.16
+        ],
+        [
+          2.66,
+          4.01
+        ],
+        [
+          4.95,
+          11.66
+        ],
+        [
+          12.34,
+          16.080000000000002
+        ],
+        [
+          16.55,
+          18.400000000000002
+        ],
+        [
+          18.96,
+          19.66
+        ],
+        [
+          27.34,
+          29.13
+        ],
+        [
+          29.82,
+          35.32
+        ],
+        [
+          35.74,
+          37.83
+        ],
+        [
+          38.63,
+          41.85
+        ],
+        [
+          42.42,
+          43.94
+        ],
+        [
+          44.39,
+          47.08
+        ],
+        [
+          55.92,
+          58.47
+        ],
+        [
+          59.24,
+          67.25
+        ],
+        [
+          68.06,
+          71.14
+        ],
+        [
+          78.14,
+          79.75
+        ],
+        [
+          80.57000000000001,
+          81.09
+        ]
+      ],
+      "recording_seconds": 84.14
+    },
+    {
+      "run_id": 4840862,
+      "spans": [
+        [
+          34.44,
+          56.04
+        ]
+      ],
+      "first_request_seconds": 23.47,
+      "first_goodbye_seconds": 58.819,
+      "source_seconds": 21.6,
+      "unique_active_seconds": 18.660000000000018,
+      "model_seconds": 30.0,
+      "sample_rate": 8000,
+      "main_channel": 0,
+      "recording_sha256": "aeb9d3ab21aa55f50ac51d8e42ada891cf80efc78fb62a0d5673544b9c2a860c",
+      "model_input_samples_sha256": "f43dca319ecb4420ae8f16f388c9c0f61c7dfb88709913e69d8c55b6c5a13c60",
+      "boundary_source": "recording_vad",
+      "initial_message_excluded": true,
+      "terminal_closing_excluded": true,
+      "score": 4.521795272827148,
+      "source_vad_segments": [
+        [
+          0.65,
+          2.29
+        ],
+        [
+          2.7800000000000002,
+          4.22
+        ],
+        [
+          5.13,
+          7.1000000000000005
+        ],
+        [
+          7.53,
+          12.08
+        ],
+        [
+          12.76,
+          13.89
+        ],
+        [
+          14.33,
+          16.46
+        ],
+        [
+          16.9,
+          18.740000000000002
+        ],
+        [
+          19.34,
+          20.03
+        ],
+        [
+          34.44,
+          36.480000000000004
+        ],
+        [
+          37.04,
+          40.910000000000004
+        ],
+        [
+          41.36,
+          44.31
+        ],
+        [
+          45.07,
+          45.68
+        ],
+        [
+          46.18,
+          52.02
+        ],
+        [
+          52.69,
+          56.04
+        ],
+        [
+          62.9,
+          64.49
+        ],
+        [
+          65.15,
+          65.65
+        ]
+      ],
+      "recording_seconds": 68.44
+    }
+  ]
+}

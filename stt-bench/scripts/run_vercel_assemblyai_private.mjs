@@ -4,7 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {codeFiles} from './setup_vercel_chirp.mjs';
-import {upload,digestFile,dispatchOnce} from './vercel_models.mjs';
+import {upload,digestFile,dispatchOnce, SNAPSHOT_RETENTION} from './vercel_models.mjs';
 const live=process.argv.includes('--live'),statusOnly=process.argv.includes('--status');
 const root='reports/assemblyai-private-20260914',name='vocera-assemblyai-private-20260914';
 const remote='/vercel/sandbox/stt-bench-v4',out='assemblyai-private-output';
@@ -43,7 +43,7 @@ try{
  const bundle=root+'/dataset.tar.gz';const bundleHash=await digestFile(bundle);
  const manifestHash=await digestFile('workspaces/private-longform-v1/dataset/manifest.json');
  state={status:'creating',name,hashes,bundleHash,manifestHash,teamId:plan.teamId,projectId:plan.projectId,commands:[]};await save();
- sb=await Sandbox.create({...account,name,source:{type:'snapshot',snapshotId:prepared.snapshotId},region:'iad1',resources:{vcpus:2},timeout:2700000,persistent:true,ports:[],env:{},networkPolicy:'deny-all'});
+ sb=await Sandbox.create({...account,name,source:{type:'snapshot',snapshotId:prepared.snapshotId},region:'iad1',resources:{vcpus:2},timeout:2700000,persistent:true,keepLastSnapshots:SNAPSHOT_RETENTION,ports:[],env:{},networkPolicy:'deny-all'});
  state.sandboxId=sb.sandboxId;state.status='uploading';await save();
  if(sb.region!=='iad1'||sb.vcpus!==2||sb.memory!==4096)throw new Error('Unexpected resources');
  for(let i=0;i<payload.length;i+=30)await sb.writeFiles(payload.slice(i,i+30));

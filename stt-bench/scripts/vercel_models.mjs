@@ -9,6 +9,10 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { waitForCompletion } from './vercel_command_wait.mjs';
 
+// A run sandbox keeps only its newest saved state, for 3 days: enough to resume an interrupted run,
+// without leaving a full disk copy of every finished sandbox billed for 30 days.
+export const SNAPSHOT_RETENTION = { count: 1, expiration: 3 * 24 * 3600 * 1000 };
+
 export function validatePlan(plan) {
   if (plan.region !== 'iad1' || plan.vcpus !== 2 || plan.timeoutMs !== 86400000)
     throw new Error('Expected iad1, 2 vCPUs and a 24-hour Pro session');
@@ -189,7 +193,7 @@ export async function main(argv = process.argv.slice(2)) {
           sb = await Sandbox.create({ ...account, name: model.sandbox,
             source: { type: 'snapshot', snapshotId: prepared.snapshotId },
             region: plan.region, resources: { vcpus: plan.vcpus }, timeout: plan.timeoutMs,
-            persistent: true, ports: [], networkPolicy: { allow: [...plan.setupDomains, model.apiHost] }, env: {} });
+            persistent: true, keepLastSnapshots: SNAPSHOT_RETENTION, ports: [], networkPolicy: { allow: [...plan.setupDomains, model.apiHost] }, env: {} });
           state.status = 'verify_snapshot'; await save();
         } else {
           // A saved name is authoritative, including an uncertain create. Never create again.

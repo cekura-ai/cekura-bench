@@ -5,7 +5,7 @@ import {promisify} from 'node:util';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
-import {digestFile,upload,dispatchOnce} from './vercel_models.mjs';
+import {digestFile,upload,dispatchOnce, SNAPSHOT_RETENTION} from './vercel_models.mjs';
 import {waitForCompletion} from './vercel_command_wait.mjs';
 import {workerPolicy} from './run_vercel_turns.mjs';
 
@@ -163,7 +163,7 @@ export async function main(argv=process.argv.slice(2)){
     if(w.stage==='new'){
       w.stage='creating';await save();
       const sb=await Sandbox.create({...await account(),name:w.name,source:{type:'snapshot',snapshotId},
-        region:'iad1',resources:{vcpus:2},timeout:86400000,persistent:true,ports:[],env:{},networkPolicy});
+        region:'iad1',resources:{vcpus:2},timeout:86400000,persistent:true,keepLastSnapshots:SNAPSHOT_RETENTION,ports:[],env:{},networkPolicy});
       w.stage='created';w.sessionId=sb.currentSession().sessionId;await save();return sb;
     }
     let sb=await get(w.name);

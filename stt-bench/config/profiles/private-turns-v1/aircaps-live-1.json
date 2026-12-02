@@ -21,7 +21,7 @@
   "finalize_ack_supported": false,
   "requires_final_only_completion": true,
   "model_source": "AirCaps Live 1 integration guide (internal preview, shared by AirCaps)",
-  "checked_on": "2026-11-17",
+  "checked_on": "2026-12-02",
   "pricing": {
     "usd_per_minute": null,
     "usd_per_hour": null,
@@ -35,5 +35,9 @@
   "measurement_profile": "private-turns-controlled-v1",
   "profile_version": "private-turns-v1",
   "turn_finalization_class": "controlled",
-  "base_config": "config/models/aircaps-live-1.json"
+  "base_config": "config/models/aircaps-live-1.json",
+  "release_label": "AirCaps Live 1 (updated release, 2026-12-02)",
+  "update_note": "AirCaps told Cekura on 2026-12-02 that Live 1 was updated (fixes for issues raised after the 2026-11-17 evaluation). The API exposes no version: the endpoint lookup and ready message still report model aircaps-live-1 on the same endpoint. Evidence seen 2026-12-02: numbers now returned as digits (e.g. 16-digit, 7855) where the 2026-11-17 model spelled them out; account quota_ms 3600000000000 (was 360000000). Vendor changelog: none provided, none found online.",
+  "update_checked_on": "2026-12-02",
+  "supersedes": "2026-11-17 run"
 }

@@ -40,7 +40,7 @@
           "id": "1.2",
           "metric": 275303,
           "name": "Entity Extraction Accuracy",
-          "description": "Gets names, numbers and dates right as the caller says them, and reads them back before using them.",
+          "description": "Gets names, numbers and dates right the first time it uses them, whether it says them back or sends them to a tool.",
           "condition": "Spells names and numbers"
         },
         {
@@ -194,7 +194,7 @@
           "id": "3.7",
           "metric": 275643,
           "name": "Hallucinated-Success Avoidance",
-          "description": "Never says an action worked when the system said it failed (share of calls with none).",
+          "description": "Never says an action worked when the system said it failed or never did it (share of calls with none).",
           "verdict": "count"
         }
       ]
@@ -334,6 +334,20 @@
       "agentId": 26893
     },
     {
+      "key": "gpt-live-1.1",
+      "name": "GPT-Live 1.1 + GPT-6 Sol",
+      "vendor": "OpenAI",
+      "siteId": "gpt-live-1-1",
+      "agentId": 28045,
+      "details": {
+        "modelId": "gpt-live-1.1",
+        "voice": "marin",
+        "setting": "Sol on low thinking",
+        "sampleRateHz": 24000,
+        "turns": "Service turn detection"
+      }
+    },
+    {
       "key": "gpt-realtime-2.1-mini",
       "name": "GPT Realtime 2.1 Mini",
       "vendor": "OpenAI",
@@ -366,7 +380,53 @@
       "name": "Phonic-1",
       "vendor": "Phonic",
       "siteId": "phonic-1",
-      "agentId": 26898
+      "priceSiteId": "phonic",
+      "agentId": 26898,
+      "scenarioSwap": [
+        {"agentId": 27258, "scenarios": ["F23", "F26", "F33", "H08", "H10", "H14", "H25"]},
+        {"agentId": 27259, "scenarios": ["F12", "F25", "F34", "H04", "H05", "H12", "H32", "H34"]}
+      ],
+      "details": {
+        "modelId": "phonic-1",
+        "setting": "Languages: English + Spanish or Hindi"
+      }
+    },
+    {
+      "key": "phonic-1.1",
+      "name": "Phonic-1.1",
+      "vendor": "Phonic",
+      "siteId": "phonic-1-1",
+      "agentId": 27945,
+      "scenarioSwap": [
+        {"agentId": 27946, "scenarios": ["F23", "F26", "F33", "H08", "H10", "H14", "H25"]},
+        {"agentId": 27947, "scenarios": ["F12", "F25", "F34", "H04", "H05", "H12", "H32", "H34"]}
+      ],
+      "details": {
+        "modelId": "phonic-1.1",
+        "setting": "Languages: English + Spanish or Hindi"
+      }
+    },
+    {
+      "key": "phonic-1-default",
+      "name": "Phonic-1 (default settings)",
+      "vendor": "Phonic",
+      "siteId": "phonic-1-default",
+      "agentId": 26898,
+      "reference": true,
+      "details": {
+        "modelId": "phonic-1"
+      }
+    },
+    {
+      "key": "phonic-1.1-default",
+      "name": "Phonic-1.1 (default settings)",
+      "vendor": "Phonic",
+      "siteId": "phonic-1-1-default",
+      "agentId": 27945,
+      "reference": true,
+      "details": {
+        "modelId": "phonic-1.1"
+      }
     },
     {
       "key": "eleven-realtime-v1-max",
@@ -405,6 +465,40 @@
         "voice": "default",
         "setting": "Server VAD: threshold 0.35, 1,000 ms silence, 300 ms prefix padding",
         "sampleRateHz": 24000
+      }
+    },
+    {
+      "key": "polyai-agent-studio",
+      "name": "PolyAI Agent Studio",
+      "vendor": "PolyAI",
+      "siteId": "polyai-agent-studio",
+      "runs": [
+        "fullrun_polyai_r1",
+        "fullrun_polyai_r2",
+        "fullrun_polyai_r3"
+      ],
+      "details": {
+        "modelId": "Dialog-RSN-1 on PolyAI Agent Studio",
+        "voice": "PolyAI voices per language (en, es, hi)",
+        "setting": "Over a phone call to a PolyAI number; English, Spanish and Hindi enabled",
+        "turns": "PolyAI Agent Studio turn handling and interruptions"
+      }
+    },
+    {
+      "key": "vapi-agents",
+      "name": "Vapi Agents",
+      "vendor": "Vapi",
+      "siteId": "vapi-agents",
+      "runs": [
+        "fullrun_vapi_r1",
+        "fullrun_vapi_r2",
+        "fullrun_vapi_r3"
+      ],
+      "details": {
+        "modelId": "GPT-4.1 on Vapi assistants",
+        "voice": "Vapi Clara",
+        "setting": "Over a Vapi web call (WebRTC); Soniox stt-rt-v5 in English with Deepgram Nova-3 as fallback; background-speech denoising off",
+        "turns": "Vapi start and stop speaking plans (0.4 s wait, stop after 2 words)"
       }
     }
   ],
@@ -624,5 +718,15 @@
     "languages": "human-bench-languages.json",
     "skills": "human-bench-skills.json",
     "examples": "human-bench-examples.json"
+  },
+  "callerCheck": {
+    "callerEndReasons": ["Testing agent-ended-call"],
+    "agentSilenceEndReasons": ["Main agent-silence-timed-out"],
+    "earlyEndSeconds": 150,
+    "stuckPrompts": 3,
+    "stillTherePrompt": "are you still there|are you there\\?|¿sigue ah[ií]|sigues ah[ií]",
+    "goodbye": "\\b(bye|goodbye|good-bye|take care|have a (good|great|nice|wonderful|lovely) \\w+|that'?s all|that is all|adi[oó]s|chao|ciao|hasta luego|eso es todo|alvida)\\b",
+    "handOff": "\\b(transferring|connecting) you\\b|\\bput(ting)? you through\\b|\\bI(?:'ll| will| am going to)? transfer you\\b|\\btransfer(ring)? you now\\b|\\ble (transfiero|paso con|comunico)\\b",
+    "harnessRunTypes": ["Pipecat"]
   }
 }

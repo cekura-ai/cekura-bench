@@ -153,7 +153,9 @@ vendored):
 | `inworld` | `inworld-tts-2-flash` | websocket, `contextId` | yes | no | yes | yes | `close_context` speaks what was already sent before closing, so it is not a cancel |
 | `gradium` | `default` | websocket, `client_req_id` | yes | no | yes | yes | setup/ready before t0; text frames share one utterance, split on whitespace with punctuation attached; `<flush>` forces generation; no cancel message |
 | `rime` | `coda`, `mistv3` | websocket `/ws3`, JSON, sequential contexts | yes | no | yes | yes | `segment=never`: concatenated text waits for finish/flush; `done` ends that batch; `clear` only drops unsubmitted text; Coda replaces retired Arcana |
-| `fish-audio` | `s2.1-pro`, `drama-3-preview` | websocket, MessagePack, one utterance per socket | yes | no | yes | no | start before t0; `latency=balanced` (option); previous audio conditions later chunks; `flush` forces generation; `stop` drains input, `finish` ends output and closes; repeat reconnects before t0 |
+| `murf` | `falcon-2.1` | websocket `/v1/speech/stream-input`, named contexts | yes | `clear` | yes | no | 24 kHz PCM; per-context `voice_config` is sent before t0, with the style name the voice's catalog entry lists (`Conversational` for Judith; option `style`); clear drops queued audio but cannot retract audio already received by the player; Falcon's documented predictive-chunking default is `strict` |
+| `fish-audio` | `s2.1-pro`, `drama-3-preview` | websocket, MessagePack, one utterance per socket | yes | no | yes | no | start before t0; `latency=balanced` (option); `language` and `normalize` sent only when the run names them; previous audio conditions later chunks; `flush` forces generation; `stop` drains input, `finish` ends output and closes; repeat reconnects before t0 |
+| `fish-audio-http` | none: a run names its model and voice | HTTP streaming, `POST /v1/tts` | no | no | no | no | whole text per request; model header, voice as `reference_id`, raw PCM at the run's rate; `latency=balanced` unless the run names it; `language` and `normalize` sent only when the run names them; pre-warm `GET /model/<voice>` |
 | `hume` | `octave-2` | websocket, input streaming | yes | no | yes | no | Octave 2 (preview); voice from the library by id; one utterance per socket, `close` ends it and the server closes the socket; 48 kHz PCM only, so the lineup names the rate |
 | `xai` | `grok-tts` | websocket, one utterance at a time | yes | `text.clear` | yes | yes | voice fixed per socket; the API has no model parameter |
 | `smallest` | `lightning_v3.1_pro` | websocket, `context_id` continuation | yes | no | yes | no | no end-of-utterance message: a context ends when its stream goes quiet; `cancel_request` drops only unreleased text |
@@ -162,6 +164,11 @@ vendored):
 | `azure-speech` | `MAI-Voice-2.1-Flash`, `MAI-Voice-2.1` | HTTP streaming, SSML | no | no | no | yes | whole text per request; the model is the voice name's suffix (`en-US-Harper:MAI-Voice-2.1-Flash`); the region is the host, option `region` (default `eastus2`) |
 | `assemblyai` | `assemblyai-tts-1` | HTTP streaming (OpenAI-compatible) | no | no | no | no | whole text per request; the voice is `voice_id` (Audrey), and OpenAI's `voice` is left out |
 | `assemblyai-streaming` | `assemblyai-tts-1` | websocket, one utterance at a time | yes | `Cancel` | yes | yes | session configured in the URL, `Begin` before t0; `Flush` ends the utterance; new sessions per minute are limited per account |
+| `heygen` | `heygen-voice-1-turbo`, `heygen-voice-1` | HTTP streaming, raw PCM | no | no | no | yes | whole text per request; `language` always sent (`en`, option `language`); the voice is read and must be `ACTIVE` before t0; cells wait to stay under 30 requests a minute (option `requests_per_minute`); the same text gives byte-identical audio; Turbo Free is left out (shared capacity, no latency guarantee) |
+| `heygen-streaming` | `heygen-voice-1-turbo`, `heygen-voice-1` | websocket, multi-context | yes | `close_context` | yes | no | the frames of ElevenLabs' multi-context socket; `close_context` lets audio already flushed finish, so the cancel probe measures what still arrives; `language` always sent (`en`, option `language`); option `auto_mode=true\|false` (default false, HeyGen's: generate on flush or at 120 buffered characters); handshakes and contexts count toward the same 30 requests a minute as the HTTP endpoint, so cells wait before t0 (option `requests_per_minute`); Turbo Free is left out |
+| `speechify` | `simba-3.5`, `simba-3.2`, `simba-3.0` | websocket, text input, one utterance per session | yes | no | yes | yes | settings ride the upgrade URL; a sentence is spoken once its closing punctuation and a space arrive; `input.close` speaks the rest and ends the session with `speech.done`; repeat reconnects before t0 |
+| `speechify-http` | `simba-3.5`, `simba-3.2`, `simba-3.0` | HTTP streaming | no | no | no | yes | `POST /v1/audio/stream`, the endpoint Speechify asked us to time; whole text per request, raw PCM back; a chunk that ends inside a sample is held for the next |
+| `mistral-realtime` | `voxtral-mini-tts-3-0` | websocket, one generation at a time | yes | no | yes | no | `session.update` before t0, its echo checked; `input_text.flush` ends the utterance (`speech.audio.done`); `pcm` arrives as 32-bit float and is converted to 16-bit; option `streaming_mode` (default `responsive`); the US host `api.us.mistral.ai`, option `region` (default `us`, `global` for `api.mistral.ai`) |
 
 Each model runs with one fixed voice, set in the registry: a female US English
 stock voice from that provider. `--all-models` runs the whole lineup of a
@@ -194,7 +201,11 @@ Suites: `smoke`, `latency` (one_shot, repeat), `streaming` (streamed_input at
 `load` (concurrency 8), `full` (every probe except `load`: concurrency measured the
 account's limits more than the model, and was 65% of a run's requests). Every run starts with the **sentinel**: three
 one-shots of one fixed prose item, published beside the results and never
-folded in. Its spread across runs is the noise a ranking gap has to exceed.
+folded in. Its spread across runs is the noise a ranking gap has to exceed. Before
+the first cell of every session, fresh or resumed, one **warm-up** request synthesises a
+sentence outside the corpus and is never scored: a provider's first request after an idle
+period can pay one-off setup (a key check, loading) that no later request pays. Its time to
+first chunk is logged as `warm_up` in `progress.jsonl`.
 
 ## Running a campaign on Vercel Sandbox
 
@@ -208,7 +219,13 @@ node scripts/sandbox.mjs plan --label campaign-a                              # 
 node scripts/sandbox.mjs prepare --live                                       # snapshot this pushed commit after its tests pass there
 node scripts/sandbox.mjs launch --live --label campaign-a --env <dotenv>      # every group in parallel
 node scripts/sandbox.mjs status --label campaign-a
+node scripts/sandbox.mjs launch --live --label <label> --env <dotenv> \
+  --providers fish-audio-http --model <model> --voice <id> --option latency=low  # a model outside the lineup
 ```
+
+A model outside the lineup (one not yet released, say) is named at launch with
+`--model`, for one provider, so its name is never committed; `--option` sets
+the run's adapter options, which the run records. Give each voice its own label.
 
 - **One sandbox per account.** Protocols that share a key (a provider's second
   endpoint) share its rate limits, so their models run in sequence in one
@@ -229,6 +246,10 @@ node scripts/sandbox.mjs status --label campaign-a
 Runs are written to one store: the directory in `TTS_BENCH_STORE`, or
 `data/runs/` in this subproject when it is unset. Point the variable outside
 any checkout, so deleting a working copy never deletes a measurement.
+
+Finished runs are archived in `s3://cet-sbx-aps1-workspaces-shared-s3-bucket/tts-bench-runs/`,
+one folder per run as in the store; the speech-to-text README ("Archiving runs") covers
+access from a Claude workspace.
 
 - **Resume.** Each cell is written under `.partial/` and moved into place only
   when complete, then appended to `cells.jsonl`. A killed run keeps every

@@ -267,9 +267,9 @@ PROVIDERS: dict[str, ProviderEntry] = {
     ),
     "boson-live": ProviderEntry(
         "boson-live", BosonLiveAdapter, "BOSON_API_KEY",
-        (Model("higgs-tts-3", BOSON_DEFAULT),),
-        notes="speech websocket /v1/audio/speech/live; start (model, voice, normalize, language) before t0, not "
-              "acknowledged; text appends, flush ends a turn (flushed), cancel is answered by cancelled; one turn at a "
+        (Model("higgs-tts-3", BOSON_DEFAULT), Model("higgs-tts-3.1", BOSON_DEFAULT)),
+        notes="speech websocket /v1/audio/speech/live; start (model, voice, normalize, language) and its started "
+              "reply before t0; text appends, flush ends a turn (flushed), cancel is answered by cancelled; one turn at a "
               "time per socket; normalize on and language eng, as Boson asked; the server paces audio at playback "
               "speed once the client holds 1 s of it",
     ),

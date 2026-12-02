@@ -2230,7 +2230,7 @@ class TestBosonLive:
         with pytest.raises(AdapterError, match="session_idle_timeout"):
             await live.open_context("late")
 
-    def test_options_are_checked_and_the_lineup_runs_higgs_tts_3_with_the_settings_boson_asked_for(self):
+    def test_options_are_checked_and_the_lineup_runs_higgs_tts_3_and_3_1_with_the_settings_boson_asked_for(self):
         clock = Clock()
         off = BosonLiveAdapter(TTSConfig("higgs-tts-3", BOSON_DEFAULT, options=(("normalize", "false"), ("language", "cmn"))),
                                "k", EventLog(clock), clock)
@@ -2241,13 +2241,18 @@ class TestBosonLive:
         live, _ = boson()
         assert live.url == "wss://api.boson.ai/v1/audio/speech/live" and live._headers() == {"Authorization": "Bearer unused"}
         entry = PROVIDERS["boson-live"]
-        assert entry.credential_env == "BOSON_API_KEY" and entry.voice_for("higgs-tts-3") == "default"
-        assert entry.rate_for("higgs-tts-3") == 24000 and entry.options_for("higgs-tts-3") == ()
+        assert entry.credential_env == "BOSON_API_KEY" and [m.model for m in entry.models] == ["higgs-tts-3", "higgs-tts-3.1"]
+        assert all(entry.voice_for(m) == "default" and entry.rate_for(m) == 24000 and entry.options_for(m) == ()
+                   for m in ("higgs-tts-3", "higgs-tts-3.1"))
         assert BosonLiveAdapter.unsupported_reason(TTSConfig("higgs-tts-3", BOSON_DEFAULT, sample_rate=8000))
         assert BosonLiveAdapter._without_audio(boson_audio(b"\x00" * 300))["data"] == "<400 b64 chars>"
 
     @staticmethod
-    async def _serve(tmp_path, on_connect=None):
+    async def started(ws):
+        await ws.send(json.dumps({"type": "started", "session_id": "speech-session-1"}))
+
+    @staticmethod
+    async def _serve(tmp_path, on_connect=None, on_start=None):
         """A local stand-in for the speech socket. Returns the server, the adapter, the frames it saw and its headers."""
         seen: list[dict] = []
         headers: dict = {}
@@ -2260,7 +2265,9 @@ class TestBosonLive:
             async for raw in ws:
                 frame = json.loads(raw)
                 seen.append(frame)
-                if frame["type"] == "flush":
+                if frame["type"] == "start":
+                    await (on_start or TestBosonLive.started)(ws)
+                elif frame["type"] == "flush":
                     await ws.send(json.dumps(boson_audio(b"\x01\x00\x02")))
                     await ws.send(json.dumps(boson_audio(b"\x00")))
                     await ws.send(json.dumps({"type": "flushed"}))
@@ -2282,6 +2289,7 @@ class TestBosonLive:
                     await live.finish(context_id)
                     done = await live.wait(context_id, 5.0)
                     assert bytes(done.pcm) == b"\x01\x00\x02\x00" and done.meta["ended_by"] == "provider" and done.error is None
+                    assert done.meta["session_id"] == "speech-session-1"          # started arrived before t0
         assert seen[0] == {"type": "start", "request": {"model": "higgs-tts-3", "voice": "default", "normalize": True, "language": "eng"}}
         assert [frame["type"] for frame in seen[1:]] == ["text", "flush"] * 2
         assert headers["authorization"] == "Bearer secret-key"
@@ -2299,3 +2307,28 @@ class TestBosonLive:
                     await asyncio.sleep(0.2)
                     await live.open_context("main")
         assert is_refusal(str(refused.value))
+
+    async def test_a_start_answered_by_an_error_a_close_or_silence_refuses_the_session_before_t0(self, tmp_path, monkeypatch):
+        from tts_bench.adapters import boson_live
+
+        monkeypatch.setattr(boson_live, "STARTED_TIMEOUT_S", 0.3)
+
+        async def model_refused(ws):
+            await ws.send(json.dumps({"type": "error", "code": "invalid_request_error",
+                                      "message": "You don't have permission to access the model: higgs-tts-99"}))
+            await ws.close(1008)
+
+        async def closed(ws):
+            await ws.close(1011)
+
+        async def silent(ws):
+            pass
+
+        for on_start, match in ((model_refused, "permission to access the model"), (closed, "closed before started"),
+                                (silent, "no started within")):
+            server, live, seen, _ = await self._serve(tmp_path, on_start=on_start)
+            async with server:
+                with pytest.raises(AdapterError, match=match):
+                    await live.connect()
+                await live.close()
+            assert [frame["type"] for frame in seen] == ["start"]                  # no text was ever sent

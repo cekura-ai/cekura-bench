@@ -1,13 +1,16 @@
 """Boson AI Higgs TTS over its speech websocket, one turn at a time per socket.
 
 ``wss://api.boson.ai/v1/audio/speech/live`` takes the API key as a Bearer
-header. A ``start`` frame opens the session with its speech settings and is
-sent before t0. The server sends nothing back for an accepted ``start``, so
-there is no acknowledgement to wait for; a refused one is an ``error`` and a
-close. Measured 2026-11-26: text sent at once after ``start`` and text sent a
-second later reached first audio in the same time, so not waiting costs the
-turn nothing. The settings are the ones Boson asked the bench to run: model,
-the ``default`` voice, Boson's text normalisation on, and language ``eng``
+header. A ``start`` frame opens the session with its speech settings, and
+the server answers an accepted one with ``started`` (and its ``session_id``,
+which every synthesis records); a refused one is an ``error`` and a close.
+Both happen before t0, as every protocol's session setup does: the adapter
+waits for ``started``, and anything else refuses the session before it is
+measured. (On 2026-11-26 the server sent nothing for an accepted ``start``;
+``started`` appeared by 2026-12-02. Measured that day, waiting for it moved
+first audio by about 17 ms on higgs-tts-3.1 and not at all on higgs-tts-3.)
+The settings are the ones Boson asked the bench to run: the model, the
+``default`` voice, Boson's text normalisation on, and language ``eng``
 (ISO 639-3, used by the normalisation). Word timestamps are left off.
 
 ``text`` frames append to the turn, joined exactly as sent; ``flush`` ends it
@@ -44,6 +47,7 @@ Pacing: https://docs.boson.ai/models/higgs-tts/streaming#audio-pacing
 
 from __future__ import annotations
 
+import asyncio
 import base64
 import re
 from typing import Any, ClassVar
@@ -65,13 +69,14 @@ ACCOUNT_REFUSALS = {
     "contract_ended": "billing (contract ended)",
     "no_billing_account": "billing",
 }
+STARTED_TIMEOUT_S = 20.0
 
 
 class BosonLiveAdapter(WebSocketAdapter):
     name: ClassVar[str] = "boson-live"
     native_rates: ClassVar[tuple[int, ...]] = (24000,)
     native_mulaw_8k: ClassVar[bool] = False    # pcm only
-    setup_excluded: ClassVar[str] = "TCP, TLS, websocket upgrade, start frame (not acknowledged by the server)"
+    setup_excluded: ClassVar[str] = "TCP, TLS, websocket upgrade, start frame and its started reply"
     base = "wss://api.boson.ai/v1/audio/speech/live"
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
@@ -87,6 +92,8 @@ class BosonLiveAdapter(WebSocketAdapter):
         self._active: str | None = None
         self._carry = b""
         self._session_error: str | None = None
+        self._started: asyncio.Future | None = None
+        self.session_id: str | None = None
 
     @property
     def url(self) -> str:  # type: ignore[override]
@@ -96,8 +103,22 @@ class BosonLiveAdapter(WebSocketAdapter):
         return {"Authorization": f"Bearer {self.api_key}"}
 
     async def _connect(self) -> None:
+        self._started = asyncio.get_running_loop().create_future()
         await super()._connect()
         await self._send_json({"type": "start", "request": self.request})
+        # started, or an error and a close: either way before t0, so a refused session is never measured.
+        try:
+            reply = await asyncio.wait_for(asyncio.shield(self._started), timeout=STARTED_TIMEOUT_S)
+        except asyncio.TimeoutError:
+            reply = {"error": f"no started within {STARTED_TIMEOUT_S:g} s"}
+        if "error" in reply:
+            self._session_error = self._session_error or reply["error"]
+            # The cell never opens, so nothing else would stop the receive loop before the cell's log closes.
+            await super()._close()
+            if self._receiver:
+                await asyncio.gather(self._receiver, return_exceptions=True)
+            raise AdapterError(f"{self.name} refused the session: {reply['error']}")
+        self.session_id = reply.get("session_id")
 
     async def _send_json(self, payload: dict[str, Any]) -> None:
         try:
@@ -113,6 +134,7 @@ class BosonLiveAdapter(WebSocketAdapter):
         self._active = context_id
         self._carry = b""
         self.contexts[context_id].meta["request"] = dict(self.request)
+        self.contexts[context_id].meta["session_id"] = self.session_id
 
     async def _send_text(self, context_id: str, text: str, first: bool) -> None:
         await self._send_json({"type": "text", "text": text})
@@ -131,7 +153,10 @@ class BosonLiveAdapter(WebSocketAdapter):
     def _on_message(self, message: dict[str, Any]) -> None:
         kind = message.get("type")
         turn = self._turn()
-        if kind == "audio" and turn:
+        if kind == "started":
+            if self._started and not self._started.done():
+                self._started.set_result(message)
+        elif kind == "audio" and turn:
             pcm = self._carry + base64.b64decode(message.get("data") or "")
             whole = len(pcm) - len(pcm) % SAMPLE_WIDTH
             self._carry = pcm[whole:]
@@ -148,6 +173,8 @@ class BosonLiveAdapter(WebSocketAdapter):
             text = f"{code}: {message.get('message')}"[:500]
             if code in ACCOUNT_REFUSALS:
                 text += f" [account refusal: {ACCOUNT_REFUSALS[code]}]"
+            if self._started and not self._started.done():
+                self._started.set_result({"error": text})
             if turn:
                 self._on_error(turn, text)
             else:
@@ -157,6 +184,8 @@ class BosonLiveAdapter(WebSocketAdapter):
 
     def _on_closed(self, reason: str) -> None:
         self._session_error = self._session_error or f"closed: {reason}"
+        if self._started and not self._started.done():
+            self._started.set_result({"error": f"closed before started: {reason}"})
         turn = self._turn()
         if turn and self.contexts[turn].t_cancel is None:
             # A close before flushed (a 1011 server error, a refusal's 1008) cut the turn short: its error, not its end.

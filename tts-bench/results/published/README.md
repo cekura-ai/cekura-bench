@@ -34,6 +34,7 @@ replaces the base run's.
 | Gradium (default), voice Everly | `campaign-1018b-gradium-everly` | none |
 | Inworld TTS-2 Flash and TTS-2 (creative delivery) | `campaign-1019-inworld` | none |
 | Boson AI Higgs TTS 3, voice default, over the speech websocket | `boson-higgs-tts-3-live-20261126` | none |
+| Boson AI Higgs TTS 3.1, voice default, over the speech websocket | `boson-higgs-tts-3-1-live-20261202` | none |
 | Murf Falcon 2.1, voice Judith | `murf-falcon-judith-20261113` | none |
 | HeyGen Voice 1 Turbo, voice Nadine, over the streaming websocket | `heygen-voice-ws-20261119` | none |
 | HeyGen Voice 1, voice Nadine, over the streaming websocket | `heygen-voice-ws-20261119` | named in its summary's `amendments` |
@@ -71,7 +72,10 @@ in one request and so could not measure streaming, stopping or continuation;
 that run's summary was never published here. Where Deepgram and Whisper split
 on its hard parts or words, Zoom Scribe settled them
 (`bin/score-tts.py --rescore --arbitrate`), as #98 to #100 did for the
-published runs.
+published runs. Its `boson-higgs-tts-3-1-live-20261202` run measured Higgs TTS
+3.1 the same way, at Boson's request, settled the same way; from that run's
+commit the adapter waits for Boson's `started` reply before t0, which moved
+first audio by about 17 ms on 3.1 and not at all on 3.
 
 SpeechifyAI's site rows come from two endpoints of the same model and voice, as
 `config/site-models.json` says with `streamedFrom`: every one-shot figure from

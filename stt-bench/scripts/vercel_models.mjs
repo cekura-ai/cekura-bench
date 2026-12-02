@@ -9,9 +9,9 @@ import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { waitForCompletion } from './vercel_command_wait.mjs';
 
-// A run sandbox keeps only its newest saved state, for 3 days: enough to resume an interrupted run,
+// A run sandbox keeps only its newest saved state, for 5 days: enough to resume an interrupted run,
 // without leaving a full disk copy of every finished sandbox billed for 30 days.
-export const SNAPSHOT_RETENTION = { count: 1, expiration: 3 * 24 * 3600 * 1000 };
+export const SNAPSHOT_RETENTION = { count: 1, expiration: 5 * 24 * 3600 * 1000 };
 
 export function validatePlan(plan) {
   if (plan.region !== 'iad1' || plan.vcpus !== 2 || plan.timeoutMs !== 86400000)

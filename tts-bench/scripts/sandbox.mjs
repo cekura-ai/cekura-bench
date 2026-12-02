@@ -29,9 +29,9 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
-// A run sandbox keeps only its newest saved state, for 3 days: enough to resume an interrupted run,
+// A run sandbox keeps only its newest saved state, for 5 days: enough to resume an interrupted run,
 // without leaving a full disk copy of every finished sandbox billed for 30 days.
-const SNAPSHOT_RETENTION = { count: 1, expiration: 3 * 24 * 3600 * 1000 };
+const SNAPSHOT_RETENTION = { count: 1, expiration: 5 * 24 * 3600 * 1000 };
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REMOTE = '/vercel/sandbox/tts-bench';

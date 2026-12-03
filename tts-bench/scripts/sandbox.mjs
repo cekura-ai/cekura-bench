@@ -29,6 +29,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
+// A run sandbox keeps only its newest saved state, for 5 days: enough to resume an interrupted run,
+// without leaving a full disk copy of every finished sandbox billed for 30 days.
+const SNAPSHOT_RETENTION = { count: 1, expiration: 5 * 24 * 3600 * 1000 };
+
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const REMOTE = '/vercel/sandbox/tts-bench';
 const REMOTE_STORE = '/vercel/sandbox/runs';
@@ -233,7 +237,7 @@ async function launchGroup(ctx, group) {
   if (!state.sandbox) {
     state.sandbox = name; state.status = 'creating'; await saveJson(path, state);
     sb = await Sandbox.create({ ...account, name, source: { type: 'snapshot', snapshotId: prepared.snapshotId },
-      region: config.region, resources: { vcpus: config.vcpus }, timeout: config.timeoutMs, ports: [], persistent: true,
+      region: config.region, resources: { vcpus: config.vcpus }, timeout: config.timeoutMs, ports: [], persistent: true, keepLastSnapshots: SNAPSHOT_RETENTION,
       networkPolicy: { allow }, env: {} });
   } else {
     sb = await Sandbox.get({ ...account, name, resume: true });   // a saved name is authoritative; never create twice

@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
-import {dispatchOnce, digestFile} from './vercel_models.mjs';
+import {dispatchOnce, digestFile, SNAPSHOT_RETENTION} from './vercel_models.mjs';
 
 const {values:args}=parseArgs({options:{action:{type:'string'},out:{type:'string'}}});
 if(!['launch','status','collect'].includes(args.action) || !/^reports\/finalization-pilot-[a-zA-Z0-9-]+$/.test(args.out??''))
@@ -59,7 +59,7 @@ if(args.action==='launch'){
   await save();
   try{
     sb=await Sandbox.create({...account,name:state.name,source:{type:'snapshot',snapshotId:prepared.snapshotId},
-      region:accountPlan.region,resources:{vcpus:2},timeout:2700000,persistent:true,ports:[],env:{},networkPolicy:'deny-all'});
+      region:accountPlan.region,resources:{vcpus:2},timeout:2700000,persistent:true,keepLastSnapshots:SNAPSHOT_RETENTION,ports:[],env:{},networkPolicy:'deny-all'});
     state.sandboxId=sb.sandboxId;state.sessionId=sb.currentSession().sessionId;state.status='uploading';await save();
     if(sb.region!=='iad1'||sb.vcpus!==2||sb.memory!==4096) throw new Error('Unexpected sandbox resources');
     for(let i=0;i<payload.length;i+=25) await sb.writeFiles(payload.slice(i,i+25));

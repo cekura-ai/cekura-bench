@@ -6,7 +6,7 @@ import {join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {setTimeout as delay} from 'node:timers/promises';
-import {digestFile,upload,dispatchOnce} from './vercel_models.mjs';
+import {digestFile,upload,dispatchOnce, SNAPSHOT_RETENTION} from './vercel_models.mjs';
 import {waitForCompletion} from './vercel_command_wait.mjs';
 const exec=promisify(execFile),REMOTE='/vercel/sandbox/stt-turns';
 
@@ -123,7 +123,7 @@ export async function main(argv=process.argv.slice(2)){
   async function ensure(w,snapshot,policy){
     if(w.stage==='new'){
       while(creating>=8)await delay(300);creating++;
-      try{w.stage='creating';await save();const sb=await Sandbox.create({...await account(),name:w.name,source:{type:'snapshot',snapshotId:snapshot},region:'iad1',resources:{vcpus:2},timeout:86400000,persistent:true,ports:[],env:{},networkPolicy:policy});w.sessionId=sb.currentSession().sessionId;w.stage='ready';w.computeStopped=false;await save();return sb;}finally{creating--;}
+      try{w.stage='creating';await save();const sb=await Sandbox.create({...await account(),name:w.name,source:{type:'snapshot',snapshotId:snapshot},region:'iad1',resources:{vcpus:2},timeout:86400000,persistent:true,keepLastSnapshots:SNAPSHOT_RETENTION,ports:[],env:{},networkPolicy:policy});w.sessionId=sb.currentSession().sessionId;w.stage='ready';w.computeStopped=false;await save();return sb;}finally{creating--;}
     }
     let sb=await get(w.name);
     if(sb.status==='stopped'&&w.command?.collected){

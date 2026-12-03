@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {resolve, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
-import {dispatchOnce, digestFile} from './vercel_models.mjs';
+import {dispatchOnce, digestFile, SNAPSHOT_RETENTION} from './vercel_models.mjs';
 
 export async function codeFiles() {
   const files=['pyproject.toml','uv.lock'];
@@ -68,7 +68,7 @@ export async function main(argv=process.argv.slice(2)) {
       if(state.status==='new') {
         state.status='creating';await save();
         sb=await Sandbox.create({...account,name:model.sandbox,source:{type:'snapshot',snapshotId:prepared.snapshotId},
-          region:'iad1',resources:{vcpus:2},timeout:86400000,persistent:true,ports:[],env:{},
+          region:'iad1',resources:{vcpus:2},timeout:86400000,persistent:true,keepLastSnapshots:SNAPSHOT_RETENTION,ports:[],env:{},
           networkPolicy:{allow:[...plan.setupDomains,new URL(config.endpoint).hostname,'oauth2.googleapis.com']}});
         state.status='uploading';await save();
       } else {

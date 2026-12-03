@@ -5,7 +5,7 @@ import {resolve, join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {codeFiles} from './setup_vercel_chirp.mjs';
-import {dispatchOnce, validatePlan} from './vercel_models.mjs';
+import {dispatchOnce, validatePlan, SNAPSHOT_RETENTION} from './vercel_models.mjs';
 
 export const MODELS = ['soniox-stt-rt-v5', 'smallest-pulse', 'sarvam-saaras-v3-realtime', 'inworld-stt-1'];
 export const REMOTE = '/vercel/sandbox/stt-bench-v4';
@@ -74,7 +74,7 @@ export async function prepareOne({Sandbox, account, plan, prepared, model, suffi
       // Persist intent first: never blindly recreate after an uncertain response.
       state.status = 'creating'; await save();
       sb = await Sandbox.create({...account, name, source: {type: 'snapshot', snapshotId: prepared.snapshotId},
-        region: plan.region, resources: {vcpus: 2}, timeout: plan.timeoutMs, persistent: true,
+        region: plan.region, resources: {vcpus: 2}, timeout: plan.timeoutMs, persistent: true, keepLastSnapshots: SNAPSHOT_RETENTION,
         ports: [], env: {}, networkPolicy: INSTALL_NETWORK});
       state.status = 'uploading'; state.sandboxId = sb.sandboxId; await save();
     } else {

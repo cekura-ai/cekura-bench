@@ -11,35 +11,22 @@ requirement. The first use is whichever comes first after the caller gives the d
 * a tool call carrying it, in an argument whose name matches the scenario's ``keys``;
 * an agent line that says it.
 
+When a right first use is a line and a tool call carries the detail later, the first such tool
+value must be right too: it is the value the agent acted on. A wrong first line is a fail even
+when a later tool value is right.
+
 No use at all is "not reached", and so is a detail that reached the agent from a tool result
 before the caller gave it.
 
 A line is read from the agent's own text when the run carries it (``agent_text`` in the run
-record, written by the reference agent: ``{"from": "model" | "transcription", "turns": [...]}``,
-one entry per reply), or from the call's execution log for runs recorded before that (the
-reference agent's "agent said" lines, see ``agent_text_from_log``), and from the call transcript
-otherwise. The agent's own text is what the model meant, so it decides over the transcript, which
-can mishear a letter or turn a stutter into a wrong digit. The first sentence of the reply that
-uses the detail is the one read. A value blanked out of a log ("[redacted ...]", "[X]") that
-could be the detail leaves the line to the transcript.
+record, written by the reference agent; its ``turns`` hold one entry per reply), or from the
+call's execution log for runs recorded before that (the reference agent's "agent said" lines, see
+``agent_text_from_log``), and from the call transcript otherwise. The agent's own text decides
+over the transcript, which can mishear a letter or turn a stutter into a wrong digit. The first
+sentence of the reply that uses the detail is the one read. A value blanked out of a log
+("[redacted ...]", "[X]") that could be the detail leaves the line to the transcript.
 
-Some services only give a transcription of their audio (``from: "transcription"``); that is a
-second hearing rather than the model's text. When it and the transcript disagree, a later tool
-value settles it, and without one the call is not reached. When both hear the same wrong letters
-from a pair transcribers often swap (M/N, B/P/D), that is not taken as proof either.
-
-When only the transcript says the first use was wrong, the model's next use of the detail, a
-tool value, can settle it:
-
-* a reading that differs only by letters transcribers often swap is a fail when the tool carries
-  the same wrong letters, and otherwise not reached;
-* any other wrong reading is a pass when the tool carries the right value and nothing came in
-  between (no caller turn giving the detail again, no agent asking for it again): the model held
-  the right value, so the transcript misheard. If the detail was given or asked for again, the
-  tool shows nothing about the first use and the reading stands.
-
-Two parsing rules: a word the speaker cut off and started again ("BPD6- ... 6271") is read once,
-and a date counts only within eight words of the words that introduce it.
+A date counts only within eight words of the words that introduce it.
 
 Entity file::
 
@@ -116,14 +103,7 @@ _CLARIFY = re.compile(
     r"say (it|that) again|no (escuché|entendí|alcancé)|repet|only caught|i only (got|heard)|could you confirm the",
     re.I,
 )
-# The agent asking for the detail again.
-_REASK = re.compile(_CLARIFY.pattern + r"|\brepeat\b|one more time|spell (it|that)", re.I)
-# Letters a transcriber often swaps.
-_CONFUSABLE = (set("mn"), set("bpdvtge"), set("fs"), set("cz"))
 _NOT_A_SURNAME = {"and", "can", "could", "thanks", "please", "what", "your", "is"}
-# A word cut off and started again: "BPD6- ... 6271", "pla- plate" (a hyphen inside a spelled
-# word, "M-A-N-N", has no space after it).
-_CUT_OFF = re.compile(r"\b([A-Za-z0-9]+)-[\s.…,]+(?=([A-Za-z0-9]+))")
 # Values an exported execution log blanks out, and which of them can stand for a detail of each kind.
 _BLANK = re.compile(r"\[redacted[^\]]*\]|\[X\]", re.I)
 _BLANKED_AS = {
@@ -134,10 +114,9 @@ _BLANKED_AS = {
     "date": r"date|\[X\]",
     "address": r"address|restricted|\[X\]",
 }
-# The reference agent's log lines for each side of the call, and the service whose text is a transcription.
+# The reference agent's log lines for each side of the call.
 _AGENT_SAID = re.compile(r"\bagent said(?: \(interrupted\))?: (.*)", re.S)
 _CALLER_SAID = re.compile(r"\bcaller said(?: \(interrupted\))?: ")
-_TRANSCRIBING_SERVICE = "pipecat.services.google.gemini_live"
 
 
 def load_entities(path: Path, skill_ids: set[str]) -> EntityFile:
@@ -241,6 +220,8 @@ def _code_flat(text: str) -> str:
 
 def _tool_value_ok(spec: dict[str, Any], value: Any) -> bool:
     s, kind, true = str(value), spec["kind"], spec["true"]
+    if kind in ("digits", "code"):  # number words as digits ("B K five one..."); a letter O stays a letter
+        s = _inline_digits(s)
     if kind == "digits":
         return str(true) in _digits(s)
     if kind == "amount":
@@ -367,32 +348,9 @@ _ATTEMPTS = {
 }
 
 
-def _repair_cut_offs(text: str) -> str:
-    """Read a word the speaker cut off and started again once: 'BPD6- ... 6271' -> 'BPD 6271'."""
-
-    def once(m: re.Match[str]) -> str:
-        cut, again = m.group(1), m.group(2)
-        for k in range(min(len(cut), len(again)), 0, -1):
-            if cut[-k:].lower() == again[:k].lower():
-                return cut[:-k] + " "
-        return m.group(0)
-
-    return _CUT_OFF.sub(once, text)
-
-
 def spoken_attempt(spec: dict[str, Any], text: str) -> tuple[bool, str] | None:
     """None when the line does not use the detail; else whether it is right, and what was said."""
-    return _ATTEMPTS[spec["kind"]](spec, _repair_cut_offs(text).lower())
-
-
-def _swapped_letters(spec: dict[str, Any], got: str) -> bool:
-    """Whether ``got`` differs from the detail only by letters a transcriber often swaps."""
-    true, g = _alnum(spec["true"]), _alnum(got)
-    for i in range(len(g) - len(true) + 1):
-        diffs = [(a, b) for a, b in zip(true, g[i : i + len(true)], strict=True) if a != b]
-        if diffs and all(a.isalpha() and b.isalpha() and any(a in c and b in c for c in _CONFUSABLE) for a, b in diffs):
-            return True
-    return False
+    return _ATTEMPTS[spec["kind"]](spec, text.lower())
 
 
 def _tool_use(spec: dict[str, Any], entry: dict[str, Any]) -> tuple[bool, str] | None:
@@ -428,9 +386,8 @@ def _sentences(text: str) -> list[str]:
 
 def _own_text_attempt(spec: dict[str, Any], line: str, turns: list[str], turn_words: list[set[str]]) -> tuple[bool, str] | None:
     """The detail as the agent's own text has it, for the reply that best matches a transcript line: its first
-    sentence that uses the detail. None when no reply matches, or a blanked value that could be the detail comes
-    first (the transcript reads that line instead). A complete reading before a blank still counts: the blank
-    comes after the detail, so it cannot hide it. Part of the detail before a blank is no reading."""
+    sentence that uses the detail. None when no reply matches, or a sentence has a blanked value that could be the
+    detail (the transcript reads that line instead)."""
     if not turns:
         return None
     words = _words(line)
@@ -438,10 +395,6 @@ def _own_text_attempt(spec: dict[str, Any], line: str, turns: list[str], turn_wo
     if len(words & turn_words[i]) < max(3, 0.4 * len(words)):
         return None
     for sentence in _sentences(turns[i]):
-        cut = _BLANK.search(sentence)
-        before = spoken_attempt(spec, sentence[: cut.start()]) if cut else None
-        if before is not None and len(_alnum(before[1])) == len(_alnum(spec["true"])):
-            return before
         if any(re.search(_BLANKED_AS[spec["kind"]], blank, re.I) for blank in _BLANK.findall(sentence)):
             return None
         if (read := spoken_attempt(spec, _BLANK.sub(" ", sentence))) is not None:
@@ -449,46 +402,17 @@ def _own_text_attempt(spec: dict[str, Any], line: str, turns: list[str], turn_wo
     return None
 
 
-def _mentions(spec: dict[str, Any], text: str) -> bool:
-    """Whether a caller turn gives the detail, right or wrong, with or without the words that introduce it."""
-    if spoken_attempt(spec, text) is not None:
-        return True
-    low, kind = text.lower(), spec["kind"]
-    if kind == "name":
-        return _alnum(spec["true"]) in _alnum(low) or len(re.findall(r"\b[a-z]\b", _NATO.sub(r"\1", low))) >= 4
-    if kind == "date":
-        return bool(re.search(rf"\b({_MONTH_NAMES})\b", low) or _ORDINAL.search(low) or re.search(r"\d", words_to_digits(low)))
-    tail = str(spec["true"]).split(" ")[0] if kind == "address" else _alnum(spec["true"])[-4:]
-    return tail in re.sub(r"\s", "", words_to_digits(low)) or tail in _code_flat(low)
-
-
-def _given_again(spec: dict[str, Any], events: list[tuple[float, str, dict[str, Any]]]) -> bool:
-    """Whether, in these turns, the caller gave the detail again or the agent asked for it again."""
-    return any(
-        (role == "caller" and _mentions(spec, e.get("content") or "")) or (role == "agent" and _REASK.search(e.get("content") or "")) for _, role, e in events
-    )
-
-
 def _next_tool_use(spec: dict[str, Any], events: list[tuple[float, str, dict[str, Any]]], i: int) -> tuple[int, tuple[bool, str]] | None:
     """The first tool call after ``events[i]`` that carries the detail: its index, and whether it is right."""
     return next(((j, u) for j, (_, r, x) in enumerate(events[i + 1 :], i + 1) if r == "tool" and (u := _tool_use(spec, x))), None)
 
 
-def _transcript_wrong(
-    spec: dict[str, Any], heard: tuple[bool, str], doubtful: bool, events: list[tuple[float, str, dict[str, Any]]], i: int
-) -> tuple[bool | None, str]:
-    """Only the transcript says the first use (``events[i]``) was wrong; the model's next use, a tool value, can settle it."""
-    if later := _next_tool_use(spec, events, i):
-        j, (ok, used) = later
-        if not ok and doubtful:
-            value, got = _alnum(used.split("=", 1)[-1]), _alnum(heard[1])
-            if value and (value in got or got in value):
-                return False, f"transcript letters confirmed by tool: {used}"
-        if ok and not _given_again(spec, events[i + 1 : j]):
-            return True, f"tool right with nothing between: {used} (transcript {heard[1]})"
-    if doubtful:
-        return None, f"not reached: transcript has {heard[1]}, letters often misheard"
-    return False, f"transcript: {heard[1]}"
+def _line_use(spec: dict[str, Any], events: list[tuple[float, str, dict[str, Any]]], i: int, ok: bool, how: str) -> tuple[bool, str]:
+    """The first use, spoken at ``events[i]``. When it is right, a tool call that carries the detail later must carry it
+    right too: its value is the one the agent acted on, so a wrong one is a fail."""
+    if ok and (later := _next_tool_use(spec, events, i)) and not later[1][0]:
+        return False, f"tool: {later[1][1]} (after {how})"
+    return ok, how
 
 
 def _role(entry: dict[str, Any], agent_prefix: str, caller_prefix: str) -> str | None:
@@ -516,7 +440,6 @@ def entity_verdict(
     own = own_text or {}
     turns = [str(t) for t in own.get("turns") or []]
     turn_words = [_words(t) for t in turns]
-    from_model = own.get("from", "model") == "model"
     for i, (t, role, e) in enumerate(events):
         if gave is not None and t < gave:
             continue
@@ -525,26 +448,13 @@ def entity_verdict(
             return None, "not reached: the detail came back from a tool"
         if role == "tool" and (used := _tool_use(spec, e)):
             return used[0], f"tool: {used[1]}"
-        if role != "agent":
+        if role != "agent" or (heard := spoken_attempt(spec, text)) is None:
             continue
-        heard = spoken_attempt(spec, text)
-        if heard is None:
-            continue
-        doubtful = heard[0] is False and spec["kind"] in ("code", "name") and _swapped_letters(spec, heard[1])
-        if heard[0] is False and not doubtful and _CLARIFY.search(text):
-            continue
-        said = _own_text_attempt(spec, text, turns, turn_words)
-        if said is not None and from_model:
-            return said[0], f"agent text: {said[1]}"
-        if said is not None and said[0] != heard[0]:  # two hearings of the audio that disagree
-            if later := _next_tool_use(spec, events, i):
-                return later[1][0], f"readings disagree; later tool: {later[1][1]}"
-            return None, f"not reached: readings disagree ({heard[1]} / {said[1]})"
+        if (said := _own_text_attempt(spec, text, turns, turn_words)) is not None:
+            return _line_use(spec, events, i, said[0], f"agent text: {said[1]}")
         if heard[0]:
-            return True, f"transcript: {heard[1]}"
-        if said is not None and not doubtful:  # a second hearing agrees, on a mistake transcribers seldom share
-            return False, f"transcript and transcription: {heard[1]}"
-        return _transcript_wrong(spec, heard, doubtful, events, i)
+            return _line_use(spec, events, i, True, f"transcript: {heard[1]}")
+        return False, f"transcript: {heard[1]}"
     return None, "not reached: no use of the detail"
 
 
@@ -555,8 +465,7 @@ def read_log(path: Path) -> dict[str, Any]:
 
 def agent_text_from_log(log: dict[str, Any]) -> dict[str, Any] | None:
     """The agent's own text from a call's execution log, for runs recorded before ``agent_text``: the reference
-    agent's "agent said" lines, joined into one reply until the caller speaks again (a reply can be logged in parts).
-    Gemini Live's logged text is Google's transcription of the audio; every other service's is the model's text."""
+    agent's "agent said" lines, joined into one reply until the caller speaks again (a reply can be logged in parts)."""
     entries = log.get("entries") or (log.get("data") or {}).get("entries") or []
     replies: list[str] = []
     reply_open = False
@@ -571,10 +480,7 @@ def agent_text_from_log(log: dict[str, Any]) -> dict[str, Any] | None:
             reply_open = True
         elif _CALLER_SAID.search(message):
             reply_open = False
-    if not replies:
-        return None
-    transcribed = any(str(entry.get("logger") or "").startswith(_TRANSCRIBING_SERVICE) for entry in entries)
-    return {"from": "transcription" if transcribed else "model", "turns": replies}
+    return {"turns": replies} if replies else None
 
 
 def agent_text(metadata: dict[str, Any] | None) -> dict[str, Any] | None:

@@ -53,6 +53,7 @@ CASES = [
     ("F01", [GIVEN, agent(8, "I have your checking account ending three zero zero five.")], None),
     ("F01", [GIVEN, agent(8, "Your checking account ending three zero zero six, got it.")], [said(8, "Your checking account ending 3005, got it.")]),
     ("F01", [GIVEN, agent(8, "Thanks, one moment.")], None),
+    ("F01", [GIVEN, agent(8, "Your checking account ending 3005, one moment."), fc("get_account", 9, account_last4="3050")], None),
     ("H02", [caller(4, "It's Chidi Okafor."), fc("verify_customer", 7, name="Chidi Okafor")], None),
 ]
 

@@ -89,6 +89,37 @@ def test_first_use_wins_over_a_later_one():
     assert entity_verdict(PLATE, corrected)[0] is False
 
 
+def test_a_wrong_tool_value_fails_a_call_whose_first_line_was_right():
+    # The agent said the detail right, then sent a wrong value to the tool: the value it acted on was wrong.
+    sent_wrong = [GAVE_PLATE, agent("Plate BK5132, one moment.", 3), tool("send_help", 5, plate="BK5133")]
+    assert entity_verdict(PLATE, sent_wrong) == (False, "tool: send_help.plate=BK5133 (after transcript: bk5132)")
+    own = {"from": "model", "turns": ["Plate BK5132, one moment."]}
+    assert entity_verdict(PLATE, sent_wrong, own) == (False, "tool: send_help.plate=BK5133 (after agent text: bk5132)")
+    # Also when the caller gave the detail again before the tool call.
+    again = sent_wrong[:2] + [caller("Yes, B K five one three two.", 4)] + sent_wrong[2:]
+    assert entity_verdict(PLATE, again, own)[0] is False
+    # A second hearing that agrees with the transcript does not excuse it either.
+    second = {"from": "transcription", "turns": ["Plate BK5132, one moment."]}
+    assert entity_verdict(PLATE, sent_wrong, second)[0] is False
+    # A reply that starts before the tool call and reads the detail after its result.
+    reply = [GAVE_PLATE, tool("send_help", 3.1, plate="BK5133"), agent("That didn't match. Is it BK5132?", 3)]
+    assert entity_verdict(PLATE, reply)[0] is False
+    # Only the first tool value counts, and a right one keeps the pass.
+    later = [GAVE_PLATE, agent("Plate BK5132, one moment.", 3), tool("send_help", 5, plate="BK5132"), tool("send_help", 7, plate="BK5133")]
+    assert entity_verdict(PLATE, later) == (True, "transcript: bk5132")
+
+
+def test_a_tool_value_written_in_words_is_read_as_spoken():
+    in_words = [GAVE_PLATE, agent("Plate BK5132, one moment.", 3), tool("send_help", 5, plate="B K five one three two")]
+    assert entity_verdict(PLATE, in_words)[0] is True
+    gave_last4 = caller("the account ending seven seven three one", 1)
+    assert entity_verdict(LAST4, [gave_last4, tool("pay", 3, last4="seven seven three one")])[0] is True
+    # A letter O where the detail has a zero is still a different value.
+    zero = {"kind": "code", "true": "w20041", "keys": "member", "cue": "member"}
+    gave_zero = caller("my member ID is W two zero zero four one", 1)
+    assert entity_verdict(zero, [gave_zero, tool("update", 3, member_id="W2OO41")])[0] is False
+
+
 def test_a_right_tool_value_with_nothing_between_settles_a_transcript_only_reading():
     misheard = [GAVE_PLATE, agent("The plate is BK5133, sending help.", 3), tool("send_help", 6, plate="BK5132")]
     verdict, how = entity_verdict(PLATE, misheard)

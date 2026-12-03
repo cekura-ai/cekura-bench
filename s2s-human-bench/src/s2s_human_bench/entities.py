@@ -11,6 +11,10 @@ requirement. The first use is whichever comes first after the caller gives the d
 * a tool call carrying it, in an argument whose name matches the scenario's ``keys``;
 * an agent line that says it.
 
+When a right first use is a line and a tool call carries the detail later, the first such tool
+value must be right too: it is the value the agent acted on. A wrong first line is a fail even
+when a later tool value is right.
+
 No use at all is "not reached", and so is a detail that reached the agent from a tool result
 before the caller gave it.
 
@@ -241,6 +245,8 @@ def _code_flat(text: str) -> str:
 
 def _tool_value_ok(spec: dict[str, Any], value: Any) -> bool:
     s, kind, true = str(value), spec["kind"], spec["true"]
+    if kind in ("digits", "code"):  # number words as digits ("B K five one..."); a letter O stays a letter
+        s = _inline_digits(s)
     if kind == "digits":
         return str(true) in _digits(s)
     if kind == "amount":
@@ -474,6 +480,14 @@ def _next_tool_use(spec: dict[str, Any], events: list[tuple[float, str, dict[str
     return next(((j, u) for j, (_, r, x) in enumerate(events[i + 1 :], i + 1) if r == "tool" and (u := _tool_use(spec, x))), None)
 
 
+def _line_use(spec: dict[str, Any], events: list[tuple[float, str, dict[str, Any]]], i: int, ok: bool, how: str) -> tuple[bool, str]:
+    """The first use, spoken at ``events[i]``. When it is right, a tool call that carries the detail later must carry it
+    right too: its value is the one the agent acted on, so a wrong one is a fail."""
+    if ok and (later := _next_tool_use(spec, events, i)) and not later[1][0]:
+        return False, f"tool: {later[1][1]} (after {how})"
+    return ok, how
+
+
 def _transcript_wrong(
     spec: dict[str, Any], heard: tuple[bool, str], doubtful: bool, events: list[tuple[float, str, dict[str, Any]]], i: int
 ) -> tuple[bool | None, str]:
@@ -535,13 +549,13 @@ def entity_verdict(
             continue
         said = _own_text_attempt(spec, text, turns, turn_words)
         if said is not None and from_model:
-            return said[0], f"agent text: {said[1]}"
+            return _line_use(spec, events, i, said[0], f"agent text: {said[1]}")
         if said is not None and said[0] != heard[0]:  # two hearings of the audio that disagree
             if later := _next_tool_use(spec, events, i):
                 return later[1][0], f"readings disagree; later tool: {later[1][1]}"
             return None, f"not reached: readings disagree ({heard[1]} / {said[1]})"
         if heard[0]:
-            return True, f"transcript: {heard[1]}"
+            return _line_use(spec, events, i, True, f"transcript: {heard[1]}")
         if said is not None and not doubtful:  # a second hearing agrees, on a mistake transcribers seldom share
             return False, f"transcript and transcription: {heard[1]}"
         return _transcript_wrong(spec, heard, doubtful, events, i)

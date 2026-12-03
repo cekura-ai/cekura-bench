@@ -8,7 +8,7 @@ import pytest
 from conftest import BAD, config_dict, write_run
 from s2s_human_bench.config import load_config
 from s2s_human_bench.entities import EntityFileError
-from s2s_human_bench.site_export import run_site_export
+from s2s_human_bench.site_export import ExportError, run_site_export
 
 PUBLIC_S2S = {
     "schemaVersion": 3,
@@ -29,7 +29,7 @@ def make_inputs(tmp_path):
     return runs
 
 
-def export(tmp_path, cfg, out, reviewed=None, clips=None, tasks=None, entities=None):
+def export(tmp_path, cfg, out, reviewed=None, clips=None, tasks=None, entities=None, exclude_unhealthy=False):
     args = Namespace(
         config=tmp_path / "config.json",
         runs=tmp_path / "runs",
@@ -39,7 +39,7 @@ def export(tmp_path, cfg, out, reviewed=None, clips=None, tasks=None, entities=N
         clips=None,
         name=["languages=lang.json"],
         date="2026-01-01",
-        exclude_unhealthy=False,
+        exclude_unhealthy=exclude_unhealthy,
         clip_picks=None,
         reviewed_examples=reviewed,
         reviewed_clips=clips,
@@ -178,3 +178,18 @@ def test_entity_file_must_name_a_config_skill(tmp_path, cfg):
     (tmp_path / "entities.json").write_text(json.dumps({"skill": "9.9", "entities": {"B01": {"kind": "digits", "true": "7731", "keys": "last4"}}}))
     with pytest.raises(EntityFileError):
         export(tmp_path, cfg, tmp_path / "out", entities=tmp_path / "entities.json")
+
+
+def test_site_export_with_a_platform_only_row(tmp_path, capsys):
+    make_inputs(tmp_path)
+    raw = config_dict()
+    raw["models"][0]["platformOnly"] = True
+    (tmp_path / "config.json").write_text(json.dumps(raw))
+    task = {"requirements": [{"any_of": [{"tool": "send_payment", "accepted": [{"account": "A-1001"}]}]}]}
+    (tmp_path / "tasks.json").write_text(json.dumps({"tasks": dict.fromkeys(("B01", "B02", "C01", "C02"), task)}))
+    export(tmp_path, None, tmp_path / "out", tasks=tmp_path / "tasks.json")
+    out, err = capsys.readouterr()
+    assert "platform-only rows: alpha\n" in err
+    assert "main task done on 0 of 16 calls" in out and "; platform-only rows not counted)" in out  # Beta and Reference only
+    with pytest.raises(ExportError, match="platform-only rows re-run them instead: alpha"):
+        export(tmp_path, None, tmp_path / "out2", exclude_unhealthy=True)

@@ -44,6 +44,7 @@ class Model:
     vendor: str
     site_id: str
     reference: bool = False
+    platform_only: bool = False  # scored only from the verdicts the platform saved: no override marks, no local scoring files
     runs: tuple[str, ...] | None = None  # explicit run folders; otherwise discovered from agent_id
     agent_id: int | None = None
     details: dict[str, Any] = field(default_factory=dict, hash=False, compare=False)  # card fields for models not on the public S2S page
@@ -123,6 +124,7 @@ def load_config(path: Path) -> Config:
                 vendor=m["vendor"],
                 site_id=m["siteId"],
                 reference=m.get("reference", False),
+                platform_only=m.get("platformOnly", False),
                 runs=tuple(m["runs"]) if "runs" in m else None,
                 agent_id=m.get("agentId"),
                 details=m.get("details", {}),

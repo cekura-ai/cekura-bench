@@ -66,6 +66,16 @@ holds none of them.
 * **Runs**: a model is published only with three usable runs. A run is usable when it was
   fully exported and the agent spoke on all but at most 7 calls; a run where it stayed
   silent on more is a throttled or broken run, not model behaviour.
+* **Platform-only rows**: a model with `"platformOnly": true` in the config is scored only from
+  the verdicts the platform saved.
+  * **The export stops and names the call** if one of the row's calls carries the override
+    script's `rescored` mark, lacks a result from a configured metric (the task metric
+    included), or has no task verdict.
+  * **The local inputs don't apply to it:** the task file, the entity file and the agent logs.
+  * **`--exclude-unhealthy` is refused** while the row is in the export, because its unhealthy
+    calls are re-run instead.
+  * **Other rows keep their scoring,** so a new row can be exported and anchored next to the
+    frozen board.
 * **Languages**: a scenario switches language when the Language Switch skill applies to it.
   The config names each switching scenario's language, and the export stops if those lists
   disagree with where the skill applied.

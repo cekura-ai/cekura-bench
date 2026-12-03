@@ -485,6 +485,24 @@
       }
     },
     {
+      "key": "polyai-dialog-rsn-1.1",
+      "name": "PolyAI Dialog-RSN-1",
+      "vendor": "PolyAI",
+      "siteId": "polyai-dialog-rsn-1",
+      "reference": true,
+      "runs": [
+        "polyrsn_r1",
+        "polyrsn_r2",
+        "polyrsn_r3"
+      ],
+      "details": {
+        "modelId": "dialog-rsn-1 (the service reports dialog-rsn-1.1)",
+        "voice": "PolyAI's own voice (default)",
+        "setting": "Reply language: multilingual; PolyAI's US endpoint",
+        "turns": "Service turn detection"
+      }
+    },
+    {
       "key": "vapi-agents",
       "name": "Vapi Agents",
       "vendor": "Vapi",

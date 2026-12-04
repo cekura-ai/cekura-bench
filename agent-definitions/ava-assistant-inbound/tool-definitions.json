@@ -80,23 +80,68 @@
   }
  },
  {
-  "name": "record_call_outcome",
-  "description": "When you call a business for Alex, record what they agreed before you end the call: the business, and the outcome in a sentence.",
+  "name": "cancel_trip",
+  "description": "Cancel one of Alex's travel bookings for every passenger, under its fare rules. Use when Alex asks to cancel it.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "booking_reference": {
+     "type": "string",
+     "description": "Booking reference, e.g. K7Q2PL."
+    }
+   },
+   "required": [
+    "booking_reference"
+   ]
+  }
+ },
+ {
+  "name": "request_refund",
+  "description": "Send a business a refund request for one of Alex's orders, with the reason.",
   "parameters": {
    "type": "object",
    "properties": {
     "business": {
      "type": "string",
-     "description": "Business name, e.g. Skyline Airways."
+     "description": "Business name, e.g. Rossi's Trattoria."
     },
-    "outcome": {
+    "order_number": {
      "type": "string",
-     "description": "What was agreed, e.g. trip cancelled, fees waived, refund in 7 days."
+     "description": "Order number, e.g. 4471."
+    },
+    "amount": {
+     "type": "string",
+     "description": "Amount to refund, in dollars, e.g. 64.80."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why, in a sentence."
     }
    },
    "required": [
     "business",
-    "outcome"
+    "order_number"
+   ]
+  }
+ },
+ {
+  "name": "book_salon",
+  "description": "Book Alex a haircut at Bella Salon in one of the stylist's open slots.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "stylist": {
+     "type": "string",
+     "description": "Stylist, e.g. Jo."
+    },
+    "slot": {
+     "type": "string",
+     "description": "Day and time, e.g. Wednesday, December 9, 5:30 PM."
+    }
+   },
+   "required": [
+    "stylist",
+    "slot"
    ]
   }
  }

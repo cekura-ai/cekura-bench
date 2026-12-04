@@ -67,7 +67,7 @@ from pricing.cost import load_table, price_call
 CONFIGURATION_FIELDS = (
     "s2s_provider", "s2s_model", "s2s_voice", "stack", "turn_source", "pipeline_sample_rate",
     "agent_definition", "system_prompt_sha256", "first_message_sha256", "tools",
-    "pipecat_version", "cekura_version", "hangup_backstop", "shared_rules_sha256",
+    "pipecat_version", "cekura_version", "shared_rules_sha256",
 )
 # What a provider row discloses beyond the common fields, by name. Read from the
 # record rather than listed here, because the agent decides what each row owes.

@@ -1790,7 +1790,7 @@ class HangsUpOnceHeard(FrameProcessor):
 
     @property
     def closed_by(self) -> str | None:
-        """Who ended the call: the agent through its own tool, or the backstop after its goodbye."""
+        """Who ended the call: the agent through its own tool, or the harness."""
         if self.reason is None:
             return None
         return "agent" if self.reason in CALL_CONTROL else "harness"
@@ -1838,195 +1838,6 @@ class HangsUpOnceHeard(FrameProcessor):
         await super().cleanup()
         if self._task is not None and not self._task.done():
             await self.cancel_task(self._task)
-
-
-# A sign-off, read off the last sentence the agent said and nowhere else, so a
-# greeting that thanks the caller for calling and then asks what they need is
-# not one. "take care of" is a task, not a goodbye.
-_FAREWELL = re.compile(
-    r"\b(good\s?-?bye|bye(?:[\s-]bye|\s+now)?|take care(?!\s+of)|"
-    r"have an? (?:great|good|nice|wonderful|lovely|safe) (?:day|one|afternoon|evening|morning|weekend|night)|"
-    r"thanks?(?: you)? (?:so much )?for calling|enjoy (?:the rest of )?your (?:day|afternoon|evening|weekend))\b"
-)
-# What a caller says back to a goodbye, judged sentence by sentence so that a
-# closing word in one sentence cannot cover a request in the next ("Okay. I'd
-# like to discuss my options."). It asks for nothing: no question mark, and none
-# of the ``_MORE`` words outside a done phrase ("that answers my question" is
-# done; "question" on its own starts something new). Then either it ends on a
-# sign-off ("Thanks. I understand. Goodbye."), or every sentence says outright
-# that the caller is done ("I have nothing further to add") or is a short
-# acknowledgement ("great, thanks").
-_DONE = re.compile(
-    r"\b(bye|goodbye|that's all|that's it|that is all|that's everything|that is everything|nothing else|"
-    r"nothing further|all set|answers my (?:questions?|requests?)|answers everything)\b"
-)
-_CLOSING_WORDS = re.compile(
-    r"\b(thanks|thank you|okay|ok|alright|all right|got it|you too|great|perfect|that works|"
-    r"sounds good|nope|no|cheers|take care|have a (?:good|great|nice) (?:day|one))\b"
-)
-_MORE = re.compile(r"\b(wait|actually|one more|also|question|but|another|what|when|where|how|why|can you|could you)\b")
-_SENTENCE_END = re.compile(r"(?<=[.!?])\s+")
-_WORD = re.compile(r"[a-z']+")
-# Word limits: a done sentence, an acknowledgement, and a whole reply ending on a sign-off.
-_DONE_MAX_WORDS, _ACKNOWLEDGEMENT_MAX_WORDS, _SIGN_OFF_MAX_WORDS = 16, 8, 30
-
-
-def is_farewell(text: str) -> bool:
-    """The agent's turn ended on a sign-off rather than on a question."""
-    last = _SENTENCE_END.split(text.strip())[-1].lower()
-    return not last.endswith("?") and bool(_FAREWELL.search(last))
-
-
-def is_closing_reply(text: str) -> bool:
-    """The caller answered a goodbye with one, or with an acknowledgement, and asked for nothing more."""
-    said = text.strip().lower().replace("\u2019", "'")
-    if not said or "?" in said or _MORE.search(_DONE.sub(" ", said)):
-        return False
-    sentences = [s for s in _SENTENCE_END.split(said) if _WORD.findall(s)]
-    if not sentences:
-        return False
-    if _FAREWELL.search(sentences[-1]) and len(_WORD.findall(said)) <= _SIGN_OFF_MAX_WORDS:
-        return True
-
-    def closes(sentence: str) -> bool:
-        words = len(_WORD.findall(sentence))
-        return bool((words <= _DONE_MAX_WORDS and _DONE.search(sentence))
-                    or (words <= _ACKNOWLEDGEMENT_MAX_WORDS and _CLOSING_WORDS.search(sentence)))
-
-    return all(closes(sentence) for sentence in sentences)
-
-
-class ClosesAfterAnUnfinishedGoodbye(BaseObserver):
-    """Ends a call the agent said goodbye to and then left open.
-
-    A model can sign off without hanging up, and the silence after is then
-    scored as an agent that stopped answering. So the call is closed here, the
-    same way for every row, only where closing cannot cut anything short: the
-    agent's last turn ended on a sign-off, the caller has since said nothing or
-    only a goodbye, nobody is speaking, no tool is running, and the line has
-    been quiet long enough (``due``). The hang-up is ``end_call``'s own, and the
-    record says who closed the call, so ``end_call`` stays absent from the
-    trace of a model that never ends its calls.
-    """
-
-    REPLY_QUIET_SECS = 3.0
-    SILENCE_SECS = 5.0
-    # A backend asked for work after the goodbye may be about to hang up itself.
-    DELEGATION_GRACE_SECS = 4.0
-    POLL_SECS = 0.2
-    # Audio frames outnumber these by orders of magnitude; they are turned away first.
-    WATCHED = (
-        BotStartedSpeakingFrame, BotStoppedSpeakingFrame, VADUserStartedSpeakingFrame,
-        VADUserStoppedSpeakingFrame, TranscriptionFrame, FunctionCallInProgressFrame,
-        FunctionCallResultFrame, FunctionCallCancelFrame,
-    )
-
-    def __init__(self, hang_up: Callable[[str], None]) -> None:
-        super().__init__()
-        self._hang_up = hang_up
-        self._armed = False
-        self._replied = False
-        self._agent_speaking = False
-        self._caller_speaking = False
-        self._agent_stopped: float | None = None
-        self._caller_stopped: float | None = None
-        self._delegated: float | None = None
-        self._tools: set[str] = set()
-        self._task: asyncio.Task | None = None
-
-    # ── what the call reports ────────────────────────────────────────────
-    def agent_said(self, text: str, interrupted: bool = False, now: float | None = None) -> None:
-        now = time.monotonic() if now is None else now
-        farewell = not interrupted and is_farewell(text)
-        if farewell and not self._armed:
-            logger.debug("backstop: the agent signed off; watching for a hang-up")
-        elif self._armed and not farewell:
-            logger.debug("backstop: the agent spoke again after its goodbye; standing down")
-        self._armed, self._replied, self._delegated = farewell, False, None
-        self._agent_stopped = self._agent_stopped or now
-
-    def caller_said(self, text: str) -> None:
-        if not self._armed:
-            return
-        if is_closing_reply(text):
-            self._replied = True
-        else:
-            self._armed = False
-            logger.debug("backstop: the caller said more after the goodbye; standing down")
-
-    def delegated(self, now: float | None = None) -> None:
-        if self._armed:
-            self._delegated = time.monotonic() if now is None else now
-            logger.debug("backstop: a backend was asked for work after the goodbye; holding {:.0f} s",
-                         self.DELEGATION_GRACE_SECS)
-
-    async def on_push_frame(self, data: FramePushed) -> None:
-        frame = data.frame
-        if not isinstance(frame, self.WATCHED):
-            return
-        if isinstance(frame, BotStartedSpeakingFrame):
-            self._agent_speaking = True
-        elif isinstance(frame, BotStoppedSpeakingFrame):
-            self._agent_speaking, self._agent_stopped = False, time.monotonic()
-        elif isinstance(frame, VADUserStartedSpeakingFrame):
-            self._caller_speaking = True
-        elif isinstance(frame, VADUserStoppedSpeakingFrame):
-            self._caller_speaking, self._caller_stopped = False, time.monotonic()
-        elif isinstance(frame, TranscriptionFrame):
-            self.caller_said(frame.text)
-        elif isinstance(frame, FunctionCallInProgressFrame):
-            self._tools.add(frame.tool_call_id)
-        else:
-            self._tools.discard(frame.tool_call_id)
-
-    # ── the decision ─────────────────────────────────────────────────────
-    def due(self, now: float) -> bool:
-        if (not self._armed or self._agent_speaking or self._caller_speaking or self._tools
-                or self._agent_stopped is None):
-            return False
-        deadline = self._agent_stopped + self.SILENCE_SECS
-        if self._caller_stopped is not None and self._caller_stopped > self._agent_stopped:
-            # The caller spoke after the goodbye: time from when they finished.
-            # Until their words arrive they are not known to be a goodbye, so a
-            # reply still in transcription waits out the silence rule instead.
-            quiet = self._caller_stopped + self.REPLY_QUIET_SECS
-            deadline = quiet if self._replied else max(deadline, quiet)
-        if self._delegated is not None:
-            deadline = max(deadline, self._delegated + self.DELEGATION_GRACE_SECS)
-        return now >= deadline
-
-    def start(self) -> None:
-        if self._task is None:
-            self._task = asyncio.get_running_loop().create_task(self._watch())
-
-    async def stop(self) -> None:
-        if self._task is not None and not self._task.done():
-            self._task.cancel()
-            try:
-                await self._task
-            except asyncio.CancelledError:
-                pass
-
-    async def _watch(self) -> None:
-        while True:
-            await asyncio.sleep(self.POLL_SECS)
-            now = time.monotonic()
-            if self.due(now):
-                logger.info(
-                    "backstop: the agent said goodbye and left the call open; closing it {:.1f} s after it ({})",
-                    now - self._agent_stopped, "the caller said goodbye too" if self._replied else "silence",
-                )
-                self._hang_up("backstop")
-                return
-
-
-# Disclosed on every row, because it is the same for every row and a reader has
-# to know the call can end without the model ending it.
-HANGUP_BACKSTOP = (
-    f"after the agent's goodbye: {ClosesAfterAnUnfinishedGoodbye.REPLY_QUIET_SECS:g} s after a closing "
-    f"reply from the caller, or {ClosesAfterAnUnfinishedGoodbye.SILENCE_SECS:g} s of silence; "
-    f"{ClosesAfterAnUnfinishedGoodbye.DELEGATION_GRACE_SECS:g} s more after a backend delegation"
-)
 
 
 def leaves_the_room(transport: BaseTransport) -> Callable[[], Awaitable[None]] | None:
@@ -2555,8 +2366,8 @@ class CallNarrator(BaseObserver):
             report["hangup_tail_ms"] = round(tail * 1000)
             if tail * 1000 > self.HELD_HANGUP_MS:
                 failed.append("hangup_held")
-            # Not a failed check: a call the backstop closed was delivered as a
-            # call. It is the model's miss, and it is named so it can be counted.
+            # Not a failed check: a call the harness closed was delivered as a
+            # call. It is named so it can be counted.
             report["closed_by"] = self._hangup.closed_by
 
         # Named rather than counted, because the name is the whole finding: a
@@ -2976,9 +2787,6 @@ def _common_record(server: MockToolServer, settings: Settings) -> dict[str, Any]
         "config_source": settings.source("s2s_provider"),
         "worker_instance": INSTANCE,
         "worker_call": _calls_answered,
-        # The one way a call can end without the model ending it. The same on
-        # every row; see ``ClosesAfterAnUnfinishedGoodbye``.
-        "hangup_backstop": HANGUP_BACKSTOP,
         # Appended to the definition's prompt for every row, so it is part of
         # the job and hashed beside it.
         "shared_rules_sha256": _digest(SHARED_RULES),
@@ -3437,9 +3245,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
     capture_live_audio(llm, meter)
     capture_speech_tokens(llm, meter)
     narrator = CallNarrator(AUDIO_CLOCK, hangup, service_answers=service_answers)
-    backstop = ClosesAfterAnUnfinishedGoodbye(hangup.hang_up)
-    _on_event(llm, "on_delegation_created", lambda *_: backstop.delegated())
-    observers = [meter, narrator, backstop]
+    observers = [meter, narrator]
     task, tracer = create_task(pipeline, context, params, runner_args, transport, record, observers)
     if tracer is not None:
         call_log.hand_to(tracer)
@@ -3459,7 +3265,6 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
         logger.info(
             "agent said{}: {}", " (interrupted)" if message.interrupted else "", _short(message.content, 500)
         )
-        backstop.agent_said(str(message.content or ""), message.interrupted)
 
     def publish() -> None:
         """Rewrite the run's record with everything known so far.
@@ -3531,7 +3336,6 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
         # what installs the tools on the realtime session.
         logger.info("caller connected; opening the call")
         narrator.caller_connected()
-        backstop.start()
         await task.queue_frames([LLMRunFrame()])
 
     @transport.event_handler("on_client_disconnected")
@@ -3543,7 +3347,6 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
     try:
         await PipelineRunner(handle_sigint=False).run(task)
     finally:
-        await backstop.stop()
         if tracer is None:
             # Nobody shipped the log; say where the call ended up anyway.
             summarise()

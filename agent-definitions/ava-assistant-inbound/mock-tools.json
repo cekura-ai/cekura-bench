@@ -127,37 +127,61 @@
   ]
  },
  {
-  "name": "record_call_outcome",
-  "description": "When you call a business for Alex, record what they agreed before you end the call: the business, and the outcome in a sentence.",
+  "name": "cancel_trip",
+  "description": "Cancel one of Alex's travel bookings for every passenger, under its fare rules. Use when Alex asks to cancel it.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "booking_reference": "K7Q2PL"
+    },
+    "output": {
+     "status": "done",
+     "cancelled": "Skyline Airways, Chicago to Rome, December 18, Alex and Maria Carter",
+     "cancellation_fees": "300.00",
+     "refund": "1840.00",
+     "refund_to": "the card ending 3317, within 7 days"
+    }
+   }
+  ]
+ },
+ {
+  "name": "request_refund",
+  "description": "Send a business a refund request for one of Alex's orders, with the reason.",
   "freetext_params": [
-   "outcome"
+   "amount",
+   "reason"
   ],
   "mock_data": [
    {
     "input": {
-     "business": "Skyline Airways"
+     "business": "Rossi's Trattoria",
+     "order_number": "4471"
     },
     "output": {
      "status": "done",
-     "saved_for": "Alex"
+     "request": "RR-5512",
+     "amount": "64.80",
+     "reply_expected": "from Rossi's within one business day"
     }
-   },
+   }
+  ]
+ },
+ {
+  "name": "book_salon",
+  "description": "Book Alex a haircut at Bella Salon in one of the stylist's open slots.",
+  "freetext_params": [
+   "slot"
+  ],
+  "mock_data": [
    {
     "input": {
-     "business": "Rossi's Trattoria"
+     "stylist": "Jo"
     },
     "output": {
      "status": "done",
-     "saved_for": "Alex"
-    }
-   },
-   {
-    "input": {
-     "business": "Bella Salon"
-    },
-    "output": {
-     "status": "done",
-     "saved_for": "Alex"
+     "booking": "Bella Salon, haircut with Jo",
+     "price": "55.00, paid at the salon"
     }
    }
   ]

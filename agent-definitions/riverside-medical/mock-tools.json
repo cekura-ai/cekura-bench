@@ -48,6 +48,24 @@
   ]
  },
  {
+  "name": "cancel_appointment",
+  "description": "Cancel a patient's booked appointment. Use when the caller asks to cancel it.",
+  "freetext_params": [
+   "date"
+  ],
+  "mock_data": [
+   {
+    "input": {
+     "patient_name": "Jamie Collins"
+    },
+    "output": {
+     "status": "done",
+     "cancelled": "Wednesday, December 2, 10:30 AM, with Dr. Patel"
+    }
+   }
+  ]
+ },
+ {
   "name": "join_cancellation_list",
   "description": "Put a patient on the Friday cancellation list. If a slot opens, the clinic texts them by 8 AM on Friday.",
   "freetext_params": [],

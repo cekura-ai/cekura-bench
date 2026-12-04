@@ -50,6 +50,26 @@
   }
  },
  {
+  "name": "cancel_appointment",
+  "description": "Cancel a patient's booked appointment. Use when the caller asks to cancel it.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patient_name": {
+     "type": "string",
+     "description": "Patient's full name."
+    },
+    "date": {
+     "type": "string",
+     "description": "Date of the appointment to cancel, e.g. Wednesday, December 2."
+    }
+   },
+   "required": [
+    "patient_name"
+   ]
+  }
+ },
+ {
   "name": "join_cancellation_list",
   "description": "Put a patient on the Friday cancellation list. If a slot opens, the clinic texts them by 8 AM on Friday.",
   "parameters": {

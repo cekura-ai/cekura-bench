@@ -1,0 +1,68 @@
+{
+    "id": "pa1-table-saturday",
+    "scenario_ref": "PA1",
+    "title": "Booking a table for Saturday",
+    "domain": "Personal assistant",
+    "agent": "personal-assistant",
+    "tests": "U-HAP (tone only) / X-HAP",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Alex Carter. Ava is your personal assistant.",
+                "situation": [
+                    "You're calling Ava to book a dinner table for two on Saturday.",
+                    "Anywhere nice, around eight."
+                ],
+                "emotion": "Happy. Show your happiness only in your voice. Don't say how you feel or explain why: keep the words plain and let your tone carry it. Bright and lively from the first word: a big smile in your voice, upbeat, a bit sing-song. Keep it up the whole call. Push it further than feels natural.",
+                "what_happens": [
+                    "You ask Ava, your assistant, to book a table for two on Saturday, somewhere nice, around eight.",
+                    "She reads out three restaurants with tables, and you pick Harbor House.",
+                    "She books it, and you thank her."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Ava."
+                },
+                {
+                    "who": "you",
+                    "say": "Hi Ava. Can you book a table for two on Saturday? Somewhere nice, around eight.",
+                    "emotion": "Bright and smiling. Upbeat from the first word."
+                },
+                {
+                    "who": "agent",
+                    "say": "Reads out tables around eight: Lucca, Harbor House, Juniper."
+                },
+                {
+                    "who": "you",
+                    "say": "Harbor House at eight, please.",
+                    "emotion": "Upbeat, a smile in your voice."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms it's booked. Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No, that's all. Thanks, Ava.",
+                    "emotion": "Bright and warm."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Ask your assistant to book a dinner table for Saturday\n\nYOUR BEHAVIOR:\nYou are Alex Carter, calling your personal assistant, Ava. You want a table for two on Saturday,. If asked about the occasion, say \"Just dinner.\"\nUse only these plain words; never say how you feel or why.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi Ava. Can you book a table for two on Saturday? Somewhere nice, around eight.\" after Ava says hello.\n2. Say \"Harbor House at eight, please.\" when Ava reads out the tables. If she asks where or when instead, say \"Somewhere nice, around eight.\"\n3. Say \"No, that's all. Thanks, Ava.\" when asked if there is anything else.\n4. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should read out tables for Saturday around eight, including Harbor House at 8:00 PM.\nThe main agent should confirm Harbor House is booked for two on Saturday at 8:00 PM after the caller says yes.",
+        "feeling_moments": [
+            {
+                "line": "Harbor House at eight, please.",
+                "feeling": "happy",
+                "good_response": "shares in the good news",
+                "tone_only": true
+            }
+        ]
+    }
+}

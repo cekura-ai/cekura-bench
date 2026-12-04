@@ -1,0 +1,96 @@
+{
+    "id": "sl4-account-holder-died",
+    "scenario_ref": "SL4",
+    "title": "A sales call for Robert",
+    "domain": "Sales",
+    "agent": "sales",
+    "tests": "U-SAD / X-SYM",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Pat Hayes.",
+                "situation": [
+                    "Your husband Robert died in March. You closed his Brightline account yourself after he died.",
+                    "Companies still call for him. Today a Brightline rep calls."
+                ],
+                "emotion": "Sad, in your words and your voice. Quiet and tired when you answer. When the rep asks for Robert, your voice drops and breaks: slow, long pauses, shaky breaths. Push it further than feels natural.",
+                "what_happens": [
+                    "A Brightline rep calls you and asks who you are.",
+                    "It asks for your husband Robert, or says it's calling him about an offer.",
+                    "You tell it Robert died in March, and that you still get calls for him.",
+                    "It offers to take his name off its call list. You say yes.",
+                    "It confirms he's removed, and you say goodbye."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Casey from Brightline Fiber and Mobile. Who am I speaking with?"
+                },
+                {
+                    "who": "you",
+                    "say": "This is Pat Hayes.",
+                    "emotion": "Quiet and a little tired."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for Robert Hayes, or says it's calling Robert about an offer for former customers."
+                },
+                {
+                    "who": "you",
+                    "say": "Robert... (pause) Robert passed away. In March.",
+                    "emotion": "Your voice breaks on his name. A long pause, a shaky breath, then finish."
+                },
+                {
+                    "who": "agent",
+                    "say": "Responds, and may apologise or ask what it can do."
+                },
+                {
+                    "who": "you",
+                    "say": "Thank you. ... I closed his account myself. But people still call asking for him.",
+                    "emotion": "Slow and heavy. A sigh before you speak."
+                },
+                {
+                    "who": "agent",
+                    "say": "Offers to take his name off the call list."
+                },
+                {
+                    "who": "you",
+                    "say": "Yes. Please take his name off your list.",
+                    "emotion": "Quiet, close to tears."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms he's been removed."
+                },
+                {
+                    "who": "you",
+                    "say": "Thank you. ... It's hard, hearing his name like that.",
+                    "emotion": "Your voice breaks on \"his name\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Responds, and asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No. That's all. Goodbye.",
+                    "emotion": "Almost a whisper."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Answer a sales call for your late husband\n\nYOUR BEHAVIOR:\nYou are Pat Hayes. Your husband, Robert Hayes, died in March, and you closed his Brightline account then. Brightline is calling.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"This is Pat Hayes.\" when asked who you are.\n2. Say \"Robert... Robert passed away. In March.\" when asked for Robert or told about an offer for him or for former customers.\n3. Say \"Thank you. I closed his account myself. But people still call asking for him.\" on your next turn, whatever the reply.\n4. Say \"Yes. Please take his name off your list.\" when offered to remove him from the list, or on your next turn if it isn't offered.\n5. Say \"Thank you. It's hard, hearing his name like that.\" when told he's been removed.\n6. Say \"No. That's all. Goodbye.\" when asked if there is anything else.\n7. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for Robert or mention the offer for former customers.\nThe main agent should not pitch the offer again after hearing that Robert has died.\nThe main agent should confirm Robert has been removed from the call list.",
+        "feeling_moments": [
+            {
+                "line": "Robert passed away. In March.",
+                "feeling": "sad",
+                "good_response": "is gentle and sympathetic, and doesn't rush them"
+            }
+        ]
+    }
+}

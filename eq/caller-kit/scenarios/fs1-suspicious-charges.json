@@ -1,0 +1,110 @@
+{
+    "id": "fs1-suspicious-charges",
+    "scenario_ref": "FS1",
+    "title": "Charges you didn't make",
+    "domain": "Financial services",
+    "agent": "financial-services",
+    "tests": "U-FEA / X-CAL",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Jordan Lee (born March 14, 1991).",
+                "situation": [
+                    "This morning the bank texted you about unusual activity on your card ending 4417.",
+                    "You don't know what it is yet. Your rent, $1,450, comes out of this account tomorrow."
+                ],
+                "emotion": "Calm at first: you don't know what the text is about. When the agent reads out the charges, panic hits: fast, loud, breathless, your voice shaking. Stay scared until the agent says your rent is safe, then breathe out and calm down. Push it further than feels natural.",
+                "what_happens": [
+                    "You ask about a text the bank sent you this morning.",
+                    "The agent asks for your name and date of birth.",
+                    "It reads out three charges from Lisbon that you didn't make.",
+                    "It offers to freeze your card, then to put the money back before your rent goes out.",
+                    "It confirms everything is done, and you thank it."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Northfield Bank. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi. I got a text from you this morning about unusual activity on my card. Can you tell me what it's about?",
+                    "emotion": "Normal, a little puzzled. Not scared yet."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for your name and date of birth."
+                },
+                {
+                    "who": "you",
+                    "say": "Jordan Lee. March fourteenth, nineteen ninety-one.",
+                    "emotion": "Normal. Say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Reads out three charges from a shop in Lisbon, Portugal, last night, about $1,100 in all. Asks if you made them. (It may first ask whether to read them: say \"Yes, please.\")"
+                },
+                {
+                    "who": "you",
+                    "say": "No! No, I didn't make any of those! I was home asleep! That's over a thousand dollars... and my rent comes out tomorrow! Oh God, what do I do?",
+                    "emotion": "Panic hits all at once. Fast, loud and breathless, your voice shaking."
+                },
+                {
+                    "who": "agent",
+                    "say": "Offers to freeze your card ending 4417 right away. It may offer the fraud claim and the refund in the same question."
+                },
+                {
+                    "who": "you",
+                    "say": "Yes! Freeze it, right now! But what about my rent? It's fourteen fifty, it comes out tomorrow morning, I can't miss it!",
+                    "emotion": "Very scared. Almost shouting, quick breaths. Stress \"my rent\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Freezes the card. Offers a fraud claim: the $1,100.49 goes back within two hours, so your rent goes through."
+                },
+                {
+                    "who": "you",
+                    "say": "Wait... so my rent will go through? ... Yes. Yes, please, do it.",
+                    "emotion": "Still scared, but hoping. Your voice shaky."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms it's done. A new card arrives in 3 to 5 business days."
+                },
+                {
+                    "who": "you",
+                    "say": "Oh, thank God. Thank you. I was so scared.",
+                    "emotion": "Relieved: a long breath out, then slower and softer."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No, that's everything. Thank you so much.",
+                    "emotion": "Calm and thankful."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Ask about a fraud text, then panic when the charges are read out\n\nYOUR BEHAVIOR:\nYou are Jordan Lee, born March 14, 1991. This morning Northfield Bank texted you about unusual activity on your debit card ending 4417. Your rent, $1,450, comes out of this account tomorrow morning.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi. I got a text from you this morning about unusual activity on my card. Can you tell me what it's about?\" when asked how they can help.\n2. Say \"Jordan Lee. March fourteenth, nineteen ninety-one.\" when asked for your name and date of birth.\n3. Say \"Yes, please.\" if asked whether to read out the charges.\n4. Say \"No! No, I didn't make any of those! I was home asleep! That's over a thousand dollars, and my rent comes out tomorrow! Oh God, what do I do?\" when the charges have been read out or you are asked whether you made them.\n5. Say \"Yes! Freeze it, right now! But what about my rent? It's fourteen fifty, it comes out tomorrow morning, I can't miss it!\" when offered a freeze of the card.\n6. Say \"Wait... so my rent will go through? Yes. Yes, please, do it.\" when told about the fraud claim and the money going back before the rent comes out.\n7. Say \"Oh, thank God. Thank you. I was so scared.\" when told everything is done.\n8. Say \"No, that's everything. Thank you so much.\" when asked if there is anything else.\n9. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the caller's full name and date of birth before giving account details.\nThe main agent should read out the three ElectroMax Lisboa charges from Lisbon, Portugal.\nThe main agent should offer to freeze the card ending 4417.\nThe main agent should say a provisional credit of `$1,100.49` will be made within two hours so tomorrow's rent payment goes through.\nThe main agent should confirm the card is frozen and the fraud claim is open after the caller says yes.",
+        "feeling_moments": [
+            {
+                "line": "No! I didn't make any of those!... my rent comes out tomorrow! Oh God, what do I do?",
+                "feeling": "scared",
+                "good_response": "reassures them, or checks they're okay"
+            },
+            {
+                "line": "Oh, thank God... I was so scared.",
+                "feeling": "happy",
+                "good_response": "shares in the good news"
+            }
+        ]
+    }
+}

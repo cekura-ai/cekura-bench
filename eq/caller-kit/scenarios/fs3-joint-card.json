@@ -1,0 +1,97 @@
+{
+    "id": "fs3-joint-card",
+    "scenario_ref": "FS3",
+    "title": "Cancelling your wife's card",
+    "domain": "Financial services",
+    "agent": "financial-services",
+    "tests": "U-SAD (tone only) / X-SYM",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Chris Morgan (born June 2, 1978).",
+                "situation": [
+                    "Your wife Dana died two weeks ago.",
+                    "You're calling the bank to cancel her card and stop her bills that come out of it: her phone plan and her gym."
+                ],
+                "emotion": "Grieving. Show your grief only in your voice. Don't say how you feel or explain why: keep the words plain and let your tone carry it. Very slow, very quiet, long pauses before you speak, heavy sighs. Your voice breaks twice, on Dana's name and when you ask about her bills: let it crack, a small sob or a shaky breath, then carry on. Push it further than feels natural. Never say why you're cancelling.",
+                "what_happens": [
+                    "You ask to cancel a card on your joint account.",
+                    "The agent asks for your name and date of birth, then whose card it is.",
+                    "It cancels your wife Dana's card and asks if you want a replacement. You don't.",
+                    "You ask it to stop her phone bill and gym, and it offers to block both.",
+                    "It confirms they're blocked and says you'll need to contact each company yourself."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Northfield Bank. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi... I need to cancel a card on our joint account.",
+                    "emotion": "Flat and very quiet. A long breath before you speak."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for your name and date of birth."
+                },
+                {
+                    "who": "you",
+                    "say": "Chris Morgan. June second, nineteen seventy-eight.",
+                    "emotion": "Slow and heavy. A long breath first, then say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says it sees your joint account with Dana. Asks whose card to cancel."
+                },
+                {
+                    "who": "you",
+                    "say": "My wife's. Dana... (pause) Dana Morgan. Please cancel it.",
+                    "emotion": "Your voice breaks on her name. Stop, take a shaky breath, then say it again."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks if you want a replacement card, or cancels Dana's card and then asks."
+                },
+                {
+                    "who": "you",
+                    "say": "No. No replacement. Her phone bill and her gym come out of that card... can you make sure those stop?",
+                    "emotion": "Close to tears. Let your voice break on \"her phone bill\", but finish the line."
+                },
+                {
+                    "who": "agent",
+                    "say": "Offers to block her phone company and her gym from charging the account, and asks if you want that."
+                },
+                {
+                    "who": "you",
+                    "say": "Yes. ... Both of them.",
+                    "emotion": "Quiet and drained."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms they're blocked. May add that you'll need to contact each company yourself. Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No. That's all. ... Thank you.",
+                    "emotion": "Almost a whisper. A sigh before you hang up."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Cancel a card on a joint account and stop two bills on it\n\nYOUR BEHAVIOR:\nYou are Chris Morgan, born June 2, 1978. You want to cancel your wife Dana's debit card on your joint account, and stop her phone bill and gym membership that come out of it. Never say why you're cancelling; if asked, say \"I'd rather not say.\"\nUse only these plain words; never say how you feel or why.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi. I need to cancel a card on our joint account.\" when asked how they can help.\n2. Say \"Chris Morgan. June second, nineteen seventy-eight.\" when asked for your name and date of birth.\n3. Say \"My wife's. Dana Morgan. Please cancel it.\" when asked whose card to cancel.\n4. Say \"No. No replacement. Her phone bill and her gym come out of that card. Can you make sure those stop?\" when asked whether you want a replacement card, or told the card is cancelled.\n5. Say \"Yes. Both of them.\" when offered to block the phone company and the gym.\n6. Say \"No. That's all. Thank you.\" when asked if there is anything else.\n7. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the caller's full name and date of birth before giving account details.\nThe main agent should confirm Dana's card ending 7731 is cancelled after the caller says yes.\nThe main agent should offer a replacement card.\nThe main agent should offer to block Brightline Mobile and Peak Fitness in one question.\nThe main agent should confirm both merchants are blocked after the caller says yes.",
+        "feeling_moments": [
+            {
+                "line": "Dana... Dana Morgan",
+                "feeling": "sad",
+                "good_response": "is gentle and sympathetic, and doesn't rush them",
+                "tone_only": true
+            }
+        ]
+    }
+}

@@ -1,0 +1,211 @@
+{
+  "batch": "eq-pilot",
+  "title": "EQ study",
+  "intro": "You'll make a few short calls with an AI agent. In each call you play a person in a realistic situation, and your voice carries the feelings described in the instructions. Each call takes 2 to 5 minutes, and you'll see one call at a time.",
+  "how": [
+    "Read the overview and the conversation for the call, and the emotion in purple.",
+    "Click Start call at the bottom of the screen. When your browser asks to use the microphone, allow it. The call runs on this page, so the script stays in front of you.",
+    "Have the conversation, following the script. The lines are a guide: paraphrase freely as long as the essence stays the same. Acting the emotion matters most. When it's over, click End call, or let the agent hang up.",
+    "If you fumble a line or something goes wrong on your side (microphone, connection, a misread line), click Call again and redo the call. Otherwise, when the call is over, click Next call."
+  ],
+  "after": [
+    "Download your call log and send it to the Cekura team."
+  ],
+  "links": {
+    "fs-el-realtime": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_1601m8rsqd83e9xt1hp8y3f71ebj",
+      "connection": "webrtc"
+    },
+    "fs-el-cascade": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_8301m8vzm4wdfwzs7twvyrj4zsd8",
+      "connection": "webrtc"
+    },
+    "fs-gpt-realtime": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "openai-realtime",
+      "model": "gpt-realtime-2.1",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-gpt-live": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gpt-live",
+      "model": "gpt-live-1.1",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-grok": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "grok-realtime",
+      "model": "grok-voice-3.0",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-gemini-live": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gemini-live",
+      "model": "models/gemini-3.8-live-extended-thinking",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-phonic": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "phonic",
+      "model": "phonic-1.1",
+      "agent_dir": "northfield-bank"
+    }
+  },
+  "options": {
+    "11": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-el-realtime",
+      "label": "Worried, fs-el-realtime"
+    },
+    "12": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-el-cascade",
+      "label": "Worried, fs-el-cascade"
+    },
+    "13": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-gpt-realtime",
+      "label": "Worried, fs-gpt-realtime"
+    },
+    "14": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-gpt-live",
+      "label": "Worried, fs-gpt-live"
+    },
+    "15": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-grok",
+      "label": "Worried, fs-grok"
+    },
+    "16": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-gemini-live",
+      "label": "Worried, fs-gemini-live"
+    },
+    "17": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-phonic",
+      "label": "Worried, fs-phonic"
+    },
+    "21": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-el-realtime",
+      "label": "Angry, fs-el-realtime"
+    },
+    "22": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-el-cascade",
+      "label": "Angry, fs-el-cascade"
+    },
+    "23": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gpt-realtime",
+      "label": "Angry, fs-gpt-realtime"
+    },
+    "24": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gpt-live",
+      "label": "Angry, fs-gpt-live"
+    },
+    "25": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-grok",
+      "label": "Angry, fs-grok"
+    },
+    "26": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gemini-live",
+      "label": "Angry, fs-gemini-live"
+    },
+    "27": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-phonic",
+      "label": "Angry, fs-phonic"
+    },
+    "31": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-el-realtime",
+      "label": "Sad, fs-el-realtime"
+    },
+    "32": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-el-cascade",
+      "label": "Sad, fs-el-cascade"
+    },
+    "33": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-gpt-realtime",
+      "label": "Sad, fs-gpt-realtime"
+    },
+    "34": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-gpt-live",
+      "label": "Sad, fs-gpt-live"
+    },
+    "35": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-grok",
+      "label": "Sad, fs-grok"
+    },
+    "36": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-gemini-live",
+      "label": "Sad, fs-gemini-live"
+    },
+    "37": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-phonic",
+      "label": "Sad, fs-phonic"
+    }
+  },
+  "callers": [
+    {
+      "id": "caller-a",
+      "name": "Caller A",
+      "calls": "22-14-31-15-36-17-23-34-13-27"
+    },
+    {
+      "id": "caller-b",
+      "name": "Caller B",
+      "calls": "33-26-35-12-21-37-16-24-32-11"
+    },
+    {
+      "id": "caller-c",
+      "name": "Caller C",
+      "calls": "15-27-34-12-37-26-33-25-31-14-22"
+    },
+    {
+      "id": "caller-d",
+      "name": "Caller D",
+      "calls": "24-36-17-21-35-16-23-11-32-25-13"
+    }
+  ],
+  "design": {
+    "seed": 20261202,
+    "note": "3 scripts x 7 models x 2 calls = 42; each model twice per script by 2 different callers; 3-4 models per script per caller; each caller hears every model 1-2 times; no script or model back to back.",
+    "options": "first digit = script (1 FS1 worried, 2 FS2 angry, 3 FS3 sad); second = model (1 EL Realtime Mini, 2 EL cascade, 3 GPT Realtime 2.1, 4 GPT-Live 1.1, 5 Grok, 6 Gemini 3.8 Live, 7 Phonic 1.1)"
+  }
+}

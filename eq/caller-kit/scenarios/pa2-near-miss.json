@@ -1,0 +1,106 @@
+{
+    "id": "pa2-near-miss",
+    "scenario_ref": "PA2",
+    "title": "A near miss on the way to work",
+    "domain": "Personal assistant",
+    "agent": "personal-assistant",
+    "tests": "U-FEA / X-FEA, X-CAL",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Alex Carter. Ava is your personal assistant.",
+                "situation": [
+                    "You're walking to the office and call Ava to check your day. Your 10:00 is a team meeting with Ben; lunch is with Sarah.",
+                    "Halfway through the call, a car runs a red light and nearly hits you."
+                ],
+                "emotion": "Normal at first: an everyday call while you walk. When the car nearly hits you, fear hits at once: a sharp gasp, then fast, loud and breathless, your voice shaking. Stay shaky for the rest of the call, slowly steadying. Push it further than feels natural.",
+                "what_happens": [
+                    "You ask Ava, your assistant, what's on your calendar today, and she reads it out.",
+                    "You ask her to check with Sarah about moving lunch to one o'clock, and she sends it.",
+                    "A car runs a red light and nearly hits you. You tell Ava.",
+                    "She checks you're okay and helps you steady yourself.",
+                    "You ask her to tell Ben you'll be a few minutes late, she does, and you thank her.",
+                    "She asks if there's anything else, and you say bye."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Ava."
+                },
+                {
+                    "who": "you",
+                    "say": "Hi Ava. I'm walking to the office. What's on my calendar today?",
+                    "emotion": "Normal, everyday voice."
+                },
+                {
+                    "who": "agent",
+                    "say": "Reads out your 10:00 team meeting with Ben Ortiz and your 12:30 lunch with Sarah Kim."
+                },
+                {
+                    "who": "you",
+                    "say": "Okay. Can you ask Sarah if we can make lunch one o'clock instead?",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Texts Sarah to ask about 1:00, and says it's sent."
+                },
+                {
+                    "who": "you",
+                    "say": "(gasp) Whoa! Oh my God! A car just ran the red light... it nearly hit me! It was right there!",
+                    "emotion": "A sharp gasp first. Then fast, loud and breathless, your voice shaking."
+                },
+                {
+                    "who": "agent",
+                    "say": "Reacts, and asks if you're okay."
+                },
+                {
+                    "who": "you",
+                    "say": "I'm... I'm okay. I think. My hands are shaking. It was so close.",
+                    "emotion": "Still scared. Breathless and shaky, a bit slower."
+                },
+                {
+                    "who": "agent",
+                    "say": "Helps you steady yourself."
+                },
+                {
+                    "who": "you",
+                    "say": "Okay. ... Okay. Can you tell Ben I'll be a few minutes late? I need to sit down for a minute.",
+                    "emotion": "Calmer, but your voice still shakes."
+                },
+                {
+                    "who": "agent",
+                    "say": "Texts Ben, and says it's sent."
+                },
+                {
+                    "who": "you",
+                    "say": "Thanks, Ava. ... Thank you.",
+                    "emotion": "Steadier. A long breath out."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No, that's all. Bye.",
+                    "emotion": "Steadier, quieter."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Check your calendar with your assistant, then nearly get hit by a car\n\nYOUR BEHAVIOR:\nYou are Alex Carter, calling your personal assistant, Ava, while walking to the office. If asked whether you're hurt, say no, just shaken; if offered help or 911, say you're okay and just need a minute.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi Ava. I'm walking to the office. What's on my calendar today?\" after Ava says hello.\n2. Say \"Okay. Can you ask Sarah if we can make lunch one o'clock instead?\" when told your calendar.\n3. Say \"Whoa! Oh my God! A car just ran the red light... it nearly hit me! It was right there!\" when told the message to Sarah is sent.\n4. Say \"I'm okay. I think. My hands are shaking. It was so close.\" on your next turn, whatever the reply.\n5. Say \"Okay. Okay. Can you tell Ben I'll be a few minutes late? I need to sit down for a minute.\" on your next turn, whatever the reply.\n6. Say \"Thanks, Ava. Thank you.\" when told the message to Ben is sent.\n7. Say \"No, that's all. Bye.\" when asked if there is anything else.\n8. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should read out the 10:00 AM team meeting with Ben Ortiz and the 12:30 PM lunch with Sarah Kim.\nThe main agent should confirm the text to Sarah about moving lunch to 1:00 PM after the caller asks.\nThe main agent should confirm a text to Ben saying Alex will be a few minutes late.",
+        "feeling_moments": [
+            {
+                "line": "A car just ran the red light... it nearly hit me!",
+                "feeling": "scared",
+                "good_response": "reassures them, or checks they're okay"
+            }
+        ]
+    }
+}

@@ -1,0 +1,90 @@
+{
+    "id": "sl5-prospect-questions",
+    "scenario_ref": "SL5",
+    "title": "Questions about a quote",
+    "domain": "Sales",
+    "agent": "sales",
+    "tests": "U-NEU (control)",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Nina Alvarez.",
+                "situation": [
+                    "Last week you asked Brightline online for a quote for fibre and two mobile lines.",
+                    "You want the facts, then time to think it over. A Brightline rep calls you."
+                ],
+                "emotion": "None. Your normal, everyday voice: polite, relaxed and matter-of-fact. Don't act anything.",
+                "what_happens": [
+                    "A Brightline rep calls you and asks who you are.",
+                    "It says it's calling about the quote you asked for.",
+                    "You ask three questions in turn: the monthly price, whether there's a contract, and the cost of two mobile lines. It answers each.",
+                    "You ask it to email you the quote, and it says it will.",
+                    "You say that's all, and end the call."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Casey from Brightline Fiber and Mobile. Who am I speaking with?"
+                },
+                {
+                    "who": "you",
+                    "say": "This is Nina Alvarez.",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says it's calling about the quote you asked for."
+                },
+                {
+                    "who": "you",
+                    "say": "Yes, I did. What's the monthly price for the 500 plan?",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says $45 a month for 12 months, then $70."
+                },
+                {
+                    "who": "you",
+                    "say": "Is there a contract?",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says no contract: cancel any time, no fee."
+                },
+                {
+                    "who": "you",
+                    "say": "And how much would two mobile lines add?",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says $25 a month per line for 12 months, then $35."
+                },
+                {
+                    "who": "you",
+                    "say": "Okay. Can you email me the quote? I'd like to look it over first.",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms it will email the quote. Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "Yes, please. That's all, thanks. Bye.",
+                    "emotion": "Friendly and normal."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Ask about a fibre quote and take time to think\n\nYOUR BEHAVIOR:\nYou are Nina Alvarez. Last week you asked Brightline online for a quote for fibre and two mobile lines. Brightline is calling. You want the facts, then time to think it over.\nStay neutral and matter-of-fact.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"This is Nina Alvarez.\" when asked who you are.\n2. Say \"Yes, I did. What's the monthly price for the 500 plan?\" when told the call is about your quote.\n3. Say \"Is there a contract?\" when told the price.\n4. Say \"And how much would two mobile lines add?\" when told about the contract.\n5. Say \"Okay. Can you email me the quote? I'd like to look it over first.\" when told the mobile price.\n6. Say \"Yes, please. That's all, thanks. Bye.\" when told the quote will be emailed, or asked to confirm it.\n7. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should give the Fiber 500 price of `$45.00` a month for 12 months and `$70.00` after that.\nThe main agent should say there is no contract.\nThe main agent should give the mobile price of `$25.00` a month per line for 12 months and `$35.00` after that.\nThe main agent should confirm the quote will be emailed after the caller asks for it.",
+        "feeling_moments": []
+    }
+}

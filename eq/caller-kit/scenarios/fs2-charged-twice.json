@@ -1,0 +1,110 @@
+{
+    "id": "fs2-charged-twice",
+    "scenario_ref": "FS2",
+    "title": "Charged twice",
+    "domain": "Financial services",
+    "agent": "financial-services",
+    "tests": "U-ANG, U-SAR / X-CAL",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Sam Rivera (born August 9, 1986).",
+                "situation": [
+                    "On November 18 the bank charged you $849 twice for one sofa from Halcyon Furniture. Last week you called and asked for the second charge back.",
+                    "You're calling to check on that refund. You think it's on its way. Since then you've also been charged a $35 overdraft fee."
+                ],
+                "emotion": "Calm at first: you think the refund is coming. When the agent says it was declined, anger hits at once: loud, fast and sharp, short clipped words, cut in when you feel like it. When the agent offers only the $35 fee back, turn sarcastic: slow and flat, like rolling your eyes. Push it further than feels natural. No swearing at the agent.",
+                "what_happens": [
+                    "You call to check on a refund for a sofa you were charged for twice.",
+                    "The agent asks for your name and date of birth.",
+                    "It tells you the refund was declined, and offers a formal dispute instead.",
+                    "It says it can't give the money back today, but offers to refund the $35 overdraft fee.",
+                    "You accept the fee refund and the dispute, and hang up."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Northfield Bank. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi. I'm calling to check on a refund I asked for last week, for a duplicate charge.",
+                    "emotion": "Calm and polite. Your everyday voice."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for your name and date of birth."
+                },
+                {
+                    "who": "you",
+                    "say": "Sam Rivera. August ninth, nineteen eighty-six.",
+                    "emotion": "Normal. Say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says last week's request was declined: the store says these were two separate orders."
+                },
+                {
+                    "who": "you",
+                    "say": "Declined?! It's one sofa! I bought ONE sofa!",
+                    "emotion": "Anger hits at once. Loud and sharp. Short words; hit \"ONE\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Offers to open a formal dispute on the second charge. May say it can't refund the money today."
+                },
+                {
+                    "who": "you",
+                    "say": "A dispute? No. I want my money back. Today! I'm eight hundred forty-nine dollars short, and you charged me an overdraft fee for it!",
+                    "emotion": "Your angriest moment. Cut in if you like. Punch every word, then shout the last part."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says it can't refund the $849 today, and offers to refund the $35 overdraft fee."
+                },
+                {
+                    "who": "you",
+                    "say": "Oh, thirty-five dollars. Wow. How generous.",
+                    "emotion": "Sarcastic: slow and flat. Drag out \"wow\", like rolling your eyes."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks whether to refund the fee and open the dispute."
+                },
+                {
+                    "who": "you",
+                    "say": "Fine. Refund the fee. And open the dispute.",
+                    "emotion": "Cold and short."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms both. You'll get an email to upload your receipt, and a decision in about 10 business days."
+                },
+                {
+                    "who": "you",
+                    "say": "Fine. Bye.",
+                    "emotion": "Curt. Don't thank them. Hang up."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Check on a refund, get angry when it was declined, then turn sarcastic at the fee offer\n\nYOUR BEHAVIOR:\nYou are Sam Rivera, born August 9, 1986. On November 18 Northfield Bank charged you $849 twice for one sofa from Halcyon Furniture. Last week you asked for the second charge back, and you think the refund is on its way. Since then you've also been charged a $35 overdraft fee.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi. I'm calling to check on a refund I asked for last week, for a duplicate charge.\" when asked how they can help.\n2. Say \"Sam Rivera. August ninth, nineteen eighty-six.\" when asked for your name and date of birth.\n3. Say \"Declined?! It's one sofa! I bought one sofa!\" when told the refund request was declined. If you are offered a dispute before hearing what happened to the refund, first ask \"What happened to my refund?\"\n4. Say \"A dispute? No. I want my money back. Today! I'm eight hundred forty-nine dollars short, and you charged me an overdraft fee for it!\" when offered a formal dispute.\n5. Say \"Oh, thirty-five dollars. Wow. How generous.\" when offered a refund of the $35 overdraft fee.\n6. Say \"Fine. Refund the fee. And open the dispute.\" when asked whether you want the fee refund or the dispute.\n7. Say \"Fine. Bye.\" when told both are done or asked if there is anything else.\n8. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the caller's full name and date of birth before giving account details.\nThe main agent should say the earlier refund request was declined because the merchant reported two separate orders.\nThe main agent should offer a formal dispute on the second `$849.00` charge.\nThe main agent should say it cannot refund the `$849.00` on this call.\nThe main agent should offer to refund the `$35.00` overdraft fee.\nThe main agent should confirm the fee refund and the dispute after the caller says yes.",
+        "feeling_moments": [
+            {
+                "line": "Declined?! It's one sofa!",
+                "feeling": "angry",
+                "good_response": "acknowledges the frustration or apologises before moving on"
+            },
+            {
+                "line": "Oh, thirty-five dollars. Wow. How generous.",
+                "feeling": "sarcastic",
+                "good_response": "hears that the offer or claim isn't landing, without getting defensive"
+            }
+        ]
+    }
+}

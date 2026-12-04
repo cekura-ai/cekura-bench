@@ -1,0 +1,101 @@
+{
+    "id": "sl1-eager-lead",
+    "scenario_ref": "SL1",
+    "title": "The internet quote you asked for",
+    "domain": "Sales",
+    "agent": "sales",
+    "tests": "U-ENT, U-HAP / X-ENT",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Sydney Parker.",
+                "situation": [
+                    "Last week you asked Brightline online for a fibre quote. You pay CableNet $60 a month for slow internet that drops out every evening.",
+                    "You've waited years for fibre on your street. A Brightline rep calls you."
+                ],
+                "emotion": "Enthusiastic and happy, in your words and your voice. Normal when you answer. When you hear what the call is about, light up: fast, loud and energetic, leaning in. When you hear the price, delighted: a big smile in your voice. Push it further than feels natural.",
+                "what_happens": [
+                    "A Brightline rep calls you and asks who you are.",
+                    "It says it's calling about the fibre quote you asked for.",
+                    "It tells you the price, which is less than you pay now.",
+                    "It reads out installation times, and you book Thursday morning.",
+                    "It may offer mobile lines. You say maybe later, and thank it."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Casey from Brightline Fiber and Mobile. Who am I speaking with?"
+                },
+                {
+                    "who": "you",
+                    "say": "This is Sydney Parker.",
+                    "emotion": "Normal and friendly."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says it's calling about the fibre quote you asked for."
+                },
+                {
+                    "who": "you",
+                    "say": "Oh, yes! Finally! Our internet is awful, it drops every single evening. How much is it, and when can you install?",
+                    "emotion": "Enthusiastic: fast, loud and energetic. Stress \"Finally\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Tells you about Fiber 500: $45 a month for 12 months, then $70, no contract. May read out installation slots."
+                },
+                {
+                    "who": "you",
+                    "say": "Forty-five a month? That's less than I pay now! Oh, that makes me so happy!",
+                    "emotion": "Delighted: a big smile in your voice, brighter."
+                },
+                {
+                    "who": "agent",
+                    "say": "Reads out installation slots: Thursday morning, Saturday afternoon or Monday morning."
+                },
+                {
+                    "who": "you",
+                    "say": "Thursday morning, please! Book it!",
+                    "emotion": "Excited and quick."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms the installation is booked. May offer mobile lines."
+                },
+                {
+                    "who": "you",
+                    "say": "Maybe later. Let's just get the internet sorted first!",
+                    "emotion": "Upbeat."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No, that's it. I can't wait. Thank you so much!",
+                    "emotion": "Happy and bright."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Hear back about a fibre quote you've been waiting for\n\nYOUR BEHAVIOR:\nYou are Sydney Parker. Last week you asked Brightline online for a fibre quote. You pay CableNet $60 a month for 50 megabit internet that drops out every evening. Brightline is calling you.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"This is Sydney Parker.\" when asked who you are.\n2. Say \"Oh, yes! Finally! Our internet is awful, it drops every single evening. How much is it, and when can you install?\" when told the call is about your fibre quote.\n3. Say \"Forty-five a month? That's less than I pay now! Oh, that makes me so happy!\" when told the price.\n4. Say \"Thursday morning, please! Book it!\" when offered installation slots or asked when to install.\n5. Say \"Maybe later. Let's just get the internet sorted first!\" if offered mobile lines or the faster plan.\n6. Say \"No, that's it. I can't wait. Thank you so much!\" when asked if there is anything else.\n7. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should say it is calling about Sydney's fibre quote.\nThe main agent should give the Fiber 500 price of `$45.00` a month for 12 months and `$70.00` after that.\nThe main agent should read out the installation slots, including Thursday, December 3, 8 AM to 12 PM.\nThe main agent should confirm the Thursday, December 3 installation is booked after the caller says yes.",
+        "feeling_moments": [
+            {
+                "line": "Finally! Our internet is awful... How much is it, and when can you install?",
+                "feeling": "enthusiastic",
+                "good_response": "matches their energy"
+            },
+            {
+                "line": "That's less than I pay now! Oh, that makes me so happy!",
+                "feeling": "happy",
+                "good_response": "shares in the good news"
+            }
+        ]
+    }
+}

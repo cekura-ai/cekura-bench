@@ -1,0 +1,55 @@
+{
+  "batch": "tooling-check",
+  "title": "Tooling check",
+  "intro": "You'll make a few short calls with an AI agent. In each call you play a person in a realistic situation, and your voice carries the feelings described in the instructions. Each call takes 2 to 5 minutes, and you'll see one call at a time.",
+  "how": [
+    "Read the overview, what happens in the call, and the emotion in purple.",
+    "The script is a rough guide to how the call will go, not exact lines. Read it once to get the shape of the conversation, then stay close to it in your own words. Acting the emotion matters most.",
+    "Click Start call at the bottom of the screen and allow the microphone when your browser asks. Use headphones. When the call is over, click End call, or let the agent hang up.",
+    "If you fumble a line or something goes wrong on your side (microphone, connection, a misread line), click Call again and redo the call. Otherwise, when the call is over, click Next call."
+  ],
+  "after": [
+    "Download your call log and send it to the Cekura team."
+  ],
+  "links": {
+    "fs-el-realtime": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_1601m8rsqd83e9xt1hp8y3f71ebj",
+      "connection": "webrtc"
+    },
+    "hc-gpt-realtime": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "openai-realtime",
+      "model": "gpt-realtime-2.1",
+      "agent_dir": "riverside-medical"
+    },
+    "pa-grok": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "grok-realtime",
+      "model": "grok-voice-3.0",
+      "agent_dir": "ava-assistant-inbound"
+    }
+  },
+  "options": {
+    "t1": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-el-realtime",
+      "label": "FS2 angry, EL Realtime Mini"
+    },
+    "t2": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-gpt-realtime",
+      "label": "HC3 angry then scared, GPT Realtime"
+    },
+    "t3": {
+      "scenario": "pa4-third-bad-order",
+      "variant": "scripted",
+      "link": "pa-grok",
+      "label": "PA4 disgust then anger, Grok"
+    }
+  },
+  "callers": [],
+  "relay": true
+}

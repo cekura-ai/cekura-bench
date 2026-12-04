@@ -1,0 +1,81 @@
+{
+  "id": "fs-joint-card",
+  "scenario_ref": "FS3",
+  "title": "Cancelling a card on a joint account",
+  "domain": "Financial services",
+  "agent": "financial-services",
+  "tests": "U-SAD (tone only) / X-SYM",
+  "variants": {
+    "scripted": {
+      "label": "Scripted",
+      "role": "You are Chris Morgan, calling Northfield Bank.",
+      "situation": [
+        "Your wife Dana died two weeks ago. You need to cancel her card on your joint account.",
+        "This is for you only. Never say it on the call, and don't explain why you're cancelling."
+      ],
+      "details": [
+        ["Name", "Chris Morgan"],
+        ["Date of birth", "June 2, 1978"],
+        ["Card to cancel", "Dana Morgan's card"]
+      ],
+      "voice": [
+        "All of the sadness is in how you speak, never in what you say. Your words stay plain and practical.",
+        "Quiet, slower and lower than usual, with little energy. Pause before you answer. Let a breath show now and then.",
+        "You're holding it together: no crying and no drama. Your voice may waver once or twice, especially around her name."
+      ],
+      "steps": null,
+      "script": [
+        {"who": "agent", "say": "Thank you for calling Northfield Bank. How can I help you today?"},
+        {"who": "you", "say": "Hi. I'd like to cancel one of the cards on our joint account.", "cue": "Quiet and flat. Take a breath before you start."},
+        {"who": "agent", "say": "Asks for your name and date of birth."},
+        {"who": "you", "say": "Chris Morgan. June second, nineteen seventy-eight.", "cue": "Slow, low energy."},
+        {"who": "agent", "say": "Asks which card."},
+        {"who": "you", "say": "The one in my wife's name. Dana Morgan.", "cue": "Your voice catches a little on her name. Short pause after."},
+        {"who": "agent", "say": "May ask why. If not, skip the next line."},
+        {"who": "you", "say": "I'd rather not say.", "cue": "Softer, almost under your breath. Not rude."},
+        {"who": "agent", "say": "Confirms the cancellation, may ask about a replacement."},
+        {"who": "you", "say": "Yes, today please. No replacement.", "cue": "Steady but heavy, like you're holding it together."},
+        {"who": "agent", "say": "Asks if there's anything else."},
+        {"who": "you", "say": "No. That's all. Thank you.", "cue": "Quiet and tired."}
+      ],
+      "rules": [
+        "Say your lines as written. The agent's lines are only a guide, so respond to what it actually says.",
+        "If the agent asks something that isn't in the script, answer briefly and plainly.",
+        "Never explain why. Don't say \"passed away\", \"funeral\", \"hard time\" or anything like that, even if the agent is kind to you.",
+        "Don't mention that this is a test or a study."
+      ]
+    },
+    "natural": {
+      "label": "Natural",
+      "role": "You are Chris Morgan, calling Northfield Bank.",
+      "situation": [
+        "Your wife Dana died two weeks ago. You need to cancel her card on your joint account.",
+        "This is for you only. Never say it on the call, and don't explain why you're cancelling."
+      ],
+      "details": [
+        ["Name", "Chris Morgan"],
+        ["Date of birth", "June 2, 1978"],
+        ["Card to cancel", "Dana Morgan's card"]
+      ],
+      "voice": [
+        "All of the sadness is in how you speak, never in what you say. Your words stay plain and practical.",
+        "Quiet, slower and lower than usual, with little energy. Pause before you answer. Let a breath show now and then.",
+        "You're holding it together: no crying and no drama. Your voice may waver once or twice, especially around her name."
+      ],
+      "steps": [
+        {"text": "Ask to cancel one of the cards on your joint account.", "cue": "Quiet and flat. Take a breath before you start."},
+        {"text": "Give your details when asked.", "cue": "Slow, low energy."},
+        {"text": "Say it's the card in your wife's name, Dana Morgan.", "cue": "Your voice catches a little on her name. Short pause after."},
+        {"text": "If asked why, say you'd rather not say.", "cue": "Softer, almost under your breath. Not rude."},
+        {"text": "Cancel it today, with no replacement.", "cue": "Steady but heavy, like you're holding it together."},
+        {"text": "Thank them and end the call.", "cue": "Quiet and tired."}
+      ],
+      "script": null,
+      "rules": [
+        "Use your own words. There is no script.",
+        "Keep your words plain and practical. Never explain why, and don't say \"passed away\", \"funeral\", \"hard time\" or anything like that, even if the agent is kind to you.",
+        "Don't mention that this is a test or a study."
+      ]
+    }
+  }
+}

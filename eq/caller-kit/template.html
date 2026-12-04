@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EQ Study Calls</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Caller session: one screen at a time. Start (name + checklist; hosted: sign-in) -> one screen per call (brief, voice cues per step, start/finish) -> done (export call log). Data comes from the KIT object injected by build.py. */
+:root {
+  --bg: #f5f6f4; --surface: #ffffff; --fg: #172021; --muted: #5b6766; --line: #dbe0de;
+  --accent: #1f6f68; --accent-soft: #e2f0ee; --accent-fg: #ffffff;
+  --voice: #8a4fb8; --voice-soft: #f1e8f8;
+  --warn: #a86200; --warn-soft: #fbeedb;
+  --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1514; --surface: #161e1d; --fg: #e4ebe9; --muted: #98a7a4; --line: #27322f;
+  --accent: #6cc7bb; --accent-soft: #15302c; --accent-fg: #0f1514;
+  --voice: #c9a1ec; --voice-soft: #2c2038; --warn: #f0b35a; --warn-soft: #33261a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1514; --surface: #161e1d; --fg: #e4ebe9; --muted: #98a7a4; --line: #27322f;
+  --accent: #6cc7bb; --accent-soft: #15302c; --accent-fg: #0f1514;
+  --voice: #c9a1ec; --voice-soft: #2c2038; --warn: #f0b35a; --warn-soft: #33261a; color-scheme: dark }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15.5px/1.6 var(--font-body) }
+.wrap { max-width: 780px; margin: 0 auto; padding-block: 32px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+.top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap }
+.eyebrow { font: 500 .76rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent) }
+.who-am-i { font: 500 .76rem var(--font-mono); color: var(--muted) }
+.progress { display: flex; gap: 6px; margin: 14px 0 22px }
+.progress span { flex: 1; height: 4px; border-radius: 4px; background: var(--line) }
+.progress span.done { background: var(--accent) }
+.progress span.now { background: var(--voice) }
+h1 { font: 600 1.9rem/1.15 var(--font-display); margin: 6px 0 10px; text-wrap: balance }
+h2 { font: 600 1.15rem/1.3 var(--font-display); margin: 0 0 8px }
+.lede { color: var(--muted); font-size: 1.03rem; margin: 0; max-width: 66ch }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; margin-top: 16px }
+.label { font: 500 .7rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px }
+.card ul { margin: 0; padding-left: 20px } .card li + li { margin-top: 4px }
+ul.check { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px }
+ul.check li { padding-left: 26px; position: relative }
+ul.check li::before { content: ""; position: absolute; left: 2px; top: .3em; width: 14px; height: 14px; border: 2px solid var(--accent); border-radius: 4px }
+.role { font: 600 1.05rem/1.45 var(--font-body); margin: 0 }
+.details { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 0 }
+.details dt { color: var(--muted) } .details dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums }
+.voice { background: var(--voice-soft); border: 0 }
+.voice .label { color: var(--voice) }
+.voice ul { padding-left: 18px }
+ol.steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: st }
+ol.steps li { counter-increment: st; display: grid; grid-template-columns: 28px 1fr; gap: 2px 10px }
+ol.steps li::before { content: counter(st); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font: 600 .8rem/24px var(--font-mono); text-align: center }
+.cue { font-size: .9rem; color: var(--voice) }
+.cue b { font: 500 .68rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; margin-right: 6px }
+.script { display: grid; gap: 10px }
+.line { display: grid; grid-template-columns: 64px 1fr; gap: 2px 10px; align-items: baseline }
+.line .who { font: 500 .7rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.line.you .who { color: var(--accent) }
+.line.you .say { font-weight: 600 }
+.line.agent .say { color: var(--muted); font-style: italic }
+.line .cue { grid-column: 2 }
+.ifs { display: grid; gap: 10px }
+.if { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2px 16px; align-items: baseline }
+.if .when { color: var(--muted) } .if .say { font-weight: 600 }
+@media (max-width: 520px) { .if { grid-template-columns: 1fr } }
+.emotion { background: var(--voice-soft); color: var(--fg); border-radius: 10px; padding: 10px 14px; margin-top: 12px }
+.emotion b { display: block; font: 500 .7rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--voice); margin-bottom: 2px }
+.convnote { margin: 0 0 14px }
+.emotion.lead { margin-top: 18px; font-size: 1rem }
+.errline { color: var(--warn); font-size: .92rem; margin-top: 10px; min-height: 1.2em }
+label.field + label.field { margin-top: 12px }
+.donecode { font: 600 1.7rem/1.2 var(--font-mono); letter-spacing: .06em; margin: 4px 0 0; color: var(--accent) }
+.linkbtn { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: var(--accent); text-decoration: underline; cursor: pointer }
+.chat { display: grid; gap: 12px }
+.msg { display: grid; gap: 3px; max-width: 78% }
+.msg.agent { justify-self: start }
+.msg.you { justify-self: end; justify-items: end }
+.msg .who { font: 500 .66rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.msg.you .who { color: var(--accent) }
+.bubble { padding: 9px 14px; border-radius: 16px; line-height: 1.45 }
+.msg.agent .bubble { background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-style: italic; border-bottom-left-radius: 4px }
+.msg.you .bubble { background: var(--accent); color: var(--accent-fg); font-weight: 600; border-bottom-right-radius: 4px }
+.msg.you .bubble.gist { font-weight: 500 }
+.feel { font-size: .86rem; color: var(--voice); text-align: right }
+@media (max-width: 520px) { .msg { max-width: 92% } }
+.callbar { position: sticky; bottom: 12px; z-index: 5; margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px;
+  background: var(--surface); border: 1.5px solid var(--accent); border-radius: 16px; padding: 12px 16px; box-shadow: 0 6px 24px rgba(0,0,0,.12) }
+.callstatus { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .95rem }
+.callstatus .mode { color: var(--muted); font-size: .88rem }
+.callstatus .timer { font: 500 .95rem var(--font-mono); font-variant-numeric: tabular-nums }
+.callstatus .callid { flex-basis: 100%; font: .78rem var(--font-mono); color: var(--muted) }
+.callstatus .callid .idv { color: var(--fg); user-select: all; word-break: break-all }
+.status.lead { margin-top: 12px }
+.status.lead b { display: block; font: 500 .7rem var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); margin-bottom: 2px }
+.callstatus .err { flex-basis: 100%; color: var(--warn); font-size: .88rem }
+.callbtns { display: flex; gap: 10px; flex-wrap: wrap }
+.btn.end { background: #c0392b; color: #fff }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: inline-block }
+.dot.on { background: #d63b2f; animation: pulse 1.4s ease-in-out infinite }
+.dot.wait { background: var(--warn) }
+.dot.done { background: var(--accent) }
+@keyframes pulse { 50% { opacity: .35 } }
+@media (prefers-reduced-motion: reduce) { .dot.on { animation: none } }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 18px }
+.btn { appearance: none; border: 0; cursor: pointer; display: inline-block; background: var(--accent); color: var(--accent-fg); text-decoration: none; font: 600 1rem var(--font-body); padding: 11px 18px; border-radius: 10px }
+.btn.ghost { background: transparent; color: var(--accent); border: 1.5px solid var(--accent) }
+.btn[disabled] { background: var(--line); color: var(--muted); cursor: not-allowed; border-color: var(--line) }
+.btn:focus-visible, input:focus-visible { outline: 3px solid var(--fg); outline-offset: 2px }
+.hint { color: var(--muted); font-size: .9rem }
+.status { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; font-size: .94rem; margin-top: 14px }
+.warnbox { background: var(--warn-soft); border-radius: 10px; padding: 10px 14px; font-size: .94rem; margin-top: 14px }
+label.field { display: grid; gap: 6px; font-weight: 600; margin-top: 4px }
+input[type=text], input[type=password] { font: 1rem var(--font-body); padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); max-width: 360px }
+textarea { width: 100%; min-height: 160px; font: .8rem/1.4 var(--font-mono); background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 10px; padding: 10px }
+footer { margin-top: 44px; font: .78rem var(--font-mono); color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px }
+@media (max-width: 520px) { h1 { font-size: 1.55rem } .card { padding: 16px } .line { grid-template-columns: 1fr } .line .cue { grid-column: 1 } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const KIT = /*KIT_DATA*/null;
+(function () {
+  const app = document.getElementById("app");
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[ch]));
+  const now = () => new Date().toISOString();
+  const list = (items, cls) => `<ul${cls ? ` class="${cls}"` : ""}>${items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>`;
+  const steps = items => `<ol class="steps">${items.map(x => `<li><span>${esc(x)}</span></li>`).join("")}</ol>`;
+  const EMOTION_NOTE = "Every call gives you an emotion, shown in purple like this. Read it carefully and follow it in every line, as fully as you can. Overdoing it is fine; holding back is not.";
+
+  // Hosted mode (serve.py): the page holds no calls, keys or agent ids. The caller signs in
+  // with their name and access key; the server returns only their calls and starts each call
+  // itself. A page built by build.py carries its calls instead and runs on its own.
+  if (KIT && KIT.service) { api("kit").then(d => run(d.kit, d), () => signIn(KIT.cover || {})); return; }
+  if (!KIT) { app.innerHTML = "<p>No calls in this page. Build it with build.py.</p>"; return; }
+  run(KIT, null);
+
+  async function api(path, body) {
+    const opts = body === undefined ? { credentials: "same-origin" }
+      : { method: "POST", credentials: "same-origin", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
+    const r = await fetch(`/api/${path}`, opts);
+    let data = null;
+    try { data = await r.json(); } catch (e) {}
+    if (!r.ok) { const err = new Error((data && data.error) || `HTTP ${r.status}`); err.status = r.status; throw err; }
+    return data;
+  }
+
+  function signIn(cover) {
+    document.title = cover.title || "Calls";
+    app.innerHTML = `<div class="screen"><div class="top"><span class="eyebrow">${esc(cover.title || "")}</span></div><div class="progress"></div>
+      <h1>Welcome</h1>
+      <p class="lede">${esc(cover.intro || "")}</p>
+      ${cover.how && cover.how.length ? `<div class="card"><h2>How it works</h2>${steps(cover.how)}</div>` : ""}
+      <form class="card" id="signin" autocomplete="off">
+        <h2>Sign in</h2>
+        <label class="field" for="pid">Your name<input type="text" id="pid" autocomplete="name" maxlength="60" required></label>
+        <label class="field" for="key">Access key<input type="password" id="key" autocomplete="off" spellcheck="false" maxlength="80" required></label>
+        <p class="hint">Use the access key we sent you. It opens only your calls.</p>
+        <div class="actions"><button class="btn" type="submit" id="go">Sign in and start</button></div>
+        <div id="signinmsg" class="errline" role="alert"></div>
+      </form></div><footer>Cekura</footer>`;
+    $("signin").addEventListener("submit", async e => {
+      e.preventDefault();
+      const name = $("pid").value.trim(), key = $("key").value.trim();
+      if (!name || !key) return;
+      $("go").disabled = true; $("signinmsg").textContent = "";
+      try { const d = await api("login", { name, key }); run(d.kit, d); }
+      catch (err) {
+        $("go").disabled = false;
+        $("signinmsg").textContent = err.status === 429 ? "Too many tries. Wait a few minutes, then try again."
+          : err.status === 401 ? "That access key didn't work. Check it and try again."
+          : "Couldn't sign in. Check your internet and try again.";
+      }
+    });
+  }
+
+  function run(K, server) {
+  const b = K.batch, c = K.caller, N = c.calls.length, hosted = !!server;
+  const STORE = `eq-kit:${b.batch}:${c.id}`;
+  let st = { participant: "", screen: 0, calls: c.calls.map(x => ({ code: x.code, attempts: [], finished_at: null })) };
+  if (hosted) {
+    // The server's log is the record: resume at the first call that isn't finished.
+    st.participant = server.participant || "";
+    st.calls.forEach(s => { const p = (server.progress || {})[s.code]; if (p) { s.attempts = p.attempts || []; s.finished_at = p.finished_at || null; } });
+    const next = st.calls.findIndex(s => !s.finished_at);
+    st.screen = next === -1 ? N + 1 : (next === 0 && !st.calls[0].attempts.length ? 0 : next + 1);
+  } else {
+    try { const saved = JSON.parse(localStorage.getItem(STORE) || "null"); if (saved && saved.calls && saved.calls.length === N && saved.calls.every((x, i) => x.code === c.calls[i].code)) st = saved; } catch (e) {}
+  }
+  const save = () => { if (!hosted) try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) {} };
+  document.title = b.title;
+
+  const progress = () => `<div class="progress" aria-hidden="true">${c.calls.map((_, i) =>
+    `<span class="${st.calls[i].finished_at ? "done" : (st.screen === i + 1 ? "now" : "")}"></span>`).join("")}</div>`;
+  const header = () => `<div class="top"><span class="eyebrow">${esc(b.title)}</span>${st.participant ? `<span class="who-am-i">${esc(st.participant)}</span>` : ""}</div>${progress()}`;
+
+  function startScreen() {
+    if (hosted) {
+      // How many different scripts this key has, and the most times one repeats.
+      const perScript = {};
+      c.calls.forEach(x => { perScript[x.scenario] = (perScript[x.scenario] || 0) + 1; });
+      const scripts = Object.keys(perScript).length, most = Math.max(...Object.values(perScript));
+      const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+      return `<div class="screen">${header()}
+      <h1>${N === 1 ? "Your call" : `Your ${N} calls`}</h1>
+      <p class="lede">You'll make ${plural(N, "call")}${N > 1 ? `, using ${plural(scripts, "script")}` : ""}. Each call may be with a different agent. You'll see one call at a time, and each takes 2 to 5 minutes.</p>
+      ${c.note ? `<div class="warnbox">${esc(c.note)}</div>` : ""}
+      <div class="emotion lead"><b>The emotion matters most</b>${esc(EMOTION_NOTE)}</div>
+      ${most > 1 ? `<div class="status lead"><b>The same script more than once</b>${esc(`You'll do ${scripts === 1 ? "the same script" : "some scripts"} up to ${most} times, each time with a different agent. That's expected: read the instructions carefully every time and do the call the same way again.`)}</div>` : ""}
+      <div class="actions"><button class="btn" id="go">Start with call 1</button></div>
+    </div>`;
+    }
+    return `<div class="screen">${header()}
+      <h1>${N === 1 ? "Your call" : `Your ${N} calls`}</h1>
+      <p class="lede">${esc(b.intro)}</p>
+      ${c.note ? `<div class="warnbox">${esc(c.note)}</div>` : ""}
+      <div class="emotion lead"><b>The emotion matters most</b>${esc(EMOTION_NOTE)}</div>
+      ${b.before && b.before.length ? `<div class="card"><h2>You'll need</h2>${list(b.before, "check")}</div>` : ""}
+      ${b.how && b.how.length ? `<div class="card"><h2>How it works</h2>${steps(b.how)}</div>` : ""}
+      <div class="card"><label class="field" for="pid">Your name or ID
+        <input type="text" id="pid" autocomplete="name" value="${esc(st.participant)}" placeholder="e.g. Jamie R.">
+      </label><p class="hint">We use this to match your calls to you.</p>
+      <div class="actions"><button class="btn" id="go" ${st.participant ? "" : "disabled"}>Start with call 1</button></div></div>
+    </div>`;
+  }
+
+  function callScreen(i) {
+    const call = c.calls[i], v = call.brief;
+    let h = `<div class="screen">${header()}
+      <div class="label">Call ${i + 1} of ${N} · code ${esc(call.code)}</div>
+      <h1>${esc(call.title)}</h1>`;
+    if (v.overview) h += overviewAndTurns(v);
+    else h += legacyBrief(v);
+    return h + readyCard(i) + `</div>`;
+  }
+
+  function overviewAndTurns(v) {
+    const o = v.overview;
+    return `<div class="card"><div class="label">Overview</div>
+        <p class="role">${esc(o.role)}</p>${list(o.situation)}
+        ${o.what_happens && o.what_happens.length ? `<div class="label" style="margin-top:12px">What happens in the call</div>${list(o.what_happens)}` : ""}
+        <div class="emotion"><b>Emotion · follow it in every line</b>${esc(o.emotion)}</div></div>
+      <div class="card"><div class="label">The conversation${v.own_words ? " · in your own words" : ""}</div>
+        ${v.note ? `<p class="hint convnote">${esc(v.note)}</p>` : ""}
+        <div class="chat">${v.turns.map(t => t.who === "you"
+          ? `<div class="msg you"><span class="who">You</span><div class="bubble${v.own_words ? " gist" : ""}">${esc(t.say)}</div>${t.emotion ? `<span class="feel">${esc(t.emotion)}</span>` : ""}</div>`
+          : `<div class="msg agent"><span class="who">Agent, roughly</span><div class="bubble">${esc(t.say)}</div></div>`).join("")}</div></div>`;
+  }
+
+  function legacyBrief(v) {
+    let h = `<div class="card"><div class="label">Who you are</div><p class="role">${esc(v.role)}</p></div>
+      <div class="card"><div class="label">The situation</div>${list(v.situation)}</div>`;
+    if (v.details && v.details.length) h += `<div class="card"><div class="label">Details you may need</div><dl class="details">${v.details.map(([k, val]) => `<dt>${esc(k)}</dt><dd>${esc(val)}</dd>`).join("")}</dl></div>`;
+    h += `<div class="card voice"><div class="label">Your voice in this call</div>${list(v.voice)}</div>`;
+    if (v.steps) h += `<div class="card"><div class="label">How the call goes</div><ol class="steps">${v.steps.map(s2 =>
+      `<li><span>${esc(s2.text)}</span>${s2.cue ? `<span class="cue"><b>Voice</b>${esc(s2.cue)}</span>` : ""}</li>`).join("")}</ol></div>`;
+    if (v.script) h += `<div class="card"><div class="label">Script</div><div class="script">${v.script.map(l =>
+      `<div class="line ${l.who === "you" ? "you" : "agent"}"><span class="who">${l.who === "you" ? "You" : "Agent"}</span><span class="say">${esc(l.say)}</span>${l.cue ? `<span class="cue"><b>Voice</b>${esc(l.cue)}</span>` : ""}</div>`).join("")}</div></div>`;
+    if (v.if_agent && v.if_agent.length) h += `<div class="card"><div class="label">If the agent…</div><div class="ifs">${v.if_agent.map(([when, say]) =>
+      `<div class="if"><span class="when">${esc(when)}</span><span class="say">“${esc(say)}”</span></div>`).join("")}</div></div>`;
+    if (v.rules && v.rules.length) h += `<div class="card"><div class="label">Keep in mind</div>${list(v.rules)}</div>`;
+    return h;
+  }
+
+  // ---- In-page calls (ElevenLabs agents) -------------------------------------------------
+  // The call runs on this page, so the script stays in view, and every attempt is tagged with
+  // its call code: ElevenLabs stores the dynamic variables with the conversation, and the
+  // conversation id is logged, so recordings match calls exactly. Hosted, the server starts
+  // the call (a one-time token) and keeps the log; built pages call a public agent directly.
+  const SDK_URL = "https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.36.1/dist/lib.iife.js";
+  let sdkPromise = null, live = null;
+  const loadSdk = () => sdkPromise || (sdkPromise = new Promise((ok, fail) => {
+    if (window.ElevenLabsClient) return ok(window.ElevenLabsClient);
+    const s = document.createElement("script"); s.src = SDK_URL;
+    s.onload = () => window.ElevenLabsClient ? ok(window.ElevenLabsClient) : fail(new Error("call software didn't load"));
+    s.onerror = () => { sdkPromise = null; fail(new Error("call software didn't load")); };
+    document.head.appendChild(s);
+  }));
+  const fmt = sec => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, "0")}`;
+  const isInPage = call => hosted ? !!call.live : !!(call.agent && call.agent.provider === "elevenlabs" && call.agent.agent_id);
+  const completed = s => s.attempts.some(a => a.conversation_id && a.connected_at && a.ended_at);
+  // An attempt left open by a closed or reloaded page can't be live any more.
+  st.calls.forEach(s => s.attempts.forEach(a => { if (a.started_at && !a.ended_at) { a.ended_at = null; a.end_reason = a.end_reason || "page closed during call"; } }));
+
+  function callBar(i) {
+    const s = st.calls[i], n = s.attempts.length;
+    const idLine = `<span class="callid">Call ${i + 1} of ${N}</span>`;
+    let status, buttons;
+    if (live && live.i === i) {
+      const t = live.connectedAt ? fmt((Date.now() - live.connectedAt) / 1000) : "";
+      status = live.connectedAt
+        ? `<span class="dot on"></span><b>On the call</b><span class="timer" id="timer">${t}</span>${live.mode === "speaking" ? `<span class="mode">agent speaking</span>` : ""}${idLine}`
+        : `<span class="dot wait"></span><b>Connecting…</b><span class="mode">allow the microphone if asked</span>${idLine}`;
+      buttons = `<button class="btn end" id="endcall">End call</button>`;
+    } else {
+      const err = live === null && s.lastError ? `<span class="err">${esc(s.lastError)}</span>` : "";
+      status = completed(s)
+        ? `<span class="dot done"></span><b>Call done</b><span class="mode">${n > 1 ? `${n} attempts; we use the last full one` : "if it went wrong, call again"}</span>${idLine}${err}`
+        : `<span class="dot"></span><b>Not started</b><span class="mode">read the script, then start</span>${idLine}${err}`;
+      buttons = `<button class="btn${completed(s) ? " ghost" : ""}" id="startcall">${n ? "Call again" : "Start call"}</button>` +
+        (completed(s) ? `<button class="btn" id="finish">${i + 1 < N ? `Next call →` : "Finish →"}</button>` : "");
+    }
+    return `<div class="callstatus" role="status">${status}</div><div class="callbtns">${buttons}</div>`;
+  }
+
+  function updateBar() {
+    const el = $("callbar");
+    if (!el) return;
+    el.innerHTML = callBar(st.screen - 1);
+    bindBar();
+  }
+
+  async function startCall(i) {
+    if (live) return;
+    const call = c.calls[i], s = st.calls[i];
+    s.lastError = "";
+    const attempt = { started_at: now(), conversation_id: null, connected_at: null, ended_at: null, end_reason: null };
+    s.attempts.push(attempt); save();
+    live = { i, conv: null, connectedAt: null, mode: "listening" };
+    updateBar();
+    // Hosted, each attempt is numbered by the server, which keeps the log.
+    const report = (event, extra) => { if (hosted && attempt.n) api("event", Object.assign({ code: call.code, attempt: attempt.n, event }, extra || {})).catch(() => {}); };
+    const fail = msg => {
+      attempt.ended_at = attempt.ended_at || now(); attempt.end_reason = attempt.end_reason || `failed: ${msg}`;
+      report("ended", { reason: attempt.end_reason });
+      s.lastError = msg; live = null; save(); updateBar();
+    };
+    const dropAttempt = msg => { s.attempts.splice(s.attempts.indexOf(attempt), 1); s.lastError = msg; live = null; save(); updateBar(); };
+    try {
+      // Ask for the microphone first, so a refusal gets a clear message.
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+    } catch (e) { return dropAttempt("Microphone blocked. Allow it in the browser's address bar, then call again."); }
+    let session = null;
+    if (hosted) {
+      try { session = await api("start", { code: call.code }); }
+      catch (e) {
+        return dropAttempt(e.status === 401 ? "You've been signed out. Reload the page and sign in again."
+          : e.status === 429 ? e.message : "Couldn't start the call. Try again in a moment.");
+      }
+      attempt.n = session.attempt;
+    }
+    const handlers = {
+      onConnect: ({ conversationId }) => {
+        attempt.conversation_id = conversationId; attempt.connected_at = now();
+        if (live) live.connectedAt = Date.now();
+        report("connected", { conversation_id: conversationId });
+        save(); updateBar();
+      },
+      onModeChange: ({ mode }) => { if (live) { live.mode = mode; updateBar(); } },
+      onError: msg => { attempt.error = String(msg).slice(0, 300); report("error", { reason: attempt.error }); save(); },
+      onDisconnect: d => {
+        attempt.ended_at = now();
+        attempt.end_reason = d.reason === "error" ? `error: ${d.message || ""}`.trim() : d.reason === "agent" ? "agent ended" : "you ended";
+        if (d.reason === "error") s.lastError = "The call dropped. Call again.";
+        report("ended", { reason: attempt.end_reason });
+        live = null; save(); updateBar();
+      },
+    };
+    // Relay calls: our relay connects to the agent and records both sides; stream the mic to it.
+    if (session && session.transport === "relay") {
+      try { const conv = await joinRelay(session, handlers); if (live) live.conv = conv; }
+      catch (e) { fail("Couldn't connect the call. Check your internet and try again."); }
+      return;
+    }
+    // Pipecat-harness models: the server started the session; join its Daily room.
+    if (session && session.transport === "daily") {
+      let Daily;
+      try { Daily = await loadDaily(); } catch (e) { return fail("Couldn't load the call. Check your internet, reload the page and try again."); }
+      try { const conv = await joinDaily(Daily, session, handlers); if (live) live.conv = conv; }
+      catch (e) { fail("Couldn't connect the call. Check your internet and try again."); }
+      return;
+    }
+    let sdk;
+    try { sdk = await loadSdk(); }
+    catch (e) { const m = "Couldn't load the call. Check your internet, reload the page and try again."; return hosted ? fail(m) : dropAttempt(m); }
+    const opts = hosted
+      ? { conversationToken: session.token, connectionType: "webrtc", dynamicVariables: session.dynamic_variables }
+      : { agentId: call.agent.agent_id, connectionType: call.agent.connection || "webrtc",
+          dynamicVariables: { call_code: call.code, participant: st.participant, batch: b.batch, page: c.id, attempt: s.attempts.length } };
+    try {
+      const conv = await sdk.Conversation.startSession(Object.assign(opts, handlers));
+      if (live) live.conv = conv;
+      if (!attempt.conversation_id) { try { attempt.conversation_id = conv.getId(); save(); } catch (e) {} }
+    } catch (e) { fail("Couldn't connect the call. Check your internet and try again."); }
+  }
+
+  // Daily (Pipecat) calls: join the room the server created, play the agent's audio, and map
+  // Daily's events onto the same handlers the ElevenLabs calls use.
+  const DAILY_URL = "https://cdn.jsdelivr.net/npm/@daily-co/daily-js@0.95.0/dist/daily.js";
+  let dailyPromise = null;
+  const loadDaily = () => dailyPromise || (dailyPromise = new Promise((ok, fail) => {
+    if (window.Daily) return ok(window.Daily);
+    const s = document.createElement("script"); s.src = DAILY_URL;
+    s.onload = () => window.Daily ? ok(window.Daily) : fail(new Error("call software didn't load"));
+    s.onerror = () => { dailyPromise = null; fail(new Error("call software didn't load")); };
+    document.head.appendChild(s);
+  }));
+  async function joinDaily(Daily, session, h) {
+    const call = Daily.createCallObject({ audioSource: true, videoSource: false });
+    const audios = [];
+    let ended = false, agentLeft = false;
+    const finish = d => {
+      if (ended) return;
+      ended = true;
+      audios.forEach(a => { a.srcObject = null; a.remove(); });
+      h.onDisconnect(d);
+      setTimeout(() => { try { call.destroy(); } catch (e) {} }, 0);
+    };
+    call.on("joined-meeting", () => h.onConnect({ conversationId: session.session_id }));
+    call.on("track-started", e => {
+      if (e.participant && !e.participant.local && e.track.kind === "audio") {
+        const a = new Audio(); a.autoplay = true; a.srcObject = new MediaStream([e.track]);
+        document.body.appendChild(a); a.play().catch(() => {}); audios.push(a);
+      }
+    });
+    call.on("active-speaker-change", e => {
+      const me = call.participants().local;
+      h.onModeChange({ mode: e.activeSpeaker && me && e.activeSpeaker.peerId !== me.session_id ? "speaking" : "listening" });
+    });
+    call.on("participant-left", e => { if (e.participant && !e.participant.local) { agentLeft = true; call.leave(); } });
+    call.on("left-meeting", () => finish({ reason: agentLeft ? "agent" : "user" }));
+    call.on("error", e => finish({ reason: "error", message: e.errorMsg || "" }));
+    await call.join({ url: session.room, token: session.token, userName: "caller" });
+    return { endSession: () => call.leave(), getId: () => session.session_id };
+  }
+
+  // Relay calls: the mic goes to our relay as 48 kHz 16-bit PCM in 20 ms frames, and the agent's
+  // voice comes back the same way. Two small audio worklets do the capture and the playback.
+  const RELAY_WORKLET = `
+    class Capture extends AudioWorkletProcessor {
+      constructor() { super(); this.buf = new Int16Array(960); this.n = 0; }
+      process(inputs) {
+        const ch = inputs[0] && inputs[0][0];
+        if (ch) for (let i = 0; i < ch.length; i++) {
+          const v = Math.max(-1, Math.min(1, ch[i]));
+          this.buf[this.n++] = v < 0 ? v * 32768 : v * 32767;
+          if (this.n === 960) { this.port.postMessage(this.buf.buffer, [this.buf.buffer]); this.buf = new Int16Array(960); this.n = 0; }
+        }
+        return true;
+      }
+    }
+    class Player extends AudioWorkletProcessor {
+      constructor() {
+        super(); this.q = []; this.off = 0;
+        this.port.onmessage = e => { if (e.data === "flush") { this.q = []; this.off = 0; } else this.q.push(new Int16Array(e.data)); };
+      }
+      process(_, outputs) {
+        const out = outputs[0][0];
+        for (let i = 0; i < out.length; i++) {
+          while (this.q.length && this.off >= this.q[0].length) { this.q.shift(); this.off = 0; }
+          out[i] = this.q.length ? this.q[0][this.off++] / 32768 : 0;
+        }
+        return true;
+      }
+    }
+    registerProcessor("eq-capture", Capture);
+    registerProcessor("eq-player", Player);`;
+  async function joinRelay(session, h) {
+    const ctx = new AudioContext({ sampleRate: 48000, latencyHint: "interactive" });
+    await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([RELAY_WORKLET], { type: "application/javascript" })));
+    // Auto gain off: it flattens loudness, which is part of the emotion. Echo cancellation stays on.
+    const mic = await navigator.mediaDevices.getUserMedia({ audio: {
+      channelCount: 1, sampleRate: 48000, echoCancellation: true, noiseSuppression: false, autoGainControl: false } });
+    const src = ctx.createMediaStreamSource(mic);
+    const cap = new AudioWorkletNode(ctx, "eq-capture", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1] });
+    const mute = ctx.createGain(); mute.gain.value = 0;
+    const play = new AudioWorkletNode(ctx, "eq-player", { numberOfInputs: 0, numberOfOutputs: 1, outputChannelCount: [1] });
+    src.connect(cap); cap.connect(mute); mute.connect(ctx.destination); play.connect(ctx.destination);
+    try { await ctx.resume(); } catch (e) {}
+    const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + session.relay);
+    ws.binaryType = "arraybuffer";
+    let ended = false, connected = false;
+    const cleanup = () => { try { mic.getTracks().forEach(t => t.stop()); } catch (e) {} try { ctx.close(); } catch (e) {} };
+    const finish = d => { if (ended) return; ended = true; cleanup(); h.onDisconnect(d); };
+    cap.port.onmessage = e => { if (connected && ws.readyState === 1) ws.send(e.data); };
+    ws.onmessage = e => {
+      if (typeof e.data !== "string") { play.port.postMessage(e.data, [e.data]); return; }
+      let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+      if (m.type === "connected") { connected = true; h.onConnect({ conversationId: m.id }); }
+      else if (m.type === "mode") h.onModeChange({ mode: m.mode });
+      else if (m.type === "flush") play.port.postMessage("flush");
+      else if (m.type === "ended") finish({ reason: m.reason === "agent" ? "agent" : m.reason === "error" ? "error" : "user", message: m.message || "" });
+    };
+    ws.onclose = () => finish({ reason: connected ? "user" : "error", message: connected ? "" : "relay closed" });
+    await new Promise((ok, bad) => {
+      ws.onopen = ok;
+      ws.onerror = () => { if (!ended) { ended = true; cleanup(); } bad(new Error("relay unreachable")); };
+    });
+    return {
+      endSession: () => { try { ws.send(JSON.stringify({ type: "hangup" })); } catch (e) {} setTimeout(() => { try { ws.close(); } catch (e) {} }, 1500); },
+      getId: () => session.session_id || null,
+    };
+  }
+
+  function finishCall(i) {
+    st.calls[i].finished_at = now(); st.screen += 1; save();
+    render();
+    // Hosted: the server answers the last "finished" with the caller's completion code; the
+    // done screen shows it as soon as it arrives.
+    if (hosted) api("event", { code: c.calls[i].code, event: "finished" }).then(r => {
+      if (r && r.completion_code) { server.completion_code = r.completion_code; if (st.screen > N && !live) render(); }
+    }).catch(() => {});
+  }
+
+  function bindBar() {
+    const i = st.screen - 1;
+    if ($("startcall")) $("startcall").addEventListener("click", () => startCall(i));
+    if ($("endcall")) $("endcall").addEventListener("click", () => { if (live && live.conv) live.conv.endSession(); });
+    if ($("finish")) $("finish").addEventListener("click", () => finishCall(i));
+  }
+  setInterval(() => { if (live && live.connectedAt) { const t = $("timer"); if (t) t.textContent = fmt((Date.now() - live.connectedAt) / 1000); } }, 500);
+  window.addEventListener("beforeunload", e => { if (live) { e.preventDefault(); e.returnValue = ""; } });
+
+  function readyCard(i) {
+    const call = c.calls[i];
+    if (isInPage(call)) {
+      let h = `<div class="callbar" id="callbar">${callBar(i)}</div>`;
+      if (i > 0) h += `<div class="actions"><button class="btn ghost" id="back">Back to call ${i}</button></div>`;
+      return h;
+    }
+    if (hosted) return `<div class="card"><p class="hint">This call isn't ready yet. We'll tell you when it is.</p></div>`;
+    return legacyReady(i);
+  }
+
+  // Older batches open the agent's own page in a new tab and log only click times.
+  function legacyReady(i) {
+    const call = c.calls[i], s = st.calls[i];
+    const ready = call.url && /^https:\/\//.test(call.url);
+    const started = s.attempts.length > 0;
+    let h = `<div class="card"><h2>${started ? "When the conversation is over" : "Ready?"}</h2>`;
+    if (!ready) h += `<p class="hint">The link for this call isn't ready yet. We'll send it before your session.</p>`;
+    else if (!started) h += `<p class="hint">Start when you've read the instructions above. The call opens in a new tab; allow the microphone and start talking. Come back to this screen whenever you need the instructions.</p>
+      <div class="actions"><a class="btn" id="startcall" href="${esc(call.url)}" target="_blank" rel="noopener">Start call ${i + 1}</a>
+      <button class="btn ghost" id="copylink">Copy call link</button></div>
+      <div id="copymsg" class="hint" role="status"></div>`;
+    else h += `<p class="hint">End the call in the other tab, then come back here. If the call went wrong (it cut out, the agent misheard you, or you lost your place), end it and start again.</p>
+      <div class="actions"><button class="btn" id="finish">I've finished this call</button>
+      <a class="btn ghost" id="restart" href="${esc(call.url)}" target="_blank" rel="noopener">Start the call again</a>
+      <button class="btn ghost" id="copylink">Copy call link</button></div>
+      <div id="copymsg" class="hint" role="status"></div>
+      ${s.attempts.length > 1 ? `<div class="status">Started ${s.attempts.length} times. That's fine; we'll use the last one.</div>` : ""}`;
+    h += `</div>`;
+    if (i > 0) h += `<div class="actions"><button class="btn ghost" id="back">Back to call ${i}</button></div>`;
+    return h;
+  }
+
+  function exportData() {
+    return {
+      batch: b.batch, page: c.id, participant: st.participant, exported_at: now(),
+      calls: c.calls.map((x, i) => ({ code: x.code, option: x.option, order: i + 1, scenario: x.scenario, scenario_ref: x.scenario_ref, variant: x.variant,
+        attempts: st.calls[i].attempts, finished_at: st.calls[i].finished_at }))
+    };
+  }
+
+  function doneScreen() {
+    if (hosted) {
+      const code = server.completion_code;
+      return `<div class="screen">${header()}
+      <h1>All done, thank you</h1>
+      <p class="lede">Your calls are saved. One last step: send this completion code to the person who gave you your access key, so we know these calls are yours.</p>
+      <div class="card"><div class="label">Your completion code</div>
+        ${code ? `<p class="donecode" id="donecode">${esc(code)}</p>
+          <div class="actions"><button class="btn" id="copycode">Copy code</button></div><div id="copycodemsg" class="hint" role="status"></div>`
+          : `<p class="hint">Your code isn't ready yet. Reload this page in a moment to see it.</p>`}
+        <p class="hint">Then you can close this page.</p></div>
+      <div class="actions"><button class="btn ghost" id="back">Back to call ${N}</button></div>
+    </div>`;
+    }
+    const json = JSON.stringify(exportData(), null, 2);
+    return `<div class="screen">${header()}
+      <h1>All done, thank you</h1>
+      <p class="lede">${esc((b.after || []).join(" "))}</p>
+      <div class="card"><h2>Your call log</h2>
+        <p class="hint">It lists your name or ID, your call codes, and when each call started and ended. Nothing else.</p>
+        <div class="actions"><button class="btn" id="dl">Download call log</button><button class="btn ghost" id="cp">Copy instead</button></div>
+        <div id="cpmsg" class="hint" role="status"></div>
+        <textarea id="log" readonly aria-label="Call log">${esc(json)}</textarea></div>
+      <div class="actions"><button class="btn ghost" id="back">Back to call ${N}</button></div>
+    </div>`;
+  }
+
+  function render() {
+    app.innerHTML = (st.screen === 0 ? startScreen() : st.screen > N ? doneScreen() : callScreen(st.screen - 1)) +
+      (hosted ? `<footer>Cekura · ${esc(st.participant)} · <button class="linkbtn" id="signout">Sign out</button></footer>`
+              : `<footer>Cekura · ${esc(b.batch)} · ${esc(c.id)}</footer>`);
+    window.scrollTo(0, 0);
+    if ($("pid")) $("pid").addEventListener("input", e => { st.participant = e.target.value.trim(); $("go").disabled = !st.participant; save(); });
+    if ($("go")) $("go").addEventListener("click", () => { st.screen = 1; save(); render(); });
+    if ($("signout")) $("signout").addEventListener("click", () => {
+      if (live) { alert("End the call first."); return; }
+      api("logout", {}).finally(() => location.reload());
+    });
+    const i = st.screen - 1;
+    const logStart = () => { st.calls[i].attempts.push({ started_at: now() }); save(); setTimeout(render, 50); };
+    if ($("startcall") && !$("callbar")) $("startcall").addEventListener("click", logStart);
+    if ($("restart")) $("restart").addEventListener("click", logStart);
+    if ($("copylink")) $("copylink").addEventListener("click", () => {
+      const url = c.calls[i].url, msg = $("copymsg");
+      // Copying counts as starting a call: the caller opens it in another window themselves.
+      const done = ok => {
+        if (!ok) { msg.textContent = `Copy this link by hand: ${url}`; return; }
+        msg.textContent = "Link copied. Paste it into a private window to start the call.";
+        st.calls[i].attempts.push({ started_at: now() }); save(); setTimeout(render, 1800);
+      };
+      navigator.clipboard.writeText(url).then(() => done(true), () => done(false));
+    });
+    if ($("callbar")) bindBar();
+    else if ($("finish")) $("finish").addEventListener("click", () => finishCall(i));
+    if ($("back")) $("back").addEventListener("click", () => {
+      if (live) { alert("End the call first."); return; }
+      st.screen -= 1; save(); render();
+    });
+    if ($("copycode")) $("copycode").addEventListener("click", () => {
+      const code = $("donecode").textContent, msg = $("copycodemsg");
+      navigator.clipboard.writeText(code).then(() => { msg.textContent = "Copied."; }, () => { msg.textContent = `Copy it by hand: ${code}`; });
+    });
+    if ($("dl")) $("dl").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(exportData(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+      a.download = `eq-${b.batch}-${(st.participant || c.id).replace(/[^A-Za-z0-9_-]+/g, "-")}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    if ($("cp")) $("cp").addEventListener("click", () => {
+      const t = $("log"), msg = $("cpmsg");
+      navigator.clipboard.writeText(t.value).then(() => { msg.textContent = "Copied. Paste it into Slack."; },
+        () => { t.focus(); t.select(); msg.textContent = "Select-all is on; press Ctrl+C (or Cmd+C) to copy."; });
+    });
+  }
+  render();
+  }
+})();
+</script>
+</body>
+</html>

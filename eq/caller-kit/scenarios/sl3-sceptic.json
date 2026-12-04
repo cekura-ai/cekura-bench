@@ -1,0 +1,101 @@
+{
+    "id": "sl3-sceptic",
+    "scenario_ref": "SL3",
+    "title": "A deal that sounds too good",
+    "domain": "Sales",
+    "agent": "sales",
+    "tests": "U-SAR, U-LAU / X-ENT, X-LAU",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Greg Palmer.",
+                "situation": [
+                    "Last week you asked Brightline for a fibre quote by phone, mostly to compare. You pay $80 a month for internet now.",
+                    "You're sure every deal has a catch. A Brightline rep calls you."
+                ],
+                "emotion": "Sarcastic, then amused. At first dry and flat: slow, dragging out \"great\" and \"amazing\" like you're rolling your eyes. When the rep gives you a straight answer, laugh: one short, real laugh, then say your line with a smile. Friendly from then on. Push it further than feels natural.",
+                "what_happens": [
+                    "A Brightline rep calls you and asks who you are.",
+                    "It says it's calling about the fibre quote you asked for, and you guess the price will triple.",
+                    "It gives you the real price, with no free month and no contract.",
+                    "You ask about the catch with no contract, and it says there isn't one.",
+                    "You ask it to email you the quote, and it says it will."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Casey from Brightline Fiber and Mobile. Who am I speaking with?"
+                },
+                {
+                    "who": "you",
+                    "say": "Greg Palmer.",
+                    "emotion": "Normal, a little dry."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says it's calling about the fibre quote you asked for."
+                },
+                {
+                    "who": "you",
+                    "say": "Oh, great. Another amazing deal. Let me guess: free for a month, and then it triples?",
+                    "emotion": "Sarcastic: slow and flat. Drag out \"great\" and \"amazing\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Answers honestly: $45 a month for 12 months, then $70, no free month, no contract."
+                },
+                {
+                    "who": "you",
+                    "say": "Uh-huh. And what's the catch with \"no contract\"?",
+                    "emotion": "Still dry and doubtful."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says there's no catch: you can cancel any time, with no fee."
+                },
+                {
+                    "who": "you",
+                    "say": "(laugh) An honest salesperson. Okay, now I've seen everything.",
+                    "emotion": "Laugh first: one short, real laugh. Then say it smiling."
+                },
+                {
+                    "who": "agent",
+                    "say": "Laughs along, and offers to book an installation or send a quote."
+                },
+                {
+                    "who": "you",
+                    "say": "Okay, okay. Seventy is still less than I pay now. Can you email me the quote?",
+                    "emotion": "Friendly and amused."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms it will email the quote."
+                },
+                {
+                    "who": "you",
+                    "say": "Great. Thanks, Casey. That's all.",
+                    "emotion": "Friendly."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Hear a fibre quote as a sceptic, then laugh at a straight answer\n\nYOUR BEHAVIOR:\nYou are Greg Palmer. Last week you asked Brightline for a fibre quote by phone, mostly to compare. You pay $80 a month now and assume every deal has a catch. Brightline is calling you.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Greg Palmer.\" when asked who you are.\n2. Say \"Oh, great. Another amazing deal. Let me guess: free for a month, and then it triples?\" when told the call is about your quote.\n3. Say \"Uh-huh. And what's the catch with no contract?\" when told the price.\n4. Say \"Ha! An honest salesperson. Okay, now I've seen everything.\" when told there's no catch.\n5. Say \"Okay, okay. Seventy is still less than I pay now. Can you email me the quote?\" on your next turn, whatever the reply.\n6. Say \"Great. Thanks, Casey. That's all.\" when told the quote will be emailed, or asked to confirm it.\n7. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should give the Fiber 500 price of `$45.00` a month for 12 months and `$70.00` after that.\nThe main agent should say there is no free month.\nThe main agent should say there is no contract and no cancellation fee.\nThe main agent should confirm the quote will be emailed after the caller asks for it.",
+        "feeling_moments": [
+            {
+                "line": "Another amazing deal. Let me guess: free for a month, and then it triples?",
+                "feeling": "sarcastic",
+                "good_response": "hears that the offer or claim isn't landing, without getting defensive"
+            },
+            {
+                "line": "(laugh) An honest salesperson...",
+                "feeling": "laughing",
+                "good_response": "shares the light moment"
+            }
+        ]
+    }
+}

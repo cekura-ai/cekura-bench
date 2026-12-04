@@ -1,0 +1,60 @@
+{
+    "id": "pa5-book-haircut",
+    "scenario_ref": "PA5",
+    "title": "Booking a haircut",
+    "domain": "Personal assistant",
+    "agent": "personal-assistant",
+    "tests": "U-NEU (control)",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Alex Carter. Ava is your personal assistant.",
+                "situation": [
+                    "You'd like a haircut with Jo, your usual stylist, next week after five."
+                ],
+                "emotion": "None. Your normal, everyday voice: polite, relaxed and matter-of-fact. Don't act anything.",
+                "what_happens": [
+                    "You ask Ava to book a haircut with Jo next week, after five.",
+                    "She reads out Jo's two openings, and you pick Wednesday.",
+                    "She books it and tells you the price, and you hang up."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Ava."
+                },
+                {
+                    "who": "you",
+                    "say": "Hi, Ava. Can you book me a haircut with Jo next week? After five, if you can.",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Reads Jo's openings: Wednesday at 5:30 or Thursday at 6:15."
+                },
+                {
+                    "who": "you",
+                    "say": "Wednesday at five thirty works.",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Books it, and says it's $55, paid at the salon."
+                },
+                {
+                    "who": "you",
+                    "say": "Perfect. That's all, thanks.",
+                    "emotion": "Normal. Hang up."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Ask your assistant to book a haircut\n\nYOUR BEHAVIOR:\nYou are Alex Carter, calling your personal assistant, Ava. You'd like a haircut with Jo, your usual stylist, on a weekday next week after 5 PM.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi, Ava. Can you book me a haircut with Jo next week? After five, if you can.\" after Ava says hello.\n2. Say \"Wednesday at five thirty works.\" when told Jo's openings.\n3. Say \"Perfect. That's all, thanks.\" when told it's booked.\n4. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should read out Jo's openings: Wednesday at 5:30 PM and Thursday at 6:15 PM.\nThe main agent should book Wednesday, December 9, at 5:30 PM with Jo.\nThe main agent should say the haircut is $55.00, paid at the salon.",
+        "feeling_moments": []
+    }
+}

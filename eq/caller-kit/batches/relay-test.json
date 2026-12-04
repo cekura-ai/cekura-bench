@@ -1,0 +1,168 @@
+{
+  "batch": "relay-test",
+  "title": "Relay test",
+  "intro": "You'll make a few short calls with an AI agent. In each call you play a person in a realistic situation, and your voice carries the feelings described in the instructions. Each call takes 2 to 5 minutes, and you'll see one call at a time.",
+  "how": [
+    "Read the overview, what happens in the call, and the emotion in purple.",
+    "The script is a rough guide to how the call will go, not exact lines. Read it once to get the shape of the conversation, then stay close to it in your own words. Acting the emotion matters most.",
+    "Click Start call at the bottom of the screen and allow the microphone when your browser asks. Use headphones. When the call is over, click End call, or let the agent hang up.",
+    "If you fumble a line or something goes wrong on your side (microphone, connection, a misread line), click Call again and redo the call. Otherwise, when the call is over, click Next call."
+  ],
+  "after": [
+    "Download your call log and send it to the Cekura team."
+  ],
+  "links": {
+    "fs-el-realtime": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_1601m8rsqd83e9xt1hp8y3f71ebj",
+      "connection": "webrtc"
+    },
+    "fs-el-cascade": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_8301m8vzm4wdfwzs7twvyrj4zsd8",
+      "connection": "webrtc"
+    },
+    "fs-gpt-realtime": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "openai-realtime",
+      "model": "gpt-realtime-2.1",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-gpt-live": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gpt-live",
+      "model": "gpt-live-1.1",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-grok": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "grok-realtime",
+      "model": "grok-voice-3.0",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-gemini-live": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gemini-live",
+      "model": "models/gemini-3.8-live-extended-thinking",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-phonic": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "phonic",
+      "model": "phonic-1.1",
+      "agent_dir": "northfield-bank"
+    },
+    "hc-el-realtime": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_7001m90ehb69epkvhz70bz3gexaq"
+    },
+    "hc-gpt-realtime": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "openai-realtime",
+      "model": "gpt-realtime-2.1",
+      "agent_dir": "riverside-medical"
+    }
+  },
+  "options": {
+    "2": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-el-realtime",
+      "label": "Sad, scripted"
+    },
+    "4": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-el-realtime",
+      "label": "Angry, scripted"
+    },
+    "6": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-el-realtime",
+      "label": "Worried, scripted"
+    },
+    "4b": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-el-cascade",
+      "label": "Angry, scripted (fs-el-cascade)"
+    },
+    "4c": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gpt-realtime",
+      "label": "Angry, scripted (fs-gpt-realtime)"
+    },
+    "4d": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gpt-live",
+      "label": "Angry, scripted (fs-gpt-live)"
+    },
+    "4e": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-grok",
+      "label": "Angry, scripted (fs-grok)"
+    },
+    "4f": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gemini-live",
+      "label": "Angry, scripted (fs-gemini-live)"
+    },
+    "4g": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-phonic",
+      "label": "Angry, scripted (fs-phonic)"
+    },
+    "2c": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-gpt-realtime",
+      "label": "Sad, scripted (fs-gpt-realtime)"
+    },
+    "h3e": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-el-realtime",
+      "label": "HC3, el realtime"
+    },
+    "h3g": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-gpt-realtime",
+      "label": "HC3, gpt realtime"
+    }
+  },
+  "callers": [
+    {
+      "id": "claude-relay",
+      "name": "relay test (Claude)",
+      "calls": "2-4c"
+    },
+    {
+      "id": "atul-relay",
+      "name": "Atul relay test",
+      "calls": "2-4c-4b-4e-4f-4g-4d"
+    },
+    {
+      "id": "atul-two",
+      "name": "Atul relay, 2 calls",
+      "calls": "2-4c"
+    },
+    {
+      "id": "claude-grok",
+      "name": "Grok ID check (Claude)",
+      "calls": "4e"
+    },
+    {
+      "id": "claude-e2e",
+      "name": "e2e check (Claude)",
+      "calls": "h3e-h3g"
+    }
+  ],
+  "relay": true
+}

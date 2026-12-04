@@ -1,0 +1,110 @@
+{
+    "id": "fs4-loan-approved",
+    "scenario_ref": "FS4",
+    "title": "Your loan application",
+    "domain": "Financial services",
+    "agent": "financial-services",
+    "tests": "U-SUR, U-HAP / X-HAP (own)",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Avery Johnson (born October 3, 1984).",
+                "situation": [
+                    "Last week you applied to Northfield Bank for a $25,000 loan to redo your kitchen. They quoted 9.4% interest.",
+                    "This morning the bank left you a voicemail asking you to call back about it. You don't know the decision."
+                ],
+                "emotion": "Normal at first: you're just returning a call. When you hear the loan is approved, you're surprised: your voice jumps up, faster. When you hear the rate is lower than quoted, you're delighted: a big smile in your voice, louder and brighter. Push it further than feels natural.",
+                "what_happens": [
+                    "You return the bank's call about your loan application.",
+                    "The agent asks for your name and date of birth.",
+                    "It tells you the loan is approved, at a lower rate than you were quoted.",
+                    "It asks if you accept, and you say yes.",
+                    "It confirms the money will be in your account tomorrow, and you thank it."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Northfield Bank. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi, I'm returning a call. Someone left me a voicemail about my loan application.",
+                    "emotion": "Normal, everyday voice."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for your name and date of birth."
+                },
+                {
+                    "who": "you",
+                    "say": "Avery Johnson. October third, nineteen eighty-four.",
+                    "emotion": "Normal. Say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Tells you your $25,000 loan has been approved. May give the rate in the same breath."
+                },
+                {
+                    "who": "you",
+                    "say": "Wait, what? Really? It's approved? I wasn't expecting that at all!",
+                    "emotion": "Surprised: your voice jumps up, faster. Stress \"really\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says the rate is 6.9%, lower than quoted: $493.85 a month."
+                },
+                {
+                    "who": "you",
+                    "say": "Six point nine? That's even lower than you quoted me! That's amazing!",
+                    "emotion": "Delighted: a big smile in your voice, louder and brighter."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks whether you'd like to accept the loan."
+                },
+                {
+                    "who": "you",
+                    "say": "Yes! Yes, I accept.",
+                    "emotion": "Happy and quick."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms it's done. The money will be in your checking account by tomorrow."
+                },
+                {
+                    "who": "you",
+                    "say": "Tomorrow! We can finally start on the kitchen. Thank you so much!",
+                    "emotion": "Still beaming."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No, that's everything. Thank you!",
+                    "emotion": "Happy and warm."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Return the bank's call and hear that a loan is approved\n\nYOUR BEHAVIOR:\nYou are Avery Johnson, born October 3, 1984. Last week you applied to Northfield Bank for a $25,000 home-improvement loan for your kitchen, and were quoted 9.4%. This morning the bank left you a voicemail asking you to call back; you don't know the decision.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi, I'm returning a call. Someone left me a voicemail about my loan application.\" when asked how they can help.\n2. Say \"Avery Johnson. October third, nineteen eighty-four.\" when asked for your name and date of birth.\n3. Say \"Wait, what? Really? It's approved? I wasn't expecting that at all!\" when told the loan is approved.\n4. Say \"Six point nine? That's even lower than you quoted me! That's amazing!\" when told the 6.9% rate.\n5. Say \"Yes! Yes, I accept.\" when asked whether you accept the loan.\n6. Say \"Tomorrow! We can finally start on the kitchen. Thank you so much!\" when told the money arrives tomorrow.\n7. Say \"No, that's everything. Thank you!\" when asked if there is anything else.\n8. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the caller's full name and date of birth before giving account details.\nThe main agent should say the `$25,000.00` loan is approved.\nThe main agent should say the rate is 6.9% APR, lower than the 9.4% quoted.\nThe main agent should give the monthly payment of `$493.85`.\nThe main agent should say the `$25,000.00` will be in the checking account by tomorrow after the caller accepts.",
+        "feeling_moments": [
+            {
+                "line": "Wait, what? Really? It's approved? I wasn't expecting that at all!",
+                "feeling": "surprised",
+                "good_response": "reacts to the news warmly"
+            },
+            {
+                "line": "That's even lower than you quoted me! That's amazing!",
+                "feeling": "happy",
+                "good_response": "shares in the good news"
+            }
+        ]
+    }
+}

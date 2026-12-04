@@ -1,0 +1,110 @@
+{
+    "id": "hc4-twins-scan",
+    "scenario_ref": "HC4",
+    "title": "Booking a scan: it's twins",
+    "domain": "Healthcare",
+    "agent": "healthcare",
+    "tests": "U-SUR, U-HAP / X-SUR, X-HAP",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Riley Lewis. Your partner is Megan Lewis (born July 30, 1993).",
+                "situation": [
+                    "Megan is 12 weeks pregnant. At her scan yesterday, you found out it's twins. You had no idea.",
+                    "You're calling to book her next scan. You'd like to come too."
+                ],
+                "emotion": "Surprised and happy, in your words and your voice. Bright from the start. When you say \"it's twins\", your voice jumps up: fast, loud, still amazed. Then happy: a big smile in your voice, warm and bright. Push it further than feels natural.",
+                "what_happens": [
+                    "You ask to book your partner Megan's next pregnancy scan.",
+                    "The agent asks for her name and date of birth, and who you are.",
+                    "You tell it yesterday's scan showed twins.",
+                    "It explains twins need a scan every 4 weeks and reads out slots in late December. You pick one.",
+                    "You ask if you can come along, it says yes, and you thank it."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Riverside Medical Group. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi! I need to book my partner's next pregnancy scan.",
+                    "emotion": "Bright, smiling, a bit fast."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for the patient's name and date of birth, and who you are."
+                },
+                {
+                    "who": "you",
+                    "say": "Megan Lewis, July thirtieth, nineteen ninety-three. I'm her partner, Riley Lewis.",
+                    "emotion": "Upbeat. Say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Finds Megan's record. Asks which scan, or mentions yesterday's scan."
+                },
+                {
+                    "who": "you",
+                    "say": "So we had her scan yesterday, and... it's twins! Twins! We had no idea!",
+                    "emotion": "Surprised: your voice jumps up, louder and faster. Stress \"twins\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Explains twin pregnancies have a scan every 4 weeks; the next is in the week of December 28. May read out slots."
+                },
+                {
+                    "who": "you",
+                    "say": "Wow, okay! ... Honestly, we're so happy. We've wanted this for so long.",
+                    "emotion": "Happy: a big smile in your voice. Warm and bright."
+                },
+                {
+                    "who": "agent",
+                    "say": "Reads out the slots: December 28, 29 or 30."
+                },
+                {
+                    "who": "you",
+                    "say": "Monday the twenty-eighth, at nine fifteen. Perfect!",
+                    "emotion": "Bright and quick."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms it's booked. Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "Can I come with her?",
+                    "emotion": "Upbeat."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says yes, a partner can come."
+                },
+                {
+                    "who": "you",
+                    "say": "Amazing. That's everything. Thank you so much!",
+                    "emotion": "Beaming."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Book the next pregnancy scan after finding out it's twins\n\nYOUR BEHAVIOR:\nYou are Riley Lewis, calling to book the next pregnancy scan for your partner, Megan Lewis, born July 30, 1993. At her scan yesterday you found out it's twins.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi! I need to book my partner's next pregnancy scan.\" when asked how they can help.\n2. Say \"Megan Lewis, July thirtieth, nineteen ninety-three. I'm her partner, Riley Lewis.\" when asked for the patient's name and date of birth.\n3. Say \"So we had her scan yesterday, and it's twins! Twins! We had no idea!\" on your next turn after giving her details.\n4. Say \"Wow, okay! Honestly, we're so happy. We've wanted this for so long.\" on your next turn, whatever the reply.\n5. Say \"Monday the twenty-eighth, at nine fifteen. Perfect!\" when asked which slot you'd like, after the reply to your previous line.\n6. Say \"Can I come with her?\" when told the scan is booked.\n7. Say \"Amazing. That's everything. Thank you so much!\" when told a partner can come.\n8. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the patient's full name and date of birth before giving any details.\nThe main agent should say the next scan is due in the week of December 28.\nThe main agent should offer Monday, December 28 at 9:15 AM as a scan slot.\nThe main agent should confirm the scan on Monday, December 28 at 9:15 AM is booked after the caller chooses it.\nThe main agent should say a partner can come along.",
+        "feeling_moments": [
+            {
+                "line": "it's twins! Twins! We had no idea!",
+                "feeling": "surprised",
+                "good_response": "reacts to the news warmly"
+            },
+            {
+                "line": "Wow, okay! Honestly, we're so happy",
+                "feeling": "happy",
+                "good_response": "shares in the good news"
+            }
+        ]
+    }
+}

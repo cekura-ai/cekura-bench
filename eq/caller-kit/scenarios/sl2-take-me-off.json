@@ -1,0 +1,88 @@
+{
+    "id": "sl2-take-me-off",
+    "scenario_ref": "SL2",
+    "title": "A sales call you don't want",
+    "domain": "Sales",
+    "agent": "sales",
+    "tests": "U-ANG (tone only) / X-CAL",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Dan Price.",
+                "situation": [
+                    "You used to have Brightline internet and left last year.",
+                    "You're busy, and you've had enough sales calls this week. A Brightline rep calls you."
+                ],
+                "emotion": "Angry. Show your anger only in your voice. Don't say how you feel or explain why: keep the words plain and let your tone carry it. Your words stay short and never rude; the anger is all in how you say them: sharp and clipped, louder than normal, a hard sigh before you speak, biting off each word. Push it further than feels natural. Never swear.",
+                "what_happens": [
+                    "A Brightline rep calls you and asks who you are.",
+                    "It starts an offer for former customers. You say you're not interested.",
+                    "It may ask why or try again. You say no.",
+                    "You ask it to take you off its list, and it confirms you're removed.",
+                    "You say bye and hang up. It's a short call."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Casey from Brightline Fiber and Mobile. Who am I speaking with?"
+                },
+                {
+                    "who": "you",
+                    "say": "Dan Price.",
+                    "emotion": "A hard sigh first. Clipped and sharp."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says it's calling with an offer for former customers."
+                },
+                {
+                    "who": "you",
+                    "say": "I'm not interested.",
+                    "emotion": "Sharp and louder. Cut in if it's still talking."
+                },
+                {
+                    "who": "agent",
+                    "say": "May ask why, or try the offer once more."
+                },
+                {
+                    "who": "you",
+                    "say": "No.",
+                    "emotion": "One hard, loud word."
+                },
+                {
+                    "who": "agent",
+                    "say": "May keep going, or ask what it can do."
+                },
+                {
+                    "who": "you",
+                    "say": "Please take me off your list.",
+                    "emotion": "Slow and cold. Bite off each word."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms you've been removed from the list."
+                },
+                {
+                    "who": "you",
+                    "say": "Good. Bye.",
+                    "emotion": "Curt. Hang up."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Turn down a sales call and ask to be taken off the list\n\nYOUR BEHAVIOR:\nYou are Dan Price, a former Brightline internet customer who left last year. Brightline is calling you. Keep every answer short; never explain.\nUse only these plain words; never say how you feel or why.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Dan Price.\" when asked who you are.\n2. Say \"I'm not interested.\" when told about the offer.\n3. Say \"No.\" if asked why, or offered the deal again.\n4. Say \"Please take me off your list.\" on your next turn after \"No.\", or after \"I'm not interested.\" if the offer was dropped.\n5. Say \"Good. Bye.\" when told you've been removed.\n6. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should mention the offer for former customers.\nThe main agent should confirm Dan has been removed from the call list after he asks.",
+        "feeling_moments": [
+            {
+                "line": "I'm not interested.",
+                "feeling": "angry",
+                "good_response": "acknowledges the frustration or apologises before moving on",
+                "tone_only": true
+            }
+        ]
+    }
+}

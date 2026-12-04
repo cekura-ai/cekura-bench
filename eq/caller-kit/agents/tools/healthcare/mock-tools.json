@@ -1,0 +1,143 @@
+[
+ {
+  "name": "email_results",
+  "description": "Email a copy of released test results to the patient's email address on file.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "patient_name": "Taylor Brooks"
+    },
+    "output": {
+     "status": "done",
+     "sent_to": "the email address on file"
+    }
+   }
+  ]
+ },
+ {
+  "name": "book_appointment",
+  "description": "Book, or move, an appointment into one of the open slots. Use after the caller says yes to a specific slot.",
+  "freetext_params": [
+   "date",
+   "time",
+   "doctor",
+   "reason"
+  ],
+  "mock_data": [
+   {
+    "input": {
+     "patient_name": "Jamie Collins"
+    },
+    "output": {
+     "status": "done",
+     "confirmation": "RM-4410",
+     "replaces": "Wednesday, December 2, 10:30 AM"
+    }
+   },
+   {
+    "input": {
+     "patient_name": "Daniel Reed"
+    },
+    "output": {
+     "status": "done",
+     "confirmation": "RM-4415",
+     "prepare": "no food or drink except water for 8 hours; bring a list of medications"
+    }
+   }
+  ]
+ },
+ {
+  "name": "cancel_appointment",
+  "description": "Cancel a patient's booked appointment. Use when the caller asks to cancel it.",
+  "freetext_params": [
+   "date"
+  ],
+  "mock_data": [
+   {
+    "input": {
+     "patient_name": "Jamie Collins"
+    },
+    "output": {
+     "status": "done",
+     "cancelled": "Wednesday, December 2, 10:30 AM, with Dr. Patel"
+    }
+   }
+  ]
+ },
+ {
+  "name": "join_cancellation_list",
+  "description": "Put a patient on the Friday cancellation list. If a slot opens, the clinic texts them by 8 AM on Friday.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "patient_name": "Jamie Collins"
+    },
+    "output": {
+     "status": "done",
+     "list": "Friday, December 4",
+     "notice": "a text by 8 AM on Friday if a slot opens"
+    }
+   }
+  ]
+ },
+ {
+  "name": "rebook_surgery",
+  "description": "Rebook a cancelled surgery into the next available date. Use after the caller says yes.",
+  "freetext_params": [
+   "date"
+  ],
+  "mock_data": [
+   {
+    "input": {
+     "patient_name": "Rosa Martinez"
+    },
+    "output": {
+     "status": "done",
+     "surgery": "right hip replacement",
+     "new_date": "Friday, December 11, at 7:30 AM",
+     "surgeon": "Dr. Okafor",
+     "pre_op": "November 16 assessment still valid"
+    }
+   }
+  ]
+ },
+ {
+  "name": "book_nurse_call",
+  "description": "Book a phone call from the orthopedic nurse today, before 6 PM, to review pain relief.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "patient_name": "Rosa Martinez"
+    },
+    "output": {
+     "status": "done",
+     "call": "today before 6 PM",
+     "with": "the orthopedic nurse"
+    }
+   }
+  ]
+ },
+ {
+  "name": "book_scan",
+  "description": "Book an ultrasound scan into one of the open ultrasound slots. Use after the caller picks a slot.",
+  "freetext_params": [
+   "date",
+   "time"
+  ],
+  "mock_data": [
+   {
+    "input": {
+     "patient_name": "Megan Lewis"
+    },
+    "output": {
+     "status": "done",
+     "scan": "twin ultrasound, 45 minutes",
+     "partner": "welcome to come"
+    }
+   }
+  ]
+ }
+]

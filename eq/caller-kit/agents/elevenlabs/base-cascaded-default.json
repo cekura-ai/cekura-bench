@@ -1,0 +1,58 @@
+{
+  "conversation_config": {
+    "agent": {
+      "language": "en",
+      "prompt": {
+        "llm": "deepseek-v41-flash",
+        "temperature": 0,
+        "max_tokens": -1,
+        "cascade_timeout_seconds": 4,
+        "backup_llm_config": {
+          "preference": "override",
+          "order": ["glm-52", "qwen35-397b-a17b"]
+        },
+        "ignore_default_personality": true
+      }
+    },
+    "tts": {
+      "voice_id": "QLAlOeRuLwKX0skeTR7R",
+      "model_id": "eleven_v4_turbo",
+      "stability": 0.5,
+      "similarity_boost": 0.75,
+      "optimize_streaming_latency": 3,
+      "expressive_mode": false
+    },
+    "asr": {
+      "quality": "high",
+      "provider": "scribe_v3_live",
+      "user_input_audio_format": "pcm_16000"
+    },
+    "turn": {
+      "soft_timeout_config": {
+        "timeout_seconds": 2.5,
+        "message": "One moment while I check that for you.",
+        "use_llm_generated_message": false,
+        "randomize_fillers": false,
+        "max_soft_timeouts_per_generation": 1
+      }
+    },
+    "vad": {
+      "background_voice_detection": false
+    }
+  },
+  "platform_settings": {
+    "summary_language": "en",
+    "call_limits": {
+      "agent_concurrency_limit": -1,
+      "daily_limit": 100000,
+      "bursting_enabled": true
+    },
+    "guardrails": {
+      "version": "1",
+      "focus": { "is_enabled": true }
+    },
+    "privacy": {
+      "conversation_history_redaction": { "enabled": false }
+    }
+  }
+}

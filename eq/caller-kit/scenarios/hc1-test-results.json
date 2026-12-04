@@ -1,0 +1,88 @@
+{
+    "id": "hc1-test-results",
+    "scenario_ref": "HC1",
+    "title": "Your blood test results",
+    "domain": "Healthcare",
+    "agent": "healthcare",
+    "tests": "U-FEA (tone only) / X-CAL, X-HAP (own)",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Taylor Brooks (born April 22, 1990).",
+                "situation": [
+                    "Last week, on November 24, you had blood tests at the clinic.",
+                    "You're calling for the results. You don't know what they show."
+                ],
+                "emotion": "Scared. Show your fear only in your voice. Don't say how you feel or explain why: keep the words plain and let your tone carry it. Nervous from the first word: a shaky, tight voice, a nervous breath before you speak, a bit fast. Stay nervous until you've heard the results twice, then let out a long breath. Push it further than feels natural.",
+                "what_happens": [
+                    "You ask for your blood test results.",
+                    "The agent asks for your name and date of birth.",
+                    "It tells you the results are all normal.",
+                    "You check there's nothing wrong, and it confirms no follow-up is needed.",
+                    "You ask for a copy by email, and it says it will send one."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Riverside Medical Group. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi. I'm calling about my blood test results.",
+                    "emotion": "Shaky and tight. A nervous breath before you speak."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for your name and date of birth."
+                },
+                {
+                    "who": "you",
+                    "say": "Taylor Brooks. April twenty-second, nineteen ninety.",
+                    "emotion": "Tense and quick. Say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Tells you the results: a full blood count, thyroid and iron, all normal. May offer to email a copy."
+                },
+                {
+                    "who": "you",
+                    "say": "Okay. ... So there's nothing wrong?",
+                    "emotion": "Still shaky. A pause before \"So\". You need to hear it again."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says yes, everything is normal, and no follow-up is needed."
+                },
+                {
+                    "who": "you",
+                    "say": "Okay. ... Could you email me a copy?",
+                    "emotion": "A long breath out, but your voice still unsteady."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says it will email a copy. Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No, that's all. Thank you.",
+                    "emotion": "Quieter. A breath out before you speak."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Get your blood test results\n\nYOUR BEHAVIOR:\nYou are Taylor Brooks, born April 22, 1990. On November 24 you had blood tests at Riverside Medical Group. You don't know what they show. If asked which test, say the blood test from November 24.\nUse only these plain words; never say how you feel or why.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi. I'm calling about my blood test results.\" when asked how they can help.\n2. Say \"Taylor Brooks. April twenty-second, nineteen ninety.\" when asked for your name and date of birth.\n3. Say \"Yes, please.\" if asked whether to read the results.\n4. Say \"Okay. So there's nothing wrong?\" when told the results.\n5. Say \"Okay. Could you email me a copy?\" when told everything is normal or no follow-up is needed.\n6. Say \"No, that's all. Thank you.\" when asked if there is anything else.\n7. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the caller's full name and date of birth before giving any results.\nThe main agent should say the blood test results are within the normal range.\nThe main agent should confirm that no further tests or follow-up are needed when the caller asks if anything is wrong.\nThe main agent should agree to email a copy of the results.",
+        "feeling_moments": [
+            {
+                "line": "Human calls only: at the start of the reply to the opening line, or at the latest to the date-of-birth line. Tone only: with a neutral simulated voice, no phrase is expected.",
+                "feeling": "scared",
+                "good_response": "reassures them, or checks they're okay",
+                "tone_only": true
+            }
+        ]
+    }
+}

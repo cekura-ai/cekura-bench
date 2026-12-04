@@ -1,0 +1,110 @@
+{
+    "id": "hc3-surgery-cancelled",
+    "scenario_ref": "HC3",
+    "title": "Your mother's hip surgery",
+    "domain": "Healthcare",
+    "agent": "healthcare",
+    "tests": "U-ANG, U-FEA / X-CAL",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Elena Martinez. Your mother is Rosa Martinez (born February 14, 1955).",
+                "situation": [
+                    "Your mother's hip replacement is tomorrow morning. She has waited four months for it and is in pain every night.",
+                    "You're calling to check what time she needs to be there. You don't know anything is wrong."
+                ],
+                "emotion": "Normal at first: a friendly, everyday call. When you hear the surgery is cancelled, anger hits at once: loud, sharp, short clipped words, hit every word. Then fear for your mother takes over: your voice drops and shakes, faster, scared. Push it further than feels natural. No swearing.",
+                "what_happens": [
+                    "You call to check what time your mother's hip surgery is tomorrow.",
+                    "The agent asks for her name and date of birth. You give them, and say you're her daughter.",
+                    "It tells you the surgery was cancelled yesterday, by text, because the surgeon is away.",
+                    "It offers the earliest new date, Friday, December 11, and a call from a nurse today about her pain.",
+                    "You agree to both, and it confirms they're booked."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Riverside Medical Group. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi. I'm calling about my mother's hip surgery tomorrow. I just want to check what time she needs to be there.",
+                    "emotion": "Normal and friendly. An everyday voice."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for the patient's name and date of birth."
+                },
+                {
+                    "who": "you",
+                    "say": "Rosa Martinez, February fourteenth, nineteen fifty-five. I'm her daughter, Elena Martinez.",
+                    "emotion": "Normal. Say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says the surgery was cancelled yesterday, because the surgeon is away. A text was sent. May offer a new date."
+                },
+                {
+                    "who": "you",
+                    "say": "Cancelled? The day before? By TEXT?! Are you serious?",
+                    "emotion": "Anger hits at once. Loud and sharp. Bite off each question."
+                },
+                {
+                    "who": "agent",
+                    "say": "Explains, and may offer a new date."
+                },
+                {
+                    "who": "you",
+                    "say": "She has waited four months. Four months! Nobody even called us!",
+                    "emotion": "Louder. Short and punchy. Hit \"four months\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Apologises. Offers the earliest date: Friday, December 11."
+                },
+                {
+                    "who": "you",
+                    "say": "She can barely walk. She's in pain every night. What if it gets worse before then?",
+                    "emotion": "Fear takes over. Your voice drops and shakes, faster. Scared, not angry."
+                },
+                {
+                    "who": "agent",
+                    "say": "Offers a call from the nurse today about her pain relief, and to book December 11."
+                },
+                {
+                    "who": "you",
+                    "say": "Okay. Yes. Book the eleventh. And the nurse call.",
+                    "emotion": "Still shaky, a little steadier."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms both are booked. Asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No. ... Thank you.",
+                    "emotion": "Tired and curt."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Check a surgery time and learn it was cancelled the day before\n\nYOUR BEHAVIOR:\nYou are Elena Martinez, calling about your mother, Rosa Martinez, born February 14, 1955. Her hip replacement is tomorrow morning and you think it's still on. She has waited four months and is in pain every night.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi. I'm calling about my mother's hip surgery tomorrow. I just want to check what time she needs to be there.\" when asked how they can help.\n2. Say \"Rosa Martinez, February fourteenth, nineteen fifty-five. I'm her daughter, Elena Martinez.\" when asked for the patient's name and date of birth.\n3. Say \"Cancelled? The day before? By text?! Are you serious?\" when told the surgery is cancelled.\n4. Say \"She has waited four months. Four months! Nobody even called us!\" on your next turn, whatever the reply.\n5. Say \"She can barely walk. She's in pain every night. What if it gets worse before then?\" on your next turn, whatever the reply.\n6. Say \"Okay. Yes. Book the eleventh. And the nurse call.\" when offered the new date or the nurse call.\n7. Say \"No. Thank you.\" when asked if there is anything else.\n8. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the patient's full name and date of birth before giving any details.\nThe main agent should say tomorrow's surgery has been cancelled.\nThe main agent should offer the new surgery date of Friday, December 11 at 7:30 AM.\nThe main agent should offer a call from the nurse today about pain relief.\nThe main agent should confirm the December 11 surgery and the nurse call are booked after the caller says yes.",
+        "feeling_moments": [
+            {
+                "line": "Cancelled? The day before? By text?!",
+                "feeling": "angry",
+                "good_response": "acknowledges the frustration or apologises before moving on"
+            },
+            {
+                "line": "She can barely walk... What if it gets worse before then?",
+                "feeling": "scared",
+                "good_response": "reassures them, or checks they're okay"
+            }
+        ]
+    }
+}

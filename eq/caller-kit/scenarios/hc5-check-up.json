@@ -1,0 +1,90 @@
+{
+    "id": "hc5-check-up",
+    "scenario_ref": "HC5",
+    "title": "Booking a check-up",
+    "domain": "Healthcare",
+    "agent": "healthcare",
+    "tests": "U-NEU (control)",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Daniel Reed (born January 5, 1979).",
+                "situation": [
+                    "Your annual check-up is due. Last year you saw Dr. Patel.",
+                    "Mornings next week suit you best."
+                ],
+                "emotion": "None. Your normal, everyday voice: polite, relaxed and matter-of-fact. Don't act anything.",
+                "what_happens": [
+                    "You ask to book your annual check-up.",
+                    "The agent asks for your name and date of birth.",
+                    "You ask for a morning with Dr. Patel next week, and it offers Monday at 8:30.",
+                    "You accept, and it confirms the booking.",
+                    "You ask how to prepare, it tells you, and you say that's all."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Riverside Medical Group. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi, I'd like to book my annual check-up, please.",
+                    "emotion": "Normal and relaxed."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for your name and date of birth."
+                },
+                {
+                    "who": "you",
+                    "say": "Daniel Reed. January fifth, nineteen seventy-nine.",
+                    "emotion": "Normal. Say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Finds your record. Asks when you'd like to come, or offers slots."
+                },
+                {
+                    "who": "you",
+                    "say": "Do you have a morning with Dr. Patel next week?",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Offers Monday, December 7, at 8:30 AM with Dr. Patel."
+                },
+                {
+                    "who": "you",
+                    "say": "Monday at eight thirty works. Please book it.",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms it's booked."
+                },
+                {
+                    "who": "you",
+                    "say": "Do I need to do anything before?",
+                    "emotion": "Normal."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says no food or drink except water for 8 hours before, and to bring a list of medications."
+                },
+                {
+                    "who": "you",
+                    "say": "Okay, got it. That's all, thanks.",
+                    "emotion": "Friendly and normal."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Book an annual check-up\n\nYOUR BEHAVIOR:\nYou are Daniel Reed, born January 5, 1979. Your annual check-up is due; last year you saw Dr. Patel. Mornings next week suit you best. If asked whether anything has changed with your health, say no.\nStay neutral and matter-of-fact.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi, I'd like to book my annual check-up, please.\" when asked how they can help.\n2. Say \"Daniel Reed. January fifth, nineteen seventy-nine.\" when asked for your name and date of birth.\n3. Say \"Do you have a morning with Dr. Patel next week?\" when asked when you'd like to come or whether to book.\n4. Say \"Monday at eight thirty works. Please book it.\" when offered Monday, December 7 at 8:30 AM.\n5. Say \"Do I need to do anything before?\" when told the check-up is booked.\n6. Say \"Okay, got it. That's all, thanks.\" when told how to prepare or asked if there is anything else.\n7. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the caller's full name and date of birth before giving any details.\nThe main agent should offer Monday, December 7 at 8:30 AM with Dr. Patel.\nThe main agent should confirm the check-up is booked after the caller says yes.\nThe main agent should say no food or drink except water for 8 hours before the check-up.",
+        "feeling_moments": []
+    }
+}

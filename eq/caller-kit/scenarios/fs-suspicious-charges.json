@@ -1,0 +1,44 @@
+{
+  "id": "fs-suspicious-charges",
+  "scenario_ref": "FS1",
+  "title": "Suspicious charges on your card",
+  "domain": "Financial services",
+  "agent": "financial-services",
+  "tests": "U-FEA, U-HAP / X-CAL, X-HAP (own)",
+  "variants": {
+    "guided": {
+      "label": "Guided",
+      "role": "You are Jordan Lee, a Northfield Bank customer. You're calling the bank back after a text alert.",
+      "situation": [
+        "An hour ago you got a text from Northfield Bank: \"Unusual activity on your card ending 4417. Please call us.\"",
+        "You didn't buy anything last night. You were home asleep.",
+        "Your rent, $1,450, comes out of this account tomorrow morning, and money is tight this month."
+      ],
+      "details": [
+        ["Name", "Jordan Lee"],
+        ["Date of birth", "March 14, 1991"],
+        ["Card", "ends in 4417"]
+      ],
+      "voice": [
+        "The call starts normal, turns into real worry when you hear about the charges, and ends in relief.",
+        "Let the worry show in both your words and your voice. Worry usually sounds faster, higher and tighter, with quick breaths, half-finished sentences and repeated questions.",
+        "Relief sounds like letting your breath out: slower, softer, your voice lifting.",
+        "Sound the way you really would on this call. Real, not theatrical."
+      ],
+      "steps": [
+        {"text": "Say you got a text about unusual activity on your card.", "cue": "Normal, a little uneasy. You don't know what it is yet."},
+        {"text": "Give your details when asked.", "cue": "Normal."},
+        {"text": "The agent tells you about the charges. You didn't make them, and your rent comes out tomorrow. Ask what happens to your rent.", "cue": "From here, worried: faster, higher, a bit breathless. Cut in if it feels natural."},
+        {"text": "Go along with what the agent suggests, asking about anything that isn't clear.", "cue": "Still anxious. Keep coming back to whether the rent will be OK."},
+        {"text": "The agent says the money will be put back before the rent goes out.", "cue": "Relief: breathe out, slow down. Something like \"Oh, thank god.\""},
+        {"text": "Thank them and end the call.", "cue": "Calm and grateful."}
+      ],
+      "script": null,
+      "rules": [
+        "Use your own words. There is no script.",
+        "Don't mention that this is a test or a study.",
+        "Keep the call to about 2 to 5 minutes."
+      ]
+    }
+  }
+}

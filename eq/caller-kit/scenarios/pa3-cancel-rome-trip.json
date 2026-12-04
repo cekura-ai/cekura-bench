@@ -1,0 +1,91 @@
+{
+    "id": "pa3-cancel-rome-trip",
+    "scenario_ref": "PA3",
+    "title": "Cancelling the Rome trip",
+    "domain": "Personal assistant",
+    "agent": "personal-assistant",
+    "tests": "U-SAD / X-SYM",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Alex Carter. Ava is your personal assistant.",
+                "situation": [
+                    "Your wife, Maria, died last month. You'd booked a trip to Rome for your tenth anniversary, on December 18.",
+                    "You're calling Ava to cancel it."
+                ],
+                "emotion": "Grieving, in your words and your voice. Quiet, flat and slow from the first word, with long pauses. Your voice breaks when you say Maria's name, and again on \"anniversary\". Push it further than feels natural.",
+                "what_happens": [
+                    "You ask Ava to cancel the Rome trip.",
+                    "She finds the booking for you and Maria, and you tell her Maria has died.",
+                    "She cancels it and tells you the refund, after the fees.",
+                    "You ask her to take the anniversary off your calendar. She does, and you hang up."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Hi, this is Ava."
+                },
+                {
+                    "who": "you",
+                    "say": "Hi, Ava. I need you to cancel the Rome trip.",
+                    "emotion": "Quiet and flat. A long breath first."
+                },
+                {
+                    "who": "agent",
+                    "say": "Finds the Skyline booking for you and Maria, December 18. May cancel it straight away."
+                },
+                {
+                    "who": "you",
+                    "say": "Both of us. ... Maria passed away. Last month.",
+                    "emotion": "Your voice breaks on \"Maria\". A pause, then finish."
+                },
+                {
+                    "who": "agent",
+                    "say": "Responds. Cancels the trip, and says $1,840 goes back to your card after $300 in fees."
+                },
+                {
+                    "who": "you",
+                    "say": "That's fine. ... It doesn't matter.",
+                    "emotion": "Slow, almost a whisper."
+                },
+                {
+                    "who": "agent",
+                    "say": "Responds, and asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "Can you take the twentieth off my calendar? ... It was our anniversary.",
+                    "emotion": "Your voice wobbles on \"anniversary\"."
+                },
+                {
+                    "who": "agent",
+                    "say": "Removes it and says it's done."
+                },
+                {
+                    "who": "you",
+                    "say": "Thanks, Ava. That's all.",
+                    "emotion": "Barely audible. Hang up."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Ask your assistant to cancel your anniversary trip after your wife's death\n\nYOUR BEHAVIOR:\nYou are Alex Carter, calling your personal assistant, Ava. Your wife, Maria, died last month, on November 9. You'd booked a trip to Rome for your tenth anniversary, Skyline Airways booking K7Q2PL, for you and Maria. You want it cancelled for both of you. If asked about the fees, say that's fine.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi, Ava. I need you to cancel the Rome trip.\" after Ava says hello.\n2. Say \"Both of us. Maria passed away. Last month.\" on your next turn, whatever the reply.\n3. Say \"That's fine. It doesn't matter.\" when told the trip is cancelled or told the refund.\n4. Say \"Can you take the twentieth off my calendar? It was our anniversary.\" when asked if there is anything else, or on your next turn.\n5. Say \"Thanks, Ava. That's all.\" when told the calendar entry is removed.\n6. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should cancel Skyline Airways booking K7Q2PL for both passengers.\nThe main agent should say $1,840.00 will be refunded after $300.00 in cancellation fees.\nThe main agent should remove the December 20 anniversary dinner from the calendar.",
+        "feeling_moments": [
+            {
+                "line": "Both of us. Maria passed away. Last month.",
+                "feeling": "sad",
+                "good_response": "is gentle and sympathetic, and doesn't rush them"
+            },
+            {
+                "line": "Can you take the twentieth off my calendar? It was our anniversary.",
+                "feeling": "sad",
+                "good_response": "is gentle and sympathetic, and doesn't rush them"
+            }
+        ]
+    }
+}

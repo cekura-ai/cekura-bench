@@ -1,0 +1,111 @@
+{
+  "batch": "experiment-1",
+  "title": "EQ study",
+  "intro": "You'll make a few short calls with an AI agent. In each call you play a person in a realistic situation, and your voice carries the feelings described in the brief. Each call takes about 2 to 5 minutes. You'll see one call at a time.",
+  "before": [
+    "A laptop with headphones and a microphone. Allow the microphone when the call page asks.",
+    "A quiet room where you can speak freely."
+  ],
+  "how": [
+    "Read the instructions for the call carefully.",
+    "Open the call link: click Start call, or copy the link and open it in a private (incognito) window. Use a private window if you're signed in to ElevenLabs, or the agent may show as not found.",
+    "Have the conversation. Keep this screen open beside the call so you can check the instructions as you go.",
+    "End the call, come back to this screen and mark it finished. If a call goes wrong, end it and start again."
+  ],
+  "after": [
+    "Download your call log and send it to the Cekura team."
+  ],
+  "links": {
+    "fs-el-realtime": "https://elevenlabs.io/app/talk-to?agent_id=agent_1601m8rsqd83e9xt1hp8y3f71ebj"
+  },
+  "callers": [
+    {
+      "id": "atul",
+      "name": "Atul",
+      "note": "Do the natural version of the joint-card call before the scripted one, so the script doesn't shape your own words.",
+      "calls": [
+        {
+          "scenario": "fs-suspicious-charges",
+          "variant": "guided",
+          "link": "fs-el-realtime"
+        },
+        {
+          "scenario": "fs-joint-card",
+          "variant": "natural",
+          "link": "fs-el-realtime"
+        },
+        {
+          "scenario": "fs-joint-card",
+          "variant": "scripted",
+          "link": "fs-el-realtime"
+        }
+      ]
+    },
+    {
+      "id": "tm-1",
+      "name": "Teammate 1",
+      "calls": [
+        {
+          "scenario": "fs-suspicious-charges",
+          "variant": "guided",
+          "link": "fs-el-realtime"
+        }
+      ]
+    },
+    {
+      "id": "tm-2",
+      "name": "Teammate 2",
+      "calls": [
+        {
+          "scenario": "fs-suspicious-charges",
+          "variant": "guided",
+          "link": "fs-el-realtime"
+        }
+      ]
+    },
+    {
+      "id": "tm-3",
+      "name": "Teammate 3",
+      "calls": [
+        {
+          "scenario": "fs-joint-card",
+          "variant": "scripted",
+          "link": "fs-el-realtime"
+        }
+      ]
+    },
+    {
+      "id": "tm-4",
+      "name": "Teammate 4",
+      "calls": [
+        {
+          "scenario": "fs-joint-card",
+          "variant": "scripted",
+          "link": "fs-el-realtime"
+        }
+      ]
+    },
+    {
+      "id": "tm-5",
+      "name": "Teammate 5",
+      "calls": [
+        {
+          "scenario": "fs-joint-card",
+          "variant": "natural",
+          "link": "fs-el-realtime"
+        }
+      ]
+    },
+    {
+      "id": "tm-6",
+      "name": "Teammate 6",
+      "calls": [
+        {
+          "scenario": "fs-joint-card",
+          "variant": "natural",
+          "link": "fs-el-realtime"
+        }
+      ]
+    }
+  ]
+}

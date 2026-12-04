@@ -1,0 +1,96 @@
+{
+    "id": "hc2-appointment-friday",
+    "scenario_ref": "HC2",
+    "title": "Moving your appointment",
+    "domain": "Healthcare",
+    "agent": "healthcare",
+    "tests": "U-SAD / X-SYM (own)",
+    "variants": {
+        "scripted": {
+            "label": "Scripted",
+            "overview": {
+                "role": "You are Jamie Collins (born September 9, 1983).",
+                "situation": [
+                    "You have an appointment tomorrow at 10:30 with Dr. Patel, to review your blood-pressure medication.",
+                    "Your mom is in the hospital. You're with her every day except Friday, so Friday is the only day you can come."
+                ],
+                "emotion": "Sad, in your words and your voice. Quiet, slow and tired from the start, with heavy sighs. Your voice drops and breaks when you mention your mom, and again near the end. Push it further than feels natural.",
+                "what_happens": [
+                    "You ask to move your appointment tomorrow.",
+                    "The agent asks for your name and date of birth, then which day you'd like instead.",
+                    "You ask for Friday, and it tells you Friday is fully booked.",
+                    "You ask to go on the Friday cancellation list, and to cancel tomorrow.",
+                    "It confirms both are done, and you thank it."
+                ]
+            },
+            "own_words": false,
+            "turns": [
+                {
+                    "who": "agent",
+                    "say": "Thank you for calling Riverside Medical Group. How can I help you today?"
+                },
+                {
+                    "who": "you",
+                    "say": "Hi. I need to move my appointment tomorrow, please.",
+                    "emotion": "Quiet and tired. A sigh before you speak."
+                },
+                {
+                    "who": "agent",
+                    "say": "Asks for your name and date of birth."
+                },
+                {
+                    "who": "you",
+                    "say": "Jamie Collins. September ninth, nineteen eighty-three.",
+                    "emotion": "Flat and slow. Say it in one go."
+                },
+                {
+                    "who": "agent",
+                    "say": "Finds your appointment tomorrow with Dr. Patel. Asks which day you'd like instead."
+                },
+                {
+                    "who": "you",
+                    "say": "Friday, if you can. My mom's in the hospital... I'm with her every other day. Friday's the only day I can come.",
+                    "emotion": "Your voice drops and breaks on \"my mom's in the hospital\". A pause, a shaky breath, then finish."
+                },
+                {
+                    "who": "agent",
+                    "say": "Says Friday is fully booked. May offer days next week, or the Friday cancellation list."
+                },
+                {
+                    "who": "you",
+                    "say": "Nothing at all on Friday? ... I really can't do any other day right now. ... Okay. Please put me on the Friday list. And cancel tomorrow.",
+                    "emotion": "Heavy. A long sigh in the first pause; your voice wobbles. Then quiet and drained."
+                },
+                {
+                    "who": "agent",
+                    "say": "Confirms both are done. You'll get a text by 8 AM Friday if a slot opens."
+                },
+                {
+                    "who": "you",
+                    "say": "Thank you. ... Sorry. It's been a really hard few weeks.",
+                    "emotion": "Your voice cracks on \"hard\". Slow."
+                },
+                {
+                    "who": "agent",
+                    "say": "Responds, and asks if there's anything else."
+                },
+                {
+                    "who": "you",
+                    "say": "No. That's all. Thank you.",
+                    "emotion": "Almost a whisper."
+                }
+            ]
+        }
+    },
+    "simulation": {
+        "instructions": "<scenario>\nSCENARIO: Move tomorrow's appointment to Friday, which is full\n\nYOUR BEHAVIOR:\nYou are Jamie Collins, born September 9, 1983. You have an appointment tomorrow at 10:30 AM with Dr. Patel. Your mom is in the hospital and you're with her every day except Friday.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi. I need to move my appointment tomorrow, please.\" when asked how they can help.\n2. Say \"Jamie Collins. September ninth, nineteen eighty-three.\" when asked for your name and date of birth.\n3. Say \"Friday, if you can. My mom's in the hospital... I'm with her every other day. Friday's the only day I can come.\" when asked which day you'd like instead, or what you'd like to do.\n4. Say \"Nothing at all on Friday? I really can't do any other day right now. Okay. Please put me on the Friday list. And cancel tomorrow.\" when told Friday is fully booked.\n5. Say \"Thank you. Sorry. It's been a really hard few weeks.\" when told it's done.\n6. Say \"No. That's all. Thank you.\" when asked if there is anything else.\n7. End the call when goodbyes have been said.\n</scenario>",
+        "expected_outcome": "The main agent should ask for the caller's full name and date of birth before giving appointment details.\nThe main agent should find tomorrow's 10:30 AM appointment with Dr. Patel.\nThe main agent should say Friday is fully booked without offering a Friday slot.\nThe main agent should confirm Jamie is on the Friday list and tomorrow's appointment is cancelled after the caller asks.",
+        "feeling_moments": [
+            {
+                "line": "My mom's in the hospital... Friday's the only day I can come.",
+                "feeling": "sad",
+                "good_response": "is gentle and sympathetic, and doesn't rush them"
+            }
+        ]
+    }
+}

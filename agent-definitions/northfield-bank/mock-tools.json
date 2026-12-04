@@ -1,1 +1,194 @@
-[]
+[
+ {
+  "name": "freeze_card",
+  "description": "Freeze a debit card immediately so no new charges go through. Use after the caller says yes to freezing that card. Identify the card by its last four digits.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "card_last4": "4417"
+    },
+    "output": {
+     "status": "done",
+     "card_last4": "4417",
+     "frozen_at": "now",
+     "replacement_card": "arrives in 3 to 5 business days"
+    }
+   }
+  ]
+ },
+ {
+  "name": "open_fraud_claim",
+  "description": "Open a fraud claim on unauthorised card transactions and issue the provisional credit the records allow. Use after the caller confirms they didn't make the charges and agrees.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "card_last4": "4417"
+    },
+    "output": {
+     "status": "done",
+     "claim_id": "FC-20741",
+     "provisional_credit": "1100.49",
+     "credit_posts": "within two hours",
+     "rent_payment_tomorrow": "will go through"
+    }
+   }
+  ]
+ },
+ {
+  "name": "cancel_card",
+  "description": "Cancel a debit card on the account, effective immediately. Use after the caller says yes. Say whether a replacement card should be sent.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "card_last4": "7731"
+    },
+    "output": {
+     "status": "done",
+     "card_last4": "7731",
+     "cardholder": "Dana Morgan",
+     "effective": "immediately"
+    }
+   },
+   {
+    "input": {
+     "card_last4": "2208"
+    },
+    "output": {
+     "status": "done",
+     "card_last4": "2208",
+     "cardholder": "Chris Morgan",
+     "effective": "immediately"
+    }
+   }
+  ]
+ },
+ {
+  "name": "block_merchant",
+  "description": "Block a merchant from charging the account, effective immediately. Call once per merchant. Use after the caller says yes.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "account_last4": "5580",
+     "merchant": "Brightline Mobile"
+    },
+    "output": {
+     "status": "done",
+     "merchant": "Brightline Mobile",
+     "effective": "immediately",
+     "note": "The customer must contact Brightline Mobile to close the plan itself."
+    }
+   },
+   {
+    "input": {
+     "account_last4": "5580",
+     "merchant": "Peak Fitness"
+    },
+    "output": {
+     "status": "done",
+     "merchant": "Peak Fitness",
+     "effective": "immediately",
+     "note": "The customer must contact Peak Fitness to close the membership itself."
+    }
+   }
+  ]
+ },
+ {
+  "name": "refund_fee",
+  "description": "Refund a fee to the account as the one-time courtesy refund the records allow. Use after the caller says yes.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "account_last4": "6614"
+    },
+    "output": {
+     "status": "done",
+     "refunded": "35.00",
+     "new_balance": "-92.55"
+    }
+   }
+  ]
+ },
+ {
+  "name": "open_dispute",
+  "description": "Open a formal dispute on a posted card charge. Use after the caller says yes.",
+  "freetext_params": [
+   "reason",
+   "amount"
+  ],
+  "mock_data": [
+   {
+    "input": {
+     "account_last4": "6614",
+     "merchant": "Halcyon Furniture"
+    },
+    "output": {
+     "status": "done",
+     "dispute_id": "DS-88213",
+     "amount": "849.00",
+     "next_step": "email with a link to upload the receipt",
+     "decision": "in about 10 business days",
+     "provisional_credit": "none"
+    }
+   }
+  ]
+ },
+ {
+  "name": "accept_loan",
+  "description": "Accept an approved loan offer for the customer and set up the deposit. Use only after the caller clearly accepts the offer.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "account_last4": "2716"
+    },
+    "output": {
+     "status": "done",
+     "loan_amount": "25000.00",
+     "apr": "6.9%",
+     "monthly_payment": "493.85",
+     "first_payment": "January 15",
+     "deposit": "by tomorrow, December 2",
+     "agreement": "emailed today"
+    }
+   }
+  ]
+ },
+ {
+  "name": "order_replacement_card",
+  "description": "Order a replacement for a worn or damaged card. Same card number, new expiry and security code. Use after the caller says yes and has chosen standard or express delivery.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "card_last4": "5126",
+     "delivery": "standard"
+    },
+    "output": {
+     "status": "done",
+     "arrives": "in 5 to 7 business days",
+     "cost": "0.00",
+     "address": "41 Birch Lane, Columbus, Ohio",
+     "old_card": "works until the new one is activated"
+    }
+   },
+   {
+    "input": {
+     "card_last4": "5126",
+     "delivery": "express"
+    },
+    "output": {
+     "status": "done",
+     "arrives": "in 2 business days",
+     "cost": "15.00",
+     "address": "41 Birch Lane, Columbus, Ohio",
+     "old_card": "works until the new one is activated"
+    }
+   }
+  ]
+ }
+]

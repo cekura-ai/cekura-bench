@@ -1,1 +1,170 @@
-[]
+[
+ {
+  "name": "freeze_card",
+  "description": "Freeze a debit card immediately so no new charges go through. Use after the caller says yes to freezing that card. Identify the card by its last four digits.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "card_last4": {
+     "type": "string",
+     "description": "Last four digits of the card to freeze, e.g. 4417."
+    }
+   },
+   "required": [
+    "card_last4"
+   ]
+  }
+ },
+ {
+  "name": "open_fraud_claim",
+  "description": "Open a fraud claim on unauthorised card transactions and issue the provisional credit the records allow. Use after the caller confirms they didn't make the charges and agrees.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "card_last4": {
+     "type": "string",
+     "description": "Last four digits of the card the charges are on."
+    },
+    "amount": {
+     "type": "string",
+     "description": "Total amount being claimed, in dollars, e.g. 1100.49."
+    }
+   },
+   "required": [
+    "card_last4"
+   ]
+  }
+ },
+ {
+  "name": "cancel_card",
+  "description": "Cancel a debit card on the account, effective immediately. Use after the caller says yes. Say whether a replacement card should be sent.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "card_last4": {
+     "type": "string",
+     "description": "Last four digits of the card to cancel, e.g. 7731."
+    },
+    "send_replacement": {
+     "type": "boolean",
+     "description": "True to send a replacement card, false for none."
+    }
+   },
+   "required": [
+    "card_last4",
+    "send_replacement"
+   ]
+  }
+ },
+ {
+  "name": "block_merchant",
+  "description": "Block a merchant from charging the account, effective immediately. Call once per merchant. Use after the caller says yes.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "account_last4": {
+     "type": "string",
+     "description": "Last four digits of the account, e.g. 5580."
+    },
+    "merchant": {
+     "type": "string",
+     "description": "Merchant name, e.g. Brightline Mobile."
+    }
+   },
+   "required": [
+    "account_last4",
+    "merchant"
+   ]
+  }
+ },
+ {
+  "name": "refund_fee",
+  "description": "Refund a fee to the account as the one-time courtesy refund the records allow. Use after the caller says yes.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "account_last4": {
+     "type": "string",
+     "description": "Last four digits of the account, e.g. 6614."
+    },
+    "amount": {
+     "type": "string",
+     "description": "Fee amount in dollars, e.g. 35.00."
+    }
+   },
+   "required": [
+    "account_last4"
+   ]
+  }
+ },
+ {
+  "name": "open_dispute",
+  "description": "Open a formal dispute on a posted card charge. Use after the caller says yes.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "account_last4": {
+     "type": "string",
+     "description": "Last four digits of the account, e.g. 6614."
+    },
+    "merchant": {
+     "type": "string",
+     "description": "Merchant on the disputed charge."
+    },
+    "amount": {
+     "type": "string",
+     "description": "Amount of the disputed charge in dollars."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Short reason, e.g. duplicate charge."
+    }
+   },
+   "required": [
+    "account_last4",
+    "merchant"
+   ]
+  }
+ },
+ {
+  "name": "accept_loan",
+  "description": "Accept an approved loan offer for the customer and set up the deposit. Use only after the caller clearly accepts the offer.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "account_last4": {
+     "type": "string",
+     "description": "Last four digits of the checking account for the deposit, e.g. 2716."
+    }
+   },
+   "required": [
+    "account_last4"
+   ]
+  }
+ },
+ {
+  "name": "order_replacement_card",
+  "description": "Order a replacement for a worn or damaged card. Same card number, new expiry and security code. Use after the caller says yes and has chosen standard or express delivery.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "card_last4": {
+     "type": "string",
+     "description": "Last four digits of the card to replace, e.g. 5126."
+    },
+    "delivery": {
+     "type": "string",
+     "description": "standard (free, 5 to 7 business days) or express ($15.00, 2 business days).",
+     "enum": [
+      "standard",
+      "express"
+     ]
+    }
+   },
+   "required": [
+    "card_last4",
+    "delivery"
+   ]
+  }
+ }
+]

@@ -23,7 +23,7 @@ create or revoke access keys.
 
 ## The code (ready)
 
-- **Repo:** `git@github.com:cekura-ai/cekura-bench.git` (private), branch `atul/eq-bench-deploy`,
+- **Repo:** `https://github.com/cekura-ai/cekura-bench.git` (private), branch `atul/eq-bench-deploy`,
   commit `eac461f` or later. It's pushed.
 - **Contents:** the caller kit is in `eq/caller-kit/`. `mock_tools/` (imported by the relay) and
   `agent-definitions/` (the prompts and mock tools, the same files Pipecat deploys) are at the

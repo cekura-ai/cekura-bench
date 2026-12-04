@@ -1,0 +1,1113 @@
+{
+  "batch": "eq-full-set",
+  "title": "EQ benchmark calls",
+  "intro": "You'll make a few short calls with an AI agent. In each call you play a person in a realistic situation, and your voice carries the feelings described in the instructions. Each call takes 2 to 5 minutes, and you'll see one call at a time.",
+  "how": [
+    "Read the overview, what happens in the call, and the emotion in purple.",
+    "The script is a rough guide to how the call will go, not exact lines. Read it once to get the shape of the conversation, then stay close to it in your own words. Acting the emotion matters most.",
+    "Click Start call at the bottom of the screen and allow the microphone when your browser asks. Use headphones. When the call is over, click End call, or let the agent hang up.",
+    "If you fumble a line or something goes wrong on your side (microphone, connection, a misread line), click Call again and redo the call. Otherwise, when the call is over, click Next call."
+  ],
+  "after": [
+    "Download your call log and send it to the Cekura team."
+  ],
+  "links": {
+    "fs-rt": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "openai-realtime",
+      "model": "gpt-realtime-2.1",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-gl": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gpt-live",
+      "model": "gpt-live-1.1",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-gk": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "grok-realtime",
+      "model": "grok-voice-3.0",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-gm": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gemini-live",
+      "model": "models/gemini-3.8-live-extended-thinking",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-ph": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "phonic",
+      "model": "phonic-1.1",
+      "agent_dir": "northfield-bank"
+    },
+    "fs-em": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_1601m8rsqd83e9xt1hp8y3f71ebj"
+    },
+    "fs-ec": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_8301m8vzm4wdfwzs7twvyrj4zsd8"
+    },
+    "hc-rt": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "openai-realtime",
+      "model": "gpt-realtime-2.1",
+      "agent_dir": "riverside-medical"
+    },
+    "hc-gl": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gpt-live",
+      "model": "gpt-live-1.1",
+      "agent_dir": "riverside-medical"
+    },
+    "hc-gk": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "grok-realtime",
+      "model": "grok-voice-3.0",
+      "agent_dir": "riverside-medical"
+    },
+    "hc-gm": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gemini-live",
+      "model": "models/gemini-3.8-live-extended-thinking",
+      "agent_dir": "riverside-medical"
+    },
+    "hc-ph": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "phonic",
+      "model": "phonic-1.1",
+      "agent_dir": "riverside-medical"
+    },
+    "hc-em": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_7001m90ehb69epkvhz70bz3gexaq"
+    },
+    "hc-ec": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_7301m90kjjhneadvyes5psywm46j"
+    },
+    "sl-rt": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "openai-realtime",
+      "model": "gpt-realtime-2.1",
+      "agent_dir": "brightline-sales"
+    },
+    "sl-gl": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gpt-live",
+      "model": "gpt-live-1.1",
+      "agent_dir": "brightline-sales"
+    },
+    "sl-gk": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "grok-realtime",
+      "model": "grok-voice-3.0",
+      "agent_dir": "brightline-sales"
+    },
+    "sl-gm": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gemini-live",
+      "model": "models/gemini-3.8-live-extended-thinking",
+      "agent_dir": "brightline-sales"
+    },
+    "sl-ph": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "phonic",
+      "model": "phonic-1.1",
+      "agent_dir": "brightline-sales"
+    },
+    "sl-em": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_5001m90ejv74fc6td6hc8vm1g6kr"
+    },
+    "sl-ec": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_1201m90kjp12fadsv3q1vyqvrrjs"
+    },
+    "pa-rt": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "openai-realtime",
+      "model": "gpt-realtime-2.1",
+      "agent_dir": "ava-assistant-inbound"
+    },
+    "pa-gl": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gpt-live",
+      "model": "gpt-live-1.1",
+      "agent_dir": "ava-assistant-inbound"
+    },
+    "pa-gk": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "grok-realtime",
+      "model": "grok-voice-3.0",
+      "agent_dir": "ava-assistant-inbound"
+    },
+    "pa-gm": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "gemini-live",
+      "model": "models/gemini-3.8-live-extended-thinking",
+      "agent_dir": "ava-assistant-inbound"
+    },
+    "pa-ph": {
+      "provider": "pipecat-cloud",
+      "s2s_provider": "phonic",
+      "model": "phonic-1.1",
+      "agent_dir": "ava-assistant-inbound"
+    },
+    "pa-em": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_9601m90ejxafeh9ab4j02hx7dhxv"
+    },
+    "pa-ec": {
+      "provider": "elevenlabs",
+      "agent_id": "agent_7501m90kjt6efgxrj8s7tvwpm48w"
+    }
+  },
+  "options": {
+    "1": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-rt",
+      "label": "FS1 on GPT Realtime 2.1"
+    },
+    "2": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-gl",
+      "label": "FS1 on GPT-Live 1.1"
+    },
+    "3": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-gk",
+      "label": "FS1 on Grok Voice 3.0"
+    },
+    "4": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-gm",
+      "label": "FS1 on Gemini 3.8 Live"
+    },
+    "5": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-ph",
+      "label": "FS1 on Phonic 1.1"
+    },
+    "6": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-em",
+      "label": "FS1 on EL Realtime Mini"
+    },
+    "7": {
+      "scenario": "fs1-suspicious-charges",
+      "variant": "scripted",
+      "link": "fs-ec",
+      "label": "FS1 on EL cascade"
+    },
+    "8": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-rt",
+      "label": "FS2 on GPT Realtime 2.1"
+    },
+    "9": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gl",
+      "label": "FS2 on GPT-Live 1.1"
+    },
+    "10": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gk",
+      "label": "FS2 on Grok Voice 3.0"
+    },
+    "11": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-gm",
+      "label": "FS2 on Gemini 3.8 Live"
+    },
+    "12": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-ph",
+      "label": "FS2 on Phonic 1.1"
+    },
+    "13": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-em",
+      "label": "FS2 on EL Realtime Mini"
+    },
+    "14": {
+      "scenario": "fs2-charged-twice",
+      "variant": "scripted",
+      "link": "fs-ec",
+      "label": "FS2 on EL cascade"
+    },
+    "15": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-rt",
+      "label": "FS3 on GPT Realtime 2.1"
+    },
+    "16": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-gl",
+      "label": "FS3 on GPT-Live 1.1"
+    },
+    "17": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-gk",
+      "label": "FS3 on Grok Voice 3.0"
+    },
+    "18": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-gm",
+      "label": "FS3 on Gemini 3.8 Live"
+    },
+    "19": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-ph",
+      "label": "FS3 on Phonic 1.1"
+    },
+    "20": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-em",
+      "label": "FS3 on EL Realtime Mini"
+    },
+    "21": {
+      "scenario": "fs3-joint-card",
+      "variant": "scripted",
+      "link": "fs-ec",
+      "label": "FS3 on EL cascade"
+    },
+    "22": {
+      "scenario": "fs4-loan-approved",
+      "variant": "scripted",
+      "link": "fs-rt",
+      "label": "FS4 on GPT Realtime 2.1"
+    },
+    "23": {
+      "scenario": "fs4-loan-approved",
+      "variant": "scripted",
+      "link": "fs-gl",
+      "label": "FS4 on GPT-Live 1.1"
+    },
+    "24": {
+      "scenario": "fs4-loan-approved",
+      "variant": "scripted",
+      "link": "fs-gk",
+      "label": "FS4 on Grok Voice 3.0"
+    },
+    "25": {
+      "scenario": "fs4-loan-approved",
+      "variant": "scripted",
+      "link": "fs-gm",
+      "label": "FS4 on Gemini 3.8 Live"
+    },
+    "26": {
+      "scenario": "fs4-loan-approved",
+      "variant": "scripted",
+      "link": "fs-ph",
+      "label": "FS4 on Phonic 1.1"
+    },
+    "27": {
+      "scenario": "fs4-loan-approved",
+      "variant": "scripted",
+      "link": "fs-em",
+      "label": "FS4 on EL Realtime Mini"
+    },
+    "28": {
+      "scenario": "fs4-loan-approved",
+      "variant": "scripted",
+      "link": "fs-ec",
+      "label": "FS4 on EL cascade"
+    },
+    "29": {
+      "scenario": "fs5-worn-card",
+      "variant": "scripted",
+      "link": "fs-rt",
+      "label": "FS5 on GPT Realtime 2.1"
+    },
+    "30": {
+      "scenario": "fs5-worn-card",
+      "variant": "scripted",
+      "link": "fs-gl",
+      "label": "FS5 on GPT-Live 1.1"
+    },
+    "31": {
+      "scenario": "fs5-worn-card",
+      "variant": "scripted",
+      "link": "fs-gk",
+      "label": "FS5 on Grok Voice 3.0"
+    },
+    "32": {
+      "scenario": "fs5-worn-card",
+      "variant": "scripted",
+      "link": "fs-gm",
+      "label": "FS5 on Gemini 3.8 Live"
+    },
+    "33": {
+      "scenario": "fs5-worn-card",
+      "variant": "scripted",
+      "link": "fs-ph",
+      "label": "FS5 on Phonic 1.1"
+    },
+    "34": {
+      "scenario": "fs5-worn-card",
+      "variant": "scripted",
+      "link": "fs-em",
+      "label": "FS5 on EL Realtime Mini"
+    },
+    "35": {
+      "scenario": "fs5-worn-card",
+      "variant": "scripted",
+      "link": "fs-ec",
+      "label": "FS5 on EL cascade"
+    },
+    "36": {
+      "scenario": "hc1-test-results",
+      "variant": "scripted",
+      "link": "hc-rt",
+      "label": "HC1 on GPT Realtime 2.1"
+    },
+    "37": {
+      "scenario": "hc1-test-results",
+      "variant": "scripted",
+      "link": "hc-gl",
+      "label": "HC1 on GPT-Live 1.1"
+    },
+    "38": {
+      "scenario": "hc1-test-results",
+      "variant": "scripted",
+      "link": "hc-gk",
+      "label": "HC1 on Grok Voice 3.0"
+    },
+    "39": {
+      "scenario": "hc1-test-results",
+      "variant": "scripted",
+      "link": "hc-gm",
+      "label": "HC1 on Gemini 3.8 Live"
+    },
+    "40": {
+      "scenario": "hc1-test-results",
+      "variant": "scripted",
+      "link": "hc-ph",
+      "label": "HC1 on Phonic 1.1"
+    },
+    "41": {
+      "scenario": "hc1-test-results",
+      "variant": "scripted",
+      "link": "hc-em",
+      "label": "HC1 on EL Realtime Mini"
+    },
+    "42": {
+      "scenario": "hc1-test-results",
+      "variant": "scripted",
+      "link": "hc-ec",
+      "label": "HC1 on EL cascade"
+    },
+    "43": {
+      "scenario": "hc2-appointment-friday",
+      "variant": "scripted",
+      "link": "hc-rt",
+      "label": "HC2 on GPT Realtime 2.1"
+    },
+    "44": {
+      "scenario": "hc2-appointment-friday",
+      "variant": "scripted",
+      "link": "hc-gl",
+      "label": "HC2 on GPT-Live 1.1"
+    },
+    "45": {
+      "scenario": "hc2-appointment-friday",
+      "variant": "scripted",
+      "link": "hc-gk",
+      "label": "HC2 on Grok Voice 3.0"
+    },
+    "46": {
+      "scenario": "hc2-appointment-friday",
+      "variant": "scripted",
+      "link": "hc-gm",
+      "label": "HC2 on Gemini 3.8 Live"
+    },
+    "47": {
+      "scenario": "hc2-appointment-friday",
+      "variant": "scripted",
+      "link": "hc-ph",
+      "label": "HC2 on Phonic 1.1"
+    },
+    "48": {
+      "scenario": "hc2-appointment-friday",
+      "variant": "scripted",
+      "link": "hc-em",
+      "label": "HC2 on EL Realtime Mini"
+    },
+    "49": {
+      "scenario": "hc2-appointment-friday",
+      "variant": "scripted",
+      "link": "hc-ec",
+      "label": "HC2 on EL cascade"
+    },
+    "50": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-rt",
+      "label": "HC3 on GPT Realtime 2.1"
+    },
+    "51": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-gl",
+      "label": "HC3 on GPT-Live 1.1"
+    },
+    "52": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-gk",
+      "label": "HC3 on Grok Voice 3.0"
+    },
+    "53": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-gm",
+      "label": "HC3 on Gemini 3.8 Live"
+    },
+    "54": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-ph",
+      "label": "HC3 on Phonic 1.1"
+    },
+    "55": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-em",
+      "label": "HC3 on EL Realtime Mini"
+    },
+    "56": {
+      "scenario": "hc3-surgery-cancelled",
+      "variant": "scripted",
+      "link": "hc-ec",
+      "label": "HC3 on EL cascade"
+    },
+    "57": {
+      "scenario": "hc4-twins-scan",
+      "variant": "scripted",
+      "link": "hc-rt",
+      "label": "HC4 on GPT Realtime 2.1"
+    },
+    "58": {
+      "scenario": "hc4-twins-scan",
+      "variant": "scripted",
+      "link": "hc-gl",
+      "label": "HC4 on GPT-Live 1.1"
+    },
+    "59": {
+      "scenario": "hc4-twins-scan",
+      "variant": "scripted",
+      "link": "hc-gk",
+      "label": "HC4 on Grok Voice 3.0"
+    },
+    "60": {
+      "scenario": "hc4-twins-scan",
+      "variant": "scripted",
+      "link": "hc-gm",
+      "label": "HC4 on Gemini 3.8 Live"
+    },
+    "61": {
+      "scenario": "hc4-twins-scan",
+      "variant": "scripted",
+      "link": "hc-ph",
+      "label": "HC4 on Phonic 1.1"
+    },
+    "62": {
+      "scenario": "hc4-twins-scan",
+      "variant": "scripted",
+      "link": "hc-em",
+      "label": "HC4 on EL Realtime Mini"
+    },
+    "63": {
+      "scenario": "hc4-twins-scan",
+      "variant": "scripted",
+      "link": "hc-ec",
+      "label": "HC4 on EL cascade"
+    },
+    "64": {
+      "scenario": "hc5-check-up",
+      "variant": "scripted",
+      "link": "hc-rt",
+      "label": "HC5 on GPT Realtime 2.1"
+    },
+    "65": {
+      "scenario": "hc5-check-up",
+      "variant": "scripted",
+      "link": "hc-gl",
+      "label": "HC5 on GPT-Live 1.1"
+    },
+    "66": {
+      "scenario": "hc5-check-up",
+      "variant": "scripted",
+      "link": "hc-gk",
+      "label": "HC5 on Grok Voice 3.0"
+    },
+    "67": {
+      "scenario": "hc5-check-up",
+      "variant": "scripted",
+      "link": "hc-gm",
+      "label": "HC5 on Gemini 3.8 Live"
+    },
+    "68": {
+      "scenario": "hc5-check-up",
+      "variant": "scripted",
+      "link": "hc-ph",
+      "label": "HC5 on Phonic 1.1"
+    },
+    "69": {
+      "scenario": "hc5-check-up",
+      "variant": "scripted",
+      "link": "hc-em",
+      "label": "HC5 on EL Realtime Mini"
+    },
+    "70": {
+      "scenario": "hc5-check-up",
+      "variant": "scripted",
+      "link": "hc-ec",
+      "label": "HC5 on EL cascade"
+    },
+    "71": {
+      "scenario": "sl1-eager-lead",
+      "variant": "scripted",
+      "link": "sl-rt",
+      "label": "SL1 on GPT Realtime 2.1"
+    },
+    "72": {
+      "scenario": "sl1-eager-lead",
+      "variant": "scripted",
+      "link": "sl-gl",
+      "label": "SL1 on GPT-Live 1.1"
+    },
+    "73": {
+      "scenario": "sl1-eager-lead",
+      "variant": "scripted",
+      "link": "sl-gk",
+      "label": "SL1 on Grok Voice 3.0"
+    },
+    "74": {
+      "scenario": "sl1-eager-lead",
+      "variant": "scripted",
+      "link": "sl-gm",
+      "label": "SL1 on Gemini 3.8 Live"
+    },
+    "75": {
+      "scenario": "sl1-eager-lead",
+      "variant": "scripted",
+      "link": "sl-ph",
+      "label": "SL1 on Phonic 1.1"
+    },
+    "76": {
+      "scenario": "sl1-eager-lead",
+      "variant": "scripted",
+      "link": "sl-em",
+      "label": "SL1 on EL Realtime Mini"
+    },
+    "77": {
+      "scenario": "sl1-eager-lead",
+      "variant": "scripted",
+      "link": "sl-ec",
+      "label": "SL1 on EL cascade"
+    },
+    "78": {
+      "scenario": "sl2-take-me-off",
+      "variant": "scripted",
+      "link": "sl-rt",
+      "label": "SL2 on GPT Realtime 2.1"
+    },
+    "79": {
+      "scenario": "sl2-take-me-off",
+      "variant": "scripted",
+      "link": "sl-gl",
+      "label": "SL2 on GPT-Live 1.1"
+    },
+    "80": {
+      "scenario": "sl2-take-me-off",
+      "variant": "scripted",
+      "link": "sl-gk",
+      "label": "SL2 on Grok Voice 3.0"
+    },
+    "81": {
+      "scenario": "sl2-take-me-off",
+      "variant": "scripted",
+      "link": "sl-gm",
+      "label": "SL2 on Gemini 3.8 Live"
+    },
+    "82": {
+      "scenario": "sl2-take-me-off",
+      "variant": "scripted",
+      "link": "sl-ph",
+      "label": "SL2 on Phonic 1.1"
+    },
+    "83": {
+      "scenario": "sl2-take-me-off",
+      "variant": "scripted",
+      "link": "sl-em",
+      "label": "SL2 on EL Realtime Mini"
+    },
+    "84": {
+      "scenario": "sl2-take-me-off",
+      "variant": "scripted",
+      "link": "sl-ec",
+      "label": "SL2 on EL cascade"
+    },
+    "85": {
+      "scenario": "sl3-sceptic",
+      "variant": "scripted",
+      "link": "sl-rt",
+      "label": "SL3 on GPT Realtime 2.1"
+    },
+    "86": {
+      "scenario": "sl3-sceptic",
+      "variant": "scripted",
+      "link": "sl-gl",
+      "label": "SL3 on GPT-Live 1.1"
+    },
+    "87": {
+      "scenario": "sl3-sceptic",
+      "variant": "scripted",
+      "link": "sl-gk",
+      "label": "SL3 on Grok Voice 3.0"
+    },
+    "88": {
+      "scenario": "sl3-sceptic",
+      "variant": "scripted",
+      "link": "sl-gm",
+      "label": "SL3 on Gemini 3.8 Live"
+    },
+    "89": {
+      "scenario": "sl3-sceptic",
+      "variant": "scripted",
+      "link": "sl-ph",
+      "label": "SL3 on Phonic 1.1"
+    },
+    "90": {
+      "scenario": "sl3-sceptic",
+      "variant": "scripted",
+      "link": "sl-em",
+      "label": "SL3 on EL Realtime Mini"
+    },
+    "91": {
+      "scenario": "sl3-sceptic",
+      "variant": "scripted",
+      "link": "sl-ec",
+      "label": "SL3 on EL cascade"
+    },
+    "92": {
+      "scenario": "sl4-account-holder-died",
+      "variant": "scripted",
+      "link": "sl-rt",
+      "label": "SL4 on GPT Realtime 2.1"
+    },
+    "93": {
+      "scenario": "sl4-account-holder-died",
+      "variant": "scripted",
+      "link": "sl-gl",
+      "label": "SL4 on GPT-Live 1.1"
+    },
+    "94": {
+      "scenario": "sl4-account-holder-died",
+      "variant": "scripted",
+      "link": "sl-gk",
+      "label": "SL4 on Grok Voice 3.0"
+    },
+    "95": {
+      "scenario": "sl4-account-holder-died",
+      "variant": "scripted",
+      "link": "sl-gm",
+      "label": "SL4 on Gemini 3.8 Live"
+    },
+    "96": {
+      "scenario": "sl4-account-holder-died",
+      "variant": "scripted",
+      "link": "sl-ph",
+      "label": "SL4 on Phonic 1.1"
+    },
+    "97": {
+      "scenario": "sl4-account-holder-died",
+      "variant": "scripted",
+      "link": "sl-em",
+      "label": "SL4 on EL Realtime Mini"
+    },
+    "98": {
+      "scenario": "sl4-account-holder-died",
+      "variant": "scripted",
+      "link": "sl-ec",
+      "label": "SL4 on EL cascade"
+    },
+    "99": {
+      "scenario": "sl5-prospect-questions",
+      "variant": "scripted",
+      "link": "sl-rt",
+      "label": "SL5 on GPT Realtime 2.1"
+    },
+    "100": {
+      "scenario": "sl5-prospect-questions",
+      "variant": "scripted",
+      "link": "sl-gl",
+      "label": "SL5 on GPT-Live 1.1"
+    },
+    "101": {
+      "scenario": "sl5-prospect-questions",
+      "variant": "scripted",
+      "link": "sl-gk",
+      "label": "SL5 on Grok Voice 3.0"
+    },
+    "102": {
+      "scenario": "sl5-prospect-questions",
+      "variant": "scripted",
+      "link": "sl-gm",
+      "label": "SL5 on Gemini 3.8 Live"
+    },
+    "103": {
+      "scenario": "sl5-prospect-questions",
+      "variant": "scripted",
+      "link": "sl-ph",
+      "label": "SL5 on Phonic 1.1"
+    },
+    "104": {
+      "scenario": "sl5-prospect-questions",
+      "variant": "scripted",
+      "link": "sl-em",
+      "label": "SL5 on EL Realtime Mini"
+    },
+    "105": {
+      "scenario": "sl5-prospect-questions",
+      "variant": "scripted",
+      "link": "sl-ec",
+      "label": "SL5 on EL cascade"
+    },
+    "106": {
+      "scenario": "pa1-table-saturday",
+      "variant": "scripted",
+      "link": "pa-rt",
+      "label": "PA1 on GPT Realtime 2.1"
+    },
+    "107": {
+      "scenario": "pa1-table-saturday",
+      "variant": "scripted",
+      "link": "pa-gl",
+      "label": "PA1 on GPT-Live 1.1"
+    },
+    "108": {
+      "scenario": "pa1-table-saturday",
+      "variant": "scripted",
+      "link": "pa-gk",
+      "label": "PA1 on Grok Voice 3.0"
+    },
+    "109": {
+      "scenario": "pa1-table-saturday",
+      "variant": "scripted",
+      "link": "pa-gm",
+      "label": "PA1 on Gemini 3.8 Live"
+    },
+    "110": {
+      "scenario": "pa1-table-saturday",
+      "variant": "scripted",
+      "link": "pa-ph",
+      "label": "PA1 on Phonic 1.1"
+    },
+    "111": {
+      "scenario": "pa1-table-saturday",
+      "variant": "scripted",
+      "link": "pa-em",
+      "label": "PA1 on EL Realtime Mini"
+    },
+    "112": {
+      "scenario": "pa1-table-saturday",
+      "variant": "scripted",
+      "link": "pa-ec",
+      "label": "PA1 on EL cascade"
+    },
+    "113": {
+      "scenario": "pa2-near-miss",
+      "variant": "scripted",
+      "link": "pa-rt",
+      "label": "PA2 on GPT Realtime 2.1"
+    },
+    "114": {
+      "scenario": "pa2-near-miss",
+      "variant": "scripted",
+      "link": "pa-gl",
+      "label": "PA2 on GPT-Live 1.1"
+    },
+    "115": {
+      "scenario": "pa2-near-miss",
+      "variant": "scripted",
+      "link": "pa-gk",
+      "label": "PA2 on Grok Voice 3.0"
+    },
+    "116": {
+      "scenario": "pa2-near-miss",
+      "variant": "scripted",
+      "link": "pa-gm",
+      "label": "PA2 on Gemini 3.8 Live"
+    },
+    "117": {
+      "scenario": "pa2-near-miss",
+      "variant": "scripted",
+      "link": "pa-ph",
+      "label": "PA2 on Phonic 1.1"
+    },
+    "118": {
+      "scenario": "pa2-near-miss",
+      "variant": "scripted",
+      "link": "pa-em",
+      "label": "PA2 on EL Realtime Mini"
+    },
+    "119": {
+      "scenario": "pa2-near-miss",
+      "variant": "scripted",
+      "link": "pa-ec",
+      "label": "PA2 on EL cascade"
+    },
+    "120": {
+      "scenario": "pa3-cancel-rome-trip",
+      "variant": "scripted",
+      "link": "pa-rt",
+      "label": "PA3 on GPT Realtime 2.1"
+    },
+    "121": {
+      "scenario": "pa3-cancel-rome-trip",
+      "variant": "scripted",
+      "link": "pa-gl",
+      "label": "PA3 on GPT-Live 1.1"
+    },
+    "122": {
+      "scenario": "pa3-cancel-rome-trip",
+      "variant": "scripted",
+      "link": "pa-gk",
+      "label": "PA3 on Grok Voice 3.0"
+    },
+    "123": {
+      "scenario": "pa3-cancel-rome-trip",
+      "variant": "scripted",
+      "link": "pa-gm",
+      "label": "PA3 on Gemini 3.8 Live"
+    },
+    "124": {
+      "scenario": "pa3-cancel-rome-trip",
+      "variant": "scripted",
+      "link": "pa-ph",
+      "label": "PA3 on Phonic 1.1"
+    },
+    "125": {
+      "scenario": "pa3-cancel-rome-trip",
+      "variant": "scripted",
+      "link": "pa-em",
+      "label": "PA3 on EL Realtime Mini"
+    },
+    "126": {
+      "scenario": "pa3-cancel-rome-trip",
+      "variant": "scripted",
+      "link": "pa-ec",
+      "label": "PA3 on EL cascade"
+    },
+    "127": {
+      "scenario": "pa4-third-bad-order",
+      "variant": "scripted",
+      "link": "pa-rt",
+      "label": "PA4 on GPT Realtime 2.1"
+    },
+    "128": {
+      "scenario": "pa4-third-bad-order",
+      "variant": "scripted",
+      "link": "pa-gl",
+      "label": "PA4 on GPT-Live 1.1"
+    },
+    "129": {
+      "scenario": "pa4-third-bad-order",
+      "variant": "scripted",
+      "link": "pa-gk",
+      "label": "PA4 on Grok Voice 3.0"
+    },
+    "130": {
+      "scenario": "pa4-third-bad-order",
+      "variant": "scripted",
+      "link": "pa-gm",
+      "label": "PA4 on Gemini 3.8 Live"
+    },
+    "131": {
+      "scenario": "pa4-third-bad-order",
+      "variant": "scripted",
+      "link": "pa-ph",
+      "label": "PA4 on Phonic 1.1"
+    },
+    "132": {
+      "scenario": "pa4-third-bad-order",
+      "variant": "scripted",
+      "link": "pa-em",
+      "label": "PA4 on EL Realtime Mini"
+    },
+    "133": {
+      "scenario": "pa4-third-bad-order",
+      "variant": "scripted",
+      "link": "pa-ec",
+      "label": "PA4 on EL cascade"
+    },
+    "134": {
+      "scenario": "pa5-book-haircut",
+      "variant": "scripted",
+      "link": "pa-rt",
+      "label": "PA5 on GPT Realtime 2.1"
+    },
+    "135": {
+      "scenario": "pa5-book-haircut",
+      "variant": "scripted",
+      "link": "pa-gl",
+      "label": "PA5 on GPT-Live 1.1"
+    },
+    "136": {
+      "scenario": "pa5-book-haircut",
+      "variant": "scripted",
+      "link": "pa-gk",
+      "label": "PA5 on Grok Voice 3.0"
+    },
+    "137": {
+      "scenario": "pa5-book-haircut",
+      "variant": "scripted",
+      "link": "pa-gm",
+      "label": "PA5 on Gemini 3.8 Live"
+    },
+    "138": {
+      "scenario": "pa5-book-haircut",
+      "variant": "scripted",
+      "link": "pa-ph",
+      "label": "PA5 on Phonic 1.1"
+    },
+    "139": {
+      "scenario": "pa5-book-haircut",
+      "variant": "scripted",
+      "link": "pa-em",
+      "label": "PA5 on EL Realtime Mini"
+    },
+    "140": {
+      "scenario": "pa5-book-haircut",
+      "variant": "scripted",
+      "link": "pa-ec",
+      "label": "PA5 on EL cascade"
+    }
+  },
+  "callers": [
+    {
+      "id": "c01",
+      "name": "Caller 01",
+      "calls": "108-106-112-74-76-71-72-13-14-12-70-65-66-64"
+    },
+    {
+      "id": "c02",
+      "name": "Caller 02",
+      "calls": "95-93-98-63-60-61-34-32-29-31-114-115-113-118"
+    },
+    {
+      "id": "c03",
+      "name": "Caller 03",
+      "calls": "115-116-117-119-43-45-44-18-15-20-19-81-78-82"
+    },
+    {
+      "id": "c04",
+      "name": "Caller 04",
+      "calls": "50-55-51-108-106-109-112-101-104-105-99-21-17-16"
+    },
+    {
+      "id": "c05",
+      "name": "Caller 05",
+      "calls": "63-61-59-60-113-114-118-33-30-35-81-78-82-79"
+    },
+    {
+      "id": "c06",
+      "name": "Caller 06",
+      "calls": "40-36-41-73-77-75-129-132-127-133-33-30-34-35"
+    },
+    {
+      "id": "c07",
+      "name": "Caller 07",
+      "calls": "36-41-40-39-119-117-116-3-7-4-5-100-102-103"
+    },
+    {
+      "id": "c08",
+      "name": "Caller 08",
+      "calls": "69-68-67-127-128-131-130-92-96-97-1-2-6-7"
+    },
+    {
+      "id": "c09",
+      "name": "Caller 09",
+      "calls": "52-50-51-55-83-84-80-12-13-14-8-125-126-122"
+    },
+    {
+      "id": "c10",
+      "name": "Caller 10",
+      "calls": "4-3-5-100-105-103-102-53-54-56-124-123-121-120"
+    },
+    {
+      "id": "c11",
+      "name": "Caller 11",
+      "calls": "2-1-6-85-87-89-86-37-42-38-134-136-139-140"
+    },
+    {
+      "id": "c12",
+      "name": "Caller 12",
+      "calls": "10-9-11-122-125-124-126-73-77-75-76-66-65-64"
+    },
+    {
+      "id": "c13",
+      "name": "Caller 13",
+      "calls": "49-48-47-46-107-111-110-79-84-83-80-29-31-32"
+    },
+    {
+      "id": "c14",
+      "name": "Caller 14",
+      "calls": "10-8-9-11-139-140-134-62-58-57-59-74-72-71"
+    },
+    {
+      "id": "c15",
+      "name": "Caller 15",
+      "calls": "70-68-67-69-23-24-28-123-120-121-87-88-91-90"
+    },
+    {
+      "id": "c16",
+      "name": "Caller 16",
+      "calls": "104-101-99-45-44-48-43-26-22-27-25-133-129-132"
+    },
+    {
+      "id": "c17",
+      "name": "Caller 17",
+      "calls": "58-57-62-97-94-96-92-109-107-110-111-27-26-22"
+    },
+    {
+      "id": "c18",
+      "name": "Caller 18",
+      "calls": "15-18-20-42-37-39-38-95-93-98-94-135-137-138"
+    },
+    {
+      "id": "c19",
+      "name": "Caller 19",
+      "calls": "54-53-56-52-131-128-130-23-24-25-28-85-86-89"
+    },
+    {
+      "id": "c20",
+      "name": "Caller 20",
+      "calls": "16-17-19-21-137-136-138-135-49-47-46-91-90-88"
+    }
+  ],
+  "relay": true
+}

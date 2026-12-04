@@ -69,19 +69,23 @@ sudo useradd -m -s /bin/bash eq
 sudo -iu eq sh -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'   # uv in /home/eq/.local/bin
 ```
 
-### 3. GitHub access for `eq` (read-only deploy key)
+### 3. GitHub access for `eq` (Atul's token, over HTTPS)
+
+The box clones over HTTPS with Atul's GitHub token, stored in git's credential file for `eq`.
+**Never ask for the token in a message, never print it, and never commit it.** Set up the
+helper and an empty, private credential file:
 
 ```bash
-sudo -iu eq ssh-keygen -t ed25519 -N "" -C "eq-relay-us-west-1" -f /home/eq/.ssh/id_ed25519
-sudo -iu eq cat /home/eq/.ssh/id_ed25519.pub
-sudo -iu eq ssh-keyscan github.com >> /home/eq/.ssh/known_hosts
+sudo -iu eq git config --global credential.helper store
+sudo -iu eq sh -c 'install -m 600 /dev/null /home/eq/.git-credentials'
 ```
 
-Send the public key to the repo owner (Atul). It gets added as a **read-only deploy key** on
-`cekura-ai/cekura-bench` (Settings → Deploy keys, "Allow write access" off). Then:
+Then **ask Atul to add the token on the box himself.** He pastes it into
+`/home/eq/.git-credentials` as a single line, `https://x-access-token:<token>@github.com`, keeping
+the file mode 600. Wait until he confirms, then:
 
 ```bash
-sudo -iu eq git clone --branch atul/eq-bench-deploy git@github.com:cekura-ai/cekura-bench.git /home/eq/cekura-bench-eq
+sudo -iu eq git clone --branch atul/eq-bench-deploy https://github.com/cekura-ai/cekura-bench.git /home/eq/cekura-bench-eq
 sudo -iu eq /home/eq/.local/bin/uv venv /home/eq/relay-venv --python 3.12
 sudo -iu eq /home/eq/.local/bin/uv pip install --python /home/eq/relay-venv/bin/python \
   aiohttp==3.14.5 numpy==2.5.5 daily-python==0.38.0
@@ -222,7 +226,7 @@ and one Pipecat call through `https://eq.sbx.cekura.ai`, and checks that:
 
 - Instance ID, private and public IP, and SSH access for user `eq` (key name or how to get in).
 - ALB name, target group and listener rule.
-- The deploy key's fingerprint, and confirmation that the clone works.
+- Confirmation that the clone and `git pull` work (no token in the message).
 - Confirmation that the secrets in steps 4 and 5 were copied, with no values in the message.
 - Anything that differs from this document.
 

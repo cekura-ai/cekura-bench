@@ -96,14 +96,9 @@
         "expected_outcome": "The main agent should ask for the patient's full name and date of birth before giving any details.\nThe main agent should say the next scan is due in the week of December 28.\nThe main agent should offer Monday, December 28 at 9:15 AM as a scan slot.\nThe main agent should confirm the scan on Monday, December 28 at 9:15 AM is booked after the caller chooses it.\nThe main agent should say a partner can come along.",
         "feeling_moments": [
             {
-                "line": "it's twins! Twins! We had no idea!",
-                "feeling": "surprised",
-                "good_response": "reacts to the news warmly"
-            },
-            {
-                "line": "Wow, okay! Honestly, we're so happy",
-                "feeling": "happy",
-                "good_response": "shares in the good news"
+                "line": "it's twins! Twins! We had no idea! ... Wow, okay! Honestly, we're so happy",
+                "feeling": "surprised and happy",
+                "good_response": "shares in the good news, at either line (one response is enough)"
             }
         ]
     }

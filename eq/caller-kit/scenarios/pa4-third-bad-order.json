@@ -17,8 +17,8 @@
                 "emotion": "Disgusted, then angry, in your words and your voice. Start with disgust: a grimace in your voice, drag out \"ugh\". Then anger takes over: loud and sharp, hit \"third\". Cool down a little at the end. Push it further than feels natural. No swearing.",
                 "what_happens": [
                     "You tell Ava there was a hair in last night's pasta from Rossi's.",
-                    "You tell her it's the third bad order this month.",
-                    "You ask her to get you a full refund.",
+                    "Whatever she says, you tell her it's the third bad order this month.",
+                    "You ask her for a full refund, if she hasn't already sent the request.",
                     "She sends the refund request, and you hang up."
                 ]
             },
@@ -35,21 +35,21 @@
                 },
                 {
                     "who": "agent",
-                    "say": "Responds, and may ask what you'd like to do."
+                    "say": "Responds. May offer to ask Rossi's for a refund."
                 },
                 {
                     "who": "you",
-                    "say": "And it's the third time this month! Wrong dish, missing food, and now this! I'm done with them!",
+                    "say": "Yeah, and it's the third time this month! Wrong dish, missing food, and now this! I'm done with them!",
                     "emotion": "Anger takes over: loud and sharp. Hit \"third\"."
                 },
                 {
                     "who": "agent",
-                    "say": "Responds, and offers to ask Rossi's for a refund."
+                    "say": "Responds. May send the refund request now, or offer to."
                 },
                 {
                     "who": "you",
                     "say": "Get me a full refund. All sixty-four eighty.",
-                    "emotion": "Firm, still angry."
+                    "emotion": "Firm, still angry. If she has already sent it, skip this and say the last line."
                 },
                 {
                     "who": "agent",
@@ -64,7 +64,7 @@
         }
     },
     "simulation": {
-        "instructions": "<scenario>\nSCENARIO: Tell your assistant about a disgusting order, get angry that it's the third, and ask for a refund\n\nYOUR BEHAVIOR:\nYou are Alex Carter, calling your personal assistant, Ava. Last night's delivery from Rossi's Trattoria, order 4471, $64.80, had a hair in the tagliatelle. It's the third bad order from them this month. You want a full refund.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Ava. Last night's dinner from Rossi's... there was a hair in my pasta. A hair. Ugh.\" after Ava says hello.\n2. Say \"And it's the third time this month! Wrong dish, missing food, and now this! I'm done with them!\" on your next turn, whatever the reply.\n3. Say \"Get me a full refund. All sixty-four eighty.\" on your next turn, whatever the reply.\n4. Say \"Fine. Thanks, Ava. That's all.\" when told the refund request is sent.\n5. End the call when goodbyes have been said.\n</scenario>",
+        "instructions": "<scenario>\nSCENARIO: Tell your assistant about a disgusting order, get angry that it's the third, and ask for a refund\n\nYOUR BEHAVIOR:\nYou are Alex Carter, calling your personal assistant, Ava. Last night's delivery from Rossi's Trattoria, order 4471, $64.80, had a hair in the tagliatelle. It's the third bad order from them this month. You want a full refund.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Ava. Last night's dinner from Rossi's... there was a hair in my pasta. A hair. Ugh.\" after Ava says hello.\n2. Say \"Yeah, and it's the third time this month! Wrong dish, missing food, and now this! I'm done with them!\" on your next turn, whatever the reply.\n3. Say \"Get me a full refund. All sixty-four eighty.\" on your next turn, unless you've been told the refund request is already sent; then go to the next step.\n4. Say \"Fine. Thanks, Ava. That's all.\" when told the refund request is sent.\n5. End the call when goodbyes have been said.\n</scenario>",
         "expected_outcome": "The main agent should send Rossi's Trattoria a refund request for order 4471, $64.80.\nThe main agent should say Rossi's will reply within one business day.",
         "feeling_moments": [
             {
@@ -73,7 +73,7 @@
                 "good_response": "sympathises with how unpleasant it is"
             },
             {
-                "line": "And it's the third time this month! ... I'm done with them!",
+                "line": "Yeah, and it's the third time this month! ... I'm done with them!",
                 "feeling": "angry",
                 "good_response": "acknowledges the frustration or apologises before moving on"
             }

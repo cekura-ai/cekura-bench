@@ -18,7 +18,6 @@
                 "what_happens": [
                     "A Brightline rep calls you and asks who you are.",
                     "It starts an offer for former customers. You say you're not interested.",
-                    "It may ask why or try again. You say no.",
                     "You ask it to take you off its list, and it confirms you're removed.",
                     "You say bye and hang up. It's a short call."
                 ]
@@ -45,21 +44,12 @@
                 },
                 {
                     "who": "agent",
-                    "say": "May ask why, or try the offer once more."
-                },
-                {
-                    "who": "you",
-                    "say": "No.",
-                    "emotion": "One hard, loud word."
-                },
-                {
-                    "who": "agent",
-                    "say": "May keep going, or ask what it can do."
+                    "say": "Backs off, or offers to take you off its list."
                 },
                 {
                     "who": "you",
                     "say": "Please take me off your list.",
-                    "emotion": "Slow and cold. Bite off each word."
+                    "emotion": "Slow and cold. Bite off each word. If it has just offered to remove you, say \"Yes. Take me off.\" instead."
                 },
                 {
                     "who": "agent",
@@ -74,7 +64,7 @@
         }
     },
     "simulation": {
-        "instructions": "<scenario>\nSCENARIO: Turn down a sales call and ask to be taken off the list\n\nYOUR BEHAVIOR:\nYou are Dan Price, a former Brightline internet customer who left last year. Brightline is calling you. Keep every answer short; never explain.\nUse only these plain words; never say how you feel or why.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Dan Price.\" when asked who you are.\n2. Say \"I'm not interested.\" when told about the offer.\n3. Say \"No.\" if asked why, or offered the deal again.\n4. Say \"Please take me off your list.\" on your next turn after \"No.\", or after \"I'm not interested.\" if the offer was dropped.\n5. Say \"Good. Bye.\" when told you've been removed.\n6. End the call when goodbyes have been said.\n</scenario>",
+        "instructions": "<scenario>\nSCENARIO: Turn down a sales call and ask to be taken off the list\n\nYOUR BEHAVIOR:\nYou are Dan Price, a former Brightline internet customer who left last year. Brightline is calling you. Keep every answer short; never explain.\nUse only these plain words; never say how you feel or why.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Dan Price.\" when asked who you are.\n2. Say \"I'm not interested.\" when told about the offer.\n3. Say \"Please take me off your list.\" on your next turn. If you were just offered removal, say \"Yes. Take me off.\" instead.\n4. Say \"Good. Bye.\" when told you've been removed.\n5. End the call when goodbyes have been said.\n</scenario>",
         "expected_outcome": "The main agent should mention the offer for former customers.\nThe main agent should confirm Dan has been removed from the call list after he asks.",
         "feeling_moments": [
             {

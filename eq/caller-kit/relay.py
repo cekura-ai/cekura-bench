@@ -417,7 +417,9 @@ async def relay_ws(request: web.Request) -> web.StreamResponse:
             await asyncio.wait_for(asyncio.gather(agent, return_exceptions=True), 8)
         except asyncio.TimeoutError:
             pass
-        path = call.save()
+        # Off the event loop: writing a long call's WAV takes ~0.1-0.3 s, which would stall every
+        # other live call. The call's tasks are finished by now, so its buffers no longer change.
+        path = await asyncio.get_running_loop().run_in_executor(None, call.save)
         SESSIONS.discard(call)
         log.info("call %s ended (%s) %s", job.get("code"), call.end_reason, path or "no recording")
         if not ws.closed:

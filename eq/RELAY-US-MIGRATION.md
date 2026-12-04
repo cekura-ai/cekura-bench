@@ -239,3 +239,20 @@ and one Pipecat call through `https://eq.sbx.cekura.ai`, and checks that:
 | Scenarios, batches, caller page text | dev box: commit and push; relay box `git pull` |
 | Cekura simulation scenarios and runs | dev box only |
 | Access keys | relay box: `python3 serve.py key add|list|revoke` (they live in its `access.json`) |
+
+## 11. Recordings to S3 (added 4 Dec, after cutover)
+
+Recordings are not copied between boxes. `eq/caller-kit/s3_sync.py` uploads
+`service-data/recordings/<batch>/<code>/*` to
+`s3://cet-sbx-usw1-workspaces-shared-s3-bucket/eq-bench-runs/<batch>/relay/<code>/`. It uploads only
+files that are new or changed, and skips files written in the last 30 s. India's recordings were
+uploaded on 4 Dec: 30 files, 374 MB.
+
+- **Instance role:** `s3:PutObject` and `s3:GetObject` on
+  `arn:aws:s3:::cet-sbx-usw1-workspaces-shared-s3-bucket/eq-bench-runs/*`, and `s3:ListBucket` on
+  the bucket, limited to prefix `eq-bench-runs/`. Add KMS permissions if the bucket uses SSE-KMS.
+- **boto3:** `sudo -iu eq /home/eq/.local/bin/uv pip install --python /home/eq/relay-venv/bin/python boto3`
+- **Timer:** `eq-s3-sync.service`, a oneshot running as `User=eq` with
+  `WorkingDirectory=/home/eq/cekura-bench-eq/eq/caller-kit` and
+  `ExecStart=/home/eq/relay-venv/bin/python s3_sync.py`. `eq-s3-sync.timer` has
+  `OnBootSec=2min` and `OnUnitActiveSec=5min`.

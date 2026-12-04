@@ -7,12 +7,14 @@
 - Each scenario's 14 calls go to 4 callers (4 + 4 + 3 + 3), and the 2 calls of every
   scenario-model pair are made by 2 different callers.
 - A caller does one scenario's calls back to back (models in random order); the order of their
-  4 scenarios is random too.
+  4 scenarios is random too. Each model is a caller's first take, and last take, of a script
+  about equally often (11-12 times out of 80).
 - Options are plain numbers (scenario index * 7 + model index + 1), so call codes don't show
   the model. Fixed seed, so the file can be regenerated exactly.
 """
 import json
 import random
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
@@ -93,6 +95,22 @@ def main() -> None:
         plan = draw(rng, cols)
         if all(sum(s in CONTROL for s, _ in v) <= 1 and sum(s in TONE for s, _ in v) <= 2 for v in plan.values()):
             break
+
+    # A caller's first take of a script is their warm-up and the last is the most practised. Set
+    # each block's first and last model so every model gets them about equally often (80 blocks,
+    # 7 models: 11-12 each); the models in between stay in random order.
+    first, last = Counter(), Counter()
+    order = [(c, i) for c in plan for i in range(len(plan[c]))]
+    rng.shuffle(order)
+    for c, i in order:
+        scen, models = plan[c][i]
+        f = min(models, key=lambda m: (first[m], rng.random()))
+        rest = [m for m in models if m != f]
+        l = min(rest, key=lambda m: (last[m], rng.random()))
+        mid = [m for m in rest if m != l]
+        rng.shuffle(mid)
+        first[f] += 1; last[l] += 1
+        plan[c][i] = (scen, [f] + mid + [l])
 
     callers = []
     for c in range(N_CALLERS):

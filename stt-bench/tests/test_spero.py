@@ -108,11 +108,33 @@ def test_turns_out_of_order_or_rewritten_fail_closed():
     assert not reduce_events(events, c)['transcript_complete']
 
 
-def test_open_partial_at_the_end_blocks_completion():
+def test_partial_never_committed_by_stop_is_dropped_at_session_summary():
     c = config()
     events = stream()
     events.insert(11, msg(partial('And'), 4.15))
     assert transcript_at(events, 4.15, c)['partial_text'] == 'And'
+    r = reduce_events(events, c)
+    assert r['transcript_complete'] and r['transcript'] == 'Hello there. How are you?'
+
+
+def test_filler_turn_with_no_final_completes_empty():
+    # Seen live on a "Mhm." clip: a partial, no final after flush or stop, then session_summary.
+    c = config()
+    events = [dict(kind='model_accepted', time_seconds=0, model=c['model']), msg(ready(c), .28),
+              msg(partial('Mm.'), .84), dict(kind='speech_end', time_seconds=1.04),
+              dict(kind='finalize_requested', time_seconds=1.04), dict(kind='audio_complete', time_seconds=2.04),
+              dict(kind='close_stream_requested', time_seconds=2.04),
+              msg({'type': 'session_summary', 'total_audio_s': 1.76, 'turns': 1}, 2.12),
+              dict(kind='provider_terminal', time_seconds=2.12)]
+    r = reduce_events(events, c)
+    assert r['transcript_complete'] and r['transcript'] == ''
+    assert transcript_at(events, 2.0, c)['partial_text'] == 'Mm.'
+
+
+def test_open_partial_without_session_summary_stays_incomplete():
+    c = config()
+    events = [e for e in stream() if e.get('message', {}).get('type') != 'session_summary']
+    events.insert(10, msg(partial('And'), 4.15))
     assert not reduce_events(events, c)['transcript_complete']
 
 

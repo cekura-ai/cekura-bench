@@ -8,7 +8,9 @@ silence (600 ms by default) or at once after a client `flush`. A flush with no
 open turn is not documented to reply, so there is no finalize acknowledgment
 to wait for. `stop` finalizes any open turn, then `usage` and
 `session_summary` arrive before a clean close; `session_summary` is the
-completion signal. Failures close the socket with 4400/4401/4402/4429/4503,
+completion signal. An open turn holding only a filler can end at `stop` with
+no final, so a partial still open at `session_summary` was never committed and
+is dropped from the transcript. Failures close the socket with 4400/4401/4402/4429/4503,
 which are raised with words the failure classifier reads.
 """
 from urllib.parse import urlencode
@@ -51,6 +53,7 @@ class Protocol(shared.Protocol):
     def __init__(self, config):
         super().__init__(config)
         self.open_turn = 1  # partials carry no turn id: they belong to the turn after the last final
+        self.dropped_partials = []
 
     def finalize(self):
         return {'type': 'flush'}
@@ -80,6 +83,12 @@ class Protocol(shared.Protocol):
             self.put(turn, text, True)
             self.open_turn = max(self.open_turn, turn + 1)
         elif kind == 'session_summary' and self.closing:
+            # stop finalizes every turn the server keeps. An open turn holding
+            # only a filler ("Mm.") can end with no final at all, even though
+            # session_summary counts it; that partial was never committed, so it
+            # is not transcript text. It stays in the raw evidence.
+            self.dropped_partials = [self.partials[k] for k in sorted(self.partials)]
+            self.partials.clear()
             self.terminal = True
 
     def snapshot(self):

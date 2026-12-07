@@ -1,0 +1,900 @@
+{
+ "schema": "tts-bench/site-summary/1",
+ "run": "20261207T080231Z-spero-spero-v1-campaign-1207-spero",
+ "provider": "spero",
+ "model": "spero-v1",
+ "voice": "spero-f1",
+ "adapter": "spero",
+ "sampleRateHz": 24000,
+ "capabilities": {
+  "transport": "http",
+  "streamed_input": false,
+  "cancel": false,
+  "continuation": false,
+  "native_rates": [
+   8000,
+   16000,
+   24000
+  ],
+  "native_mulaw_8k": true,
+  "setup_excluded_from_t0": "TCP, TLS (session pre-warmed with one request that checks the voice is offered)"
+ },
+ "site": "vercel-iad1-allowlist",
+ "harnessCommit": "b2d7bf0c2ab07a9542c14716dfee44077ae1044f",
+ "harnessDirty": false,
+ "corpusVersion": "0.3.0",
+ "methodology": "tts/0.1",
+ "startedUtc": "2026-12-07T08:02:31.532252+00:00",
+ "repeats": 3,
+ "amendments": [],
+ "cells": {
+  "planned": 971,
+  "completed": 971,
+  "excludedByProbe": {
+   "streamed_input": "spero has no streamed input",
+   "continuation": "spero has no continuation",
+   "cancel": "spero has no cancel"
+  },
+  "providerRefused": 0,
+  "graded": 624,
+  "failed": 0
+ },
+ "sentinel": {
+  "n": 3,
+  "p50": 272.3,
+  "p90": 1782.1,
+  "p50Ci95": [
+   264.8,
+   2159.5
+  ]
+ },
+ "latency": {
+  "ttfa": {
+   "n": 312,
+   "p50": 388.3,
+   "p90": 862.8,
+   "p95": 1486.4,
+   "p50Ci95": [
+    370.9,
+    416.2
+   ]
+  },
+  "roundtrip": {
+   "n": 312,
+   "p50": 213.5,
+   "p90": 686.8,
+   "p95": 1317.6,
+   "p50Ci95": [
+    211.6,
+    218.5
+   ]
+  },
+  "leadingSilence": {
+   "n": 312,
+   "p50": 81.0,
+   "p90": 390.0,
+   "p95": 428.0,
+   "p50Ci95": [
+    75.0,
+    107.0
+   ]
+  },
+  "warmSecondRequest": {
+   "n": 312,
+   "p50": 371.6,
+   "p90": 680.4,
+   "p95": 1076.2,
+   "p50Ci95": [
+    363.9,
+    385.0
+   ]
+  },
+  "byCohort": {
+   "abbrev": {
+    "n": 15,
+    "p50": 381.8,
+    "p90": 616.0,
+    "p50Ci95": [
+     336.3,
+     604.7
+    ]
+   },
+   "alnum": {
+    "n": 18,
+    "p50": 382.1,
+    "p90": 681.4,
+    "p50Ci95": [
+     328.9,
+     527.0
+    ]
+   },
+   "contact": {
+    "n": 15,
+    "p50": 509.7,
+    "p90": 1394.6,
+    "p50Ci95": [
+     318.6,
+     576.5
+    ]
+   },
+   "currency": {
+    "n": 18,
+    "p50": 495.0,
+    "p90": 739.6,
+    "p50Ci95": [
+     394.4,
+     609.2
+    ]
+   },
+   "datetime": {
+    "n": 18,
+    "p50": 420.2,
+    "p90": 761.2,
+    "p50Ci95": [
+     317.5,
+     617.5
+    ]
+   },
+   "dense": {
+    "n": 9,
+    "p50": 338.3,
+    "p90": 805.1,
+    "p50Ci95": [
+     277.8,
+     782.3
+    ]
+   },
+   "heteronym": {
+    "n": 15,
+    "p50": 457.1,
+    "p90": 1596.2,
+    "p50Ci95": [
+     391.5,
+     519.7
+    ]
+   },
+   "long": {
+    "n": 12,
+    "p50": 359.6,
+    "p90": 632.7,
+    "p50Ci95": [
+     278.5,
+     514.1
+    ]
+   },
+   "names": {
+    "n": 15,
+    "p50": 287.3,
+    "p90": 410.1,
+    "p50Ci95": [
+     269.6,
+     389.0
+    ]
+   },
+   "numbers": {
+    "n": 21,
+    "p50": 374.1,
+    "p90": 1550.2,
+    "p50Ci95": [
+     345.9,
+     715.8
+    ]
+   },
+   "paragraph": {
+    "n": 12,
+    "p50": 469.2,
+    "p90": 1585.5,
+    "p50Ci95": [
+     407.1,
+     1516.3
+    ]
+   },
+   "phone": {
+    "n": 15,
+    "p50": 368.4,
+    "p90": 657.2,
+    "p50Ci95": [
+     333.1,
+     531.6
+    ]
+   },
+   "prose": {
+    "n": 24,
+    "p50": 397.1,
+    "p90": 1115.5,
+    "p50Ci95": [
+     275.6,
+     465.6
+    ]
+   },
+   "questions": {
+    "n": 12,
+    "p50": 546.5,
+    "p90": 669.7,
+    "p50Ci95": [
+     376.5,
+     652.8
+    ]
+   },
+   "repair": {
+    "n": 18,
+    "p50": 514.1,
+    "p90": 1091.5,
+    "p50Ci95": [
+     271.1,
+     592.5
+    ]
+   },
+   "spelled": {
+    "n": 12,
+    "p50": 461.8,
+    "p90": 758.4,
+    "p50Ci95": [
+     276.1,
+     682.1
+    ]
+   },
+   "symbols": {
+    "n": 12,
+    "p50": 463.4,
+    "p90": 1381.4,
+    "p50Ci95": [
+     372.5,
+     901.2
+    ]
+   },
+   "tech": {
+    "n": 12,
+    "p50": 365.0,
+    "p90": 478.0,
+    "p50Ci95": [
+     304.6,
+     402.1
+    ]
+   },
+   "terms": {
+    "n": 18,
+    "p50": 357.4,
+    "p90": 505.9,
+    "p50Ci95": [
+     284.0,
+     398.1
+    ]
+   },
+   "units": {
+    "n": 12,
+    "p50": 323.3,
+    "p90": 597.4,
+    "p50Ci95": [
+     285.7,
+     481.4
+    ]
+   },
+   "worded": {
+    "n": 9,
+    "p50": 267.9,
+    "p90": 1203.4,
+    "p50Ci95": [
+     262.1,
+     1152.0
+    ]
+   }
+  }
+ },
+ "streamedInput": null,
+ "underLoad": {
+  "streams": 8,
+  "perStreamTtfa": null,
+  "slowestStreamTtfa": null,
+  "allStreamsAnswered": null
+ },
+ "throughput": {
+  "charsPerSecondParagraph": {
+   "n": 12,
+   "p50": 66.3,
+   "p90": 71.5,
+   "p50Ci95": [
+    64.8,
+    70.0
+   ]
+  },
+  "charsPerSecond": {
+   "n": 312,
+   "p50": 45.9,
+   "p90": 69.2,
+   "p95": 75.3,
+   "p50Ci95": [
+    43.1,
+    48.3
+   ]
+  },
+  "realtimeFactor": {
+   "n": 312,
+   "p50": 0.2,
+   "p90": 0.2,
+   "p95": 0.2,
+   "p50Ci95": [
+    0.2,
+    0.2
+   ]
+  },
+  "audioMsPerChar": {
+   "n": 312,
+   "p50": 87.8,
+   "p90": 134.4,
+   "p95": 164.8,
+   "p50Ci95": [
+    84.6,
+    90.2
+   ]
+  }
+ },
+ "playout": {
+  "underrunCells": {
+   "n": 312,
+   "passed": 2,
+   "rate": 0.0064
+  },
+  "stallMs": {
+   "n": 312,
+   "p50": 0.0,
+   "p90": 0.0,
+   "p95": 0.0,
+   "p50Ci95": [
+    0.0,
+    0.0
+   ]
+  },
+  "minMarginMs": {
+   "n": 312,
+   "p50": 114.6,
+   "p90": 183.0,
+   "p95": 200.7,
+   "p50Ci95": [
+    105.6,
+    116.5
+   ]
+  }
+ },
+ "cancel": null,
+ "continuation": null,
+ "determinism": {
+  "identicalAudio": {
+   "n": 312,
+   "passed": 312,
+   "rate": 1.0
+  },
+  "durationDeltaAbsMs": {
+   "n": 312,
+   "p50": 0.0,
+   "p90": 0.0,
+   "p95": 0.0,
+   "p50Ci95": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "reliability": {
+  "syntheses": 936,
+  "timeouts": 0,
+  "runaways": 0,
+  "endedBy": {
+   "provider": 936
+  },
+  "runawayRule": "a recording over 2x and 3000 ms longer than the model's median for the same text"
+ },
+ "accuracy": {
+  "deepgram": {
+   "model": "nova-3",
+   "normalizer": {
+    "name": "whisper-normalizer",
+    "version": "0.1.15"
+   },
+   "oneShot": {
+    "wer": 0.0448,
+    "recordings": 315,
+    "referenceWords": 5496
+   },
+   "streamedInput": null,
+   "underLoad": null,
+   "byCohort": {
+    "abbrev": {
+     "wer": 0.0625,
+     "recordings": 15,
+     "referenceWords": 192
+    },
+    "alnum": {
+     "wer": 0.0143,
+     "recordings": 18,
+     "referenceWords": 210
+    },
+    "contact": {
+     "wer": 0.1481,
+     "recordings": 15,
+     "referenceWords": 162
+    },
+    "currency": {
+     "wer": 0.1067,
+     "recordings": 18,
+     "referenceWords": 225
+    },
+    "datetime": {
+     "wer": 0.0633,
+     "recordings": 18,
+     "referenceWords": 237
+    },
+    "dense": {
+     "wer": 0.0921,
+     "recordings": 9,
+     "referenceWords": 228
+    },
+    "heteronym": {
+     "wer": 0.0,
+     "recordings": 15,
+     "referenceWords": 213
+    },
+    "long": {
+     "wer": 0.0161,
+     "recordings": 12,
+     "referenceWords": 558
+    },
+    "names": {
+     "wer": 0.0588,
+     "recordings": 15,
+     "referenceWords": 102
+    },
+    "numbers": {
+     "wer": 0.1456,
+     "recordings": 21,
+     "referenceWords": 309
+    },
+    "paragraph": {
+     "wer": 0.0152,
+     "recordings": 12,
+     "referenceWords": 1185
+    },
+    "phone": {
+     "wer": 0.2727,
+     "recordings": 15,
+     "referenceWords": 99
+    },
+    "prose": {
+     "wer": 0.0144,
+     "recordings": 27,
+     "referenceWords": 417
+    },
+    "questions": {
+     "wer": 0.0,
+     "recordings": 12,
+     "referenceWords": 123
+    },
+    "repair": {
+     "wer": 0.0174,
+     "recordings": 18,
+     "referenceWords": 345
+    },
+    "spelled": {
+     "wer": 0.125,
+     "recordings": 12,
+     "referenceWords": 72
+    },
+    "symbols": {
+     "wer": 0.1091,
+     "recordings": 12,
+     "referenceWords": 165
+    },
+    "tech": {
+     "wer": 0.0152,
+     "recordings": 12,
+     "referenceWords": 198
+    },
+    "terms": {
+     "wer": 0.0,
+     "recordings": 18,
+     "referenceWords": 192
+    },
+    "units": {
+     "wer": 0.0,
+     "recordings": 12,
+     "referenceWords": 150
+    },
+    "worded": {
+     "wer": 0.0,
+     "recordings": 9,
+     "referenceWords": 114
+    }
+   },
+   "spans": {
+    "all": {
+     "passed": 156,
+     "n": 219,
+     "rate": 0.7123
+    },
+    "byCategory": {
+     "context": {
+      "passed": 15,
+      "n": 24,
+      "rate": 0.625
+     },
+     "sequence": {
+      "passed": 21,
+      "n": 42,
+      "rate": 0.5
+     },
+     "shorthand": {
+      "passed": 84,
+      "n": 117,
+      "rate": 0.7179
+     },
+     "term": {
+      "passed": 36,
+      "n": 36,
+      "rate": 1.0
+     }
+    },
+    "forListener": 42
+   },
+   "instrumentErrors": 0
+  },
+  "openai-whisper": {
+   "model": "whisper-1",
+   "normalizer": {
+    "name": "whisper-normalizer",
+    "version": "0.1.15"
+   },
+   "oneShot": {
+    "wer": 0.03,
+    "recordings": 315,
+    "referenceWords": 5496
+   },
+   "streamedInput": null,
+   "underLoad": null,
+   "byCohort": {
+    "abbrev": {
+     "wer": 0.0625,
+     "recordings": 15,
+     "referenceWords": 192
+    },
+    "alnum": {
+     "wer": 0.0143,
+     "recordings": 18,
+     "referenceWords": 210
+    },
+    "contact": {
+     "wer": 0.1481,
+     "recordings": 15,
+     "referenceWords": 162
+    },
+    "currency": {
+     "wer": 0.04,
+     "recordings": 18,
+     "referenceWords": 225
+    },
+    "datetime": {
+     "wer": 0.0506,
+     "recordings": 18,
+     "referenceWords": 237
+    },
+    "dense": {
+     "wer": 0.0789,
+     "recordings": 9,
+     "referenceWords": 228
+    },
+    "heteronym": {
+     "wer": 0.0,
+     "recordings": 15,
+     "referenceWords": 213
+    },
+    "long": {
+     "wer": 0.0215,
+     "recordings": 12,
+     "referenceWords": 558
+    },
+    "names": {
+     "wer": 0.0,
+     "recordings": 15,
+     "referenceWords": 102
+    },
+    "numbers": {
+     "wer": 0.0583,
+     "recordings": 21,
+     "referenceWords": 309
+    },
+    "paragraph": {
+     "wer": 0.0,
+     "recordings": 12,
+     "referenceWords": 1185
+    },
+    "phone": {
+     "wer": 0.1515,
+     "recordings": 15,
+     "referenceWords": 99
+    },
+    "prose": {
+     "wer": 0.0,
+     "recordings": 27,
+     "referenceWords": 417
+    },
+    "questions": {
+     "wer": 0.0,
+     "recordings": 12,
+     "referenceWords": 123
+    },
+    "repair": {
+     "wer": 0.0348,
+     "recordings": 18,
+     "referenceWords": 345
+    },
+    "spelled": {
+     "wer": 0.1667,
+     "recordings": 12,
+     "referenceWords": 72
+    },
+    "symbols": {
+     "wer": 0.0909,
+     "recordings": 12,
+     "referenceWords": 165
+    },
+    "tech": {
+     "wer": 0.0152,
+     "recordings": 12,
+     "referenceWords": 198
+    },
+    "terms": {
+     "wer": 0.0,
+     "recordings": 18,
+     "referenceWords": 192
+    },
+    "units": {
+     "wer": 0.0,
+     "recordings": 12,
+     "referenceWords": 150
+    },
+    "worded": {
+     "wer": 0.0,
+     "recordings": 9,
+     "referenceWords": 114
+    }
+   },
+   "spans": {
+    "all": {
+     "passed": 165,
+     "n": 219,
+     "rate": 0.7534
+    },
+    "byCategory": {
+     "context": {
+      "passed": 15,
+      "n": 24,
+      "rate": 0.625
+     },
+     "sequence": {
+      "passed": 24,
+      "n": 42,
+      "rate": 0.5714
+     },
+     "shorthand": {
+      "passed": 90,
+      "n": 117,
+      "rate": 0.7692
+     },
+     "term": {
+      "passed": 36,
+      "n": 36,
+      "rate": 1.0
+     }
+    },
+    "forListener": 42
+   },
+   "instrumentErrors": 0
+  }
+ },
+ "hardParts": {
+  "all": {
+   "passed": 162,
+   "n": 219,
+   "rate": 0.7397
+  },
+  "byCategory": {
+   "context": {
+    "passed": 15,
+    "n": 24,
+    "rate": 0.625
+   },
+   "sequence": {
+    "passed": 24,
+    "n": 42,
+    "rate": 0.5714
+   },
+   "shorthand": {
+    "passed": 87,
+    "n": 117,
+    "rate": 0.7436
+   },
+   "term": {
+    "passed": 36,
+    "n": 36,
+    "rate": 1.0
+   }
+  },
+  "unresolved": 0,
+  "rule": "one verdict per hard part: a term counts only if every transcriber heard it right; any other kind by the transcribers' majority, with Zoom Scribe as the third where Deepgram and Whisper split"
+ },
+ "wordError": {
+  "oneShot": {
+   "wer": 0.0267,
+   "recordings": 315,
+   "referenceWords": 5496,
+   "unresolved": 0
+  },
+  "byCohort": {
+   "abbrev": {
+    "wer": 0.0625,
+    "recordings": 15,
+    "referenceWords": 192,
+    "unresolved": 0
+   },
+   "alnum": {
+    "wer": 0.0143,
+    "recordings": 18,
+    "referenceWords": 210,
+    "unresolved": 0
+   },
+   "contact": {
+    "wer": 0.1481,
+    "recordings": 15,
+    "referenceWords": 162,
+    "unresolved": 0
+   },
+   "currency": {
+    "wer": 0.0667,
+    "recordings": 18,
+    "referenceWords": 225,
+    "unresolved": 0
+   },
+   "datetime": {
+    "wer": 0.038,
+    "recordings": 18,
+    "referenceWords": 237,
+    "unresolved": 0
+   },
+   "dense": {
+    "wer": 0.0921,
+    "recordings": 9,
+    "referenceWords": 228,
+    "unresolved": 0
+   },
+   "heteronym": {
+    "wer": 0.0,
+    "recordings": 15,
+    "referenceWords": 213,
+    "unresolved": 0
+   },
+   "long": {
+    "wer": 0.0161,
+    "recordings": 12,
+    "referenceWords": 558,
+    "unresolved": 0
+   },
+   "names": {
+    "wer": 0.0,
+    "recordings": 15,
+    "referenceWords": 102,
+    "unresolved": 0
+   },
+   "numbers": {
+    "wer": 0.0291,
+    "recordings": 21,
+    "referenceWords": 309,
+    "unresolved": 0
+   },
+   "paragraph": {
+    "wer": 0.0,
+    "recordings": 12,
+    "referenceWords": 1185,
+    "unresolved": 0
+   },
+   "phone": {
+    "wer": 0.0606,
+    "recordings": 15,
+    "referenceWords": 99,
+    "unresolved": 0
+   },
+   "prose": {
+    "wer": 0.0,
+    "recordings": 27,
+    "referenceWords": 417,
+    "unresolved": 0
+   },
+   "questions": {
+    "wer": 0.0,
+    "recordings": 12,
+    "referenceWords": 123,
+    "unresolved": 0
+   },
+   "repair": {
+    "wer": 0.0348,
+    "recordings": 18,
+    "referenceWords": 345,
+    "unresolved": 0
+   },
+   "spelled": {
+    "wer": 0.125,
+    "recordings": 12,
+    "referenceWords": 72,
+    "unresolved": 0
+   },
+   "symbols": {
+    "wer": 0.0909,
+    "recordings": 12,
+    "referenceWords": 165,
+    "unresolved": 0
+   },
+   "tech": {
+    "wer": 0.0152,
+    "recordings": 12,
+    "referenceWords": 198,
+    "unresolved": 0
+   },
+   "terms": {
+    "wer": 0.0,
+    "recordings": 18,
+    "referenceWords": 192,
+    "unresolved": 0
+   },
+   "units": {
+    "wer": 0.0,
+    "recordings": 12,
+    "referenceWords": 150,
+    "unresolved": 0
+   },
+   "worded": {
+    "wer": 0.0,
+    "recordings": 9,
+    "referenceWords": 114,
+    "unresolved": 0
+   }
+  },
+  "rule": "a word counts as wrong when most transcribers hear it wrong, and a name only when every transcriber does, with Zoom Scribe as the third where Deepgram and Whisper differ or both miss a name"
+ },
+ "instrumentDisagreements": 60,
+ "naturalness": {
+  "model": "utmos22-strong",
+  "scale": "1-5, a listener model's estimate of a mean opinion score",
+  "mos": {
+   "n": 312,
+   "p50": 4.4,
+   "p90": 4.5,
+   "p95": 4.5,
+   "p50Ci95": [
+    4.4,
+    4.4
+   ],
+   "mean": 4.318
+  },
+  "byCohort": {
+   "abbrev": 4.149,
+   "alnum": 4.33,
+   "contact": 4.277,
+   "currency": 4.264,
+   "datetime": 4.37,
+   "dense": 4.362,
+   "heteronym": 4.277,
+   "long": 4.463,
+   "names": 4.332,
+   "numbers": 4.368,
+   "paragraph": 4.466,
+   "phone": 4.41,
+   "prose": 4.307,
+   "questions": 4.114,
+   "repair": 4.222,
+   "spelled": 4.248,
+   "symbols": 4.239,
+   "tech": 4.445,
+   "terms": 4.375,
+   "units": 4.263,
+   "worded": 4.464
+  }
+ }
+}

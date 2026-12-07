@@ -44,6 +44,7 @@ from tts_bench.adapters.smallest import SmallestAdapter
 from tts_bench.adapters.soniox import SonioxAdapter
 from tts_bench.adapters.speechify import SpeechifyAdapter
 from tts_bench.adapters.speechify_http import SpeechifyHTTPAdapter
+from tts_bench.adapters.spero import SperoAdapter
 from tts_bench.adapters.xai import XaiTTSAdapter
 
 
@@ -106,6 +107,7 @@ JUDITH = "en-US-judith"                              # Murf Falcon 2.1, female U
 NADINE = "83548de556df48ba8c09c42a57c51d85"            # HeyGen "Nadine - Calm & Gentle", female English, the public voice HeyGen's docs start with
 MARGARET = "voice_447"                                  # Mistral "Margaret", female US English, the realtime session's default voice
 BOSON_DEFAULT = "default"                               # Boson Higgs TTS's default preset voice, the one Boson asked the bench to run
+SPERO_F1 = "spero-f1"                                   # Spero, female US English, the one of its two voices that streams
 
 PROVIDERS: dict[str, ProviderEntry] = {
     "fake": ProviderEntry("fake", FakeTTSAdapter, "FAKE_KEY_UNUSED", (Model("scripted", "tone"),)),
@@ -284,6 +286,13 @@ PROVIDERS: dict[str, ProviderEntry] = {
               "reply before t0; text appends, flush ends a turn (flushed), cancel is answered by cancelled; one turn at a "
               "time per socket; normalize on and language eng, as Boson asked; the server paces audio at playback "
               "speed once the client holds 1 s of it",
+    ),
+    "spero": ProviderEntry(
+        "spero", SperoAdapter, "SPERO_API_KEY",
+        (Model("spero-v1", SPERO_F1),),
+        notes="OpenAI-compatible HTTP (POST /v1/audio/speech) with stream=true: raw 24 kHz PCM as it is synthesised; "
+              "whole text per request; only spero-f1 streams (spero-m1 is files only: option stream=false, whose first "
+              "audio is the whole render and not comparable with a stream); voice checked against /v1/voices before t0",
     ),
 }
 

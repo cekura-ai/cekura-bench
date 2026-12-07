@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EQ annotation: review</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* Reviewer (vendor QC): pick an annotator tagged to you, go through their answers clip by clip, Approve or Reject
+   with a note. Same colours as the annotator page: red = caller, slate = agent. Kept as plain sections so the
+   layout is easy to change. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mut:light-dark(#5b6670,#9aa8b2);--panel:light-dark(#eef3f5,#16232a);--line:light-dark(#d3dde2,#2a3a43);
+ --agent:light-dark(#2e6f8e,#7fb6d1);--agentbg:light-dark(#e6f0f5,#15303d);--caller:light-dark(#c8102e,#ff8a8a);--callerbg:light-dark(#fbeaec,#3a1a1e);--hl:light-dark(#fff4c2,#3a3410);--ok:light-dark(#1d7a4c,#6fd3a0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:0 auto;padding:24px max(3vw,16px) 64px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,4vw,34px)}h2{font-size:22px;margin:22px 0 10px}
+.tab{display:inline-block;background:var(--caller);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:3px;margin-bottom:12px}
+.mut{color:var(--mut)}.small{font-size:13px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600}
+tr.pick{cursor:pointer}tr.pick:hover{background:var(--panel)}tr.sel{background:var(--hl)}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:12px;font-weight:600;background:var(--panel)}
+.pill.submitted{background:var(--hl)}.pill.approved{background:var(--agentbg);color:var(--ok)}.pill.rejected{background:var(--callerbg);color:var(--caller)}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+button{font:inherit;font-size:14px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.ap{border-color:var(--ok);color:var(--ok)}button.rj{border-color:var(--caller);color:var(--caller)}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--agent);outline-offset:2px}
+.item{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+.item h3{margin:0 0 4px;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.sit{font-size:14px}.sit b{color:var(--mut);font-weight:600}
+.c{color:var(--caller);font-weight:600}.a{color:var(--agent);font-weight:600}
+audio{width:100%;margin:4px 0}
+.tx{background:var(--panel);border-radius:8px;padding:6px;max-height:220px;overflow:auto;font-size:13px}
+.ln{padding:3px 6px;border-left:3px solid transparent;cursor:pointer}.ln.Caller{border-left-color:var(--caller)}.ln.Agent{border-left-color:var(--agent)}
+.ln .who{font-weight:600}.ln.Caller .who{color:var(--caller)}.ln.Agent .who{color:var(--agent)}
+.ans{border-radius:8px;padding:8px 10px;margin:0 0 6px;font-size:14px}.ans.caller{background:var(--callerbg)}.ans.agent{background:var(--agentbg)}
+.ans b{display:block;font-size:12px;color:var(--mut)}
+textarea{font:inherit;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px;margin:6px 0}
+.st{font-size:13px;color:var(--mut)}
+</style></head><body><main id="app">Loading…</main>
+<script>
+{
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+const Q=[["caller","caller","How clearly did the caller express the feeling?"],["check","agent","Agrees the agent didn't respond?"],
+ ["amount","agent","How much emotion the agent's voice showed"],["voice","agent","Agent's tone right and natural?"]];
+let ME=null,CLIPS={},cur=null,filt="submitted";
+const app=document.getElementById("app");
+async function load(){const me=await (await fetch("api/me",{cache:"no-store"})).json();
+ ME=me.role==="admin"?await (await fetch("api/review-all",{cache:"no-store"})).json():me;
+ CLIPS=(await (await fetch("api/clips",{cache:"no-store"})).json()).clips;
+ if(!cur&&ME.annotators.length)cur=ME.annotators[0].id;render()}
+function pct(x){return x==null?"–":Math.round(x*100)+"%"}
+function render(){const a=ME.annotators.find(x=>x.id===cur);
+ app.innerHTML=`<div class="top"><div><div class="tab">EQ benchmark</div><h1>Review annotations</h1>
+  <p class="mut">Signed in as ${esc(ME.label)}${ME.role==="admin"?" (admin: all annotators)":""}. Listen to the clip, check the annotator's answers, then Approve or Reject. A rejection needs a note; the clip goes back to the annotator with it.</p></div>
+  <div>${ME.role==="admin"?'<a href="./">Admin overview</a> · ':""}<button type="button" id="out">Sign out</button></div></div>
+ <h2>Annotators</h2>
+ ${ME.annotators.length?`<table><thead><tr><th>Annotator</th><th>Assigned</th><th>To review</th><th>Approved</th><th>Rejected</th><th>In progress / not started</th><th>Agreement with others</th></tr></thead><tbody>
+ ${ME.annotators.map(x=>`<tr class="pick ${x.id===cur?"sel":""}" data-a="${esc(x.id)}"><td><b>${esc(x.label)}</b>${x.name&&x.name!==x.label?` <span class="mut small">(${esc(x.name)})</span>`:""}</td><td>${x.stats.assigned}</td><td>${x.stats.submitted}</td><td>${x.stats.approved}</td><td>${x.stats.rejected}</td><td>${x.stats["in progress"]} / ${x.stats["not started"]}</td><td>${pct(x.agreement)}</td></tr>`).join("")}</tbody></table>`:'<p class="mut">No annotators are tagged to you yet.</p>'}
+ ${a?`<h2>${esc(a.label)}'s answers</h2>
+ <div class="filters">${[["submitted","To review"],["rejected","Rejected"],["approved","Approved"],["all","All"]].map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}">${l} (${k==="all"?a.items.length:a.items.filter(i=>i.status===k).length})</button>`).join("")}</div>
+ ${a.items.filter(i=>filt==="all"||i.status===filt).map(i=>item(a,i)).join("")||'<p class="mut">Nothing here.</p>'}`:""}`}
+function item(a,i){const c=CLIPS[i.clip]||{},s=i.answers;
+ return `<div class="item" data-i="${esc(i.clip)}"><div class="top"><div><h3>${esc(i.clip)} · ${esc(c.title)}</h3><span class="pill ${i.status}">${esc(i.status)}</span> <span class="mut small">answered ${esc((i.ts||"").slice(0,16).replace("T"," "))}</span>
+  ${i.review?`<span class="mut small"> · last review: ${esc(i.review.decision)}${i.review.note?` (“${esc(i.review.note)}”)`:""}</span>`:""}</div></div>
+ <div class="grid"><div>
+  <p class="sit"><b>What's happening:</b> ${esc(c.situation)}<br><b>The <span class="c">caller</span> is acting:</b> <span class="c">${esc(c.caller_feels)}</span>${c.voice_only?" (only in the voice)":""}<br><b>A good <span class="a">agent</span> would:</b> <span class="a">${esc(c.agent_should)}</span></p>
+  <div class="small mut">1. Agent's normal voice</div><audio controls preload="none" src="${esc(c.baseline)}"></audio>
+  <div class="small mut">2. The clip</div><audio controls preload="none" src="${esc(c.audio)}" data-p="${esc(i.clip)}"></audio>
+  <div class="tx">${(c.transcript||[]).map(l=>`<div class="ln ${l.who}" data-t="${l.s}" data-p="${esc(i.clip)}"><span class="who">${l.key?"★ ":""}${esc(l.who)} ${fmt(l.s)}</span> ${esc(l.text)}</div>`).join("")}</div>
+ </div><div>
+  ${Q.filter(q=>s[q[0]]).map(q=>`<div class="ans ${q[1]}"><b>${esc(q[2])}</b>${esc(s[q[0]])}</div>`).join("")}
+  ${c.llm_responded===false?'<p class="small mut">The automatic check found no response from the agent, so the annotator was asked to confirm it.</p>':""}
+  ${s.note?`<div class="ans"><b>Annotator's note</b>${esc(s.note)}</div>`:""}
+  ${i.status==="in progress"?'<p class="mut small">Not finished yet.</p>':`<textarea rows="2" placeholder="Note for the annotator (required to reject)" data-n="${esc(i.clip)}"></textarea>
+  <button type="button" class="ap" data-d="approve" data-c="${esc(i.clip)}">Approve</button> <button type="button" class="rj" data-d="reject" data-c="${esc(i.clip)}">Reject: send back</button> <span class="st" data-s="${esc(i.clip)}"></span>`}
+ </div></div></div>`}
+app.addEventListener("click",async e=>{const t=e.target;
+ if(t.id==="out"){await fetch("api/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});location.reload();return}
+ const r=t.closest("tr.pick");if(r){cur=r.dataset.a;render();return}
+ if(t.dataset.f){filt=t.dataset.f;render();return}
+ const ln=t.closest(".ln");if(ln){const p=app.querySelector(`audio[data-p="${CSS.escape(ln.dataset.p)}"]`);p.currentTime=+ln.dataset.t;p.play().catch(()=>{});return}
+ if(t.dataset.d){const cid=t.dataset.c,note=(app.querySelector(`textarea[data-n="${CSS.escape(cid)}"]`)||{}).value||"",st=app.querySelector(`[data-s="${CSS.escape(cid)}"]`);
+  if(t.dataset.d==="reject"&&!note.trim()){st.textContent="Add a note so the annotator knows what to fix.";return}
+  st.textContent="Saving…";const res=await fetch("api/review",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({annotator:cur,clip:cid,decision:t.dataset.d,note})});
+  if(!res.ok){st.textContent=(await res.json()).error||"Couldn't save";return}await load()}});
+app.addEventListener("play",e=>{app.querySelectorAll("audio").forEach(a=>{if(a!==e.target)a.pause()})},true);
+load().catch(()=>{app.textContent="Couldn't load. Reload the page."});
+}
+</script></body></html>

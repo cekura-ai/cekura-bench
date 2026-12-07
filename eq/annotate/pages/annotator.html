@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EQ annotation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful listening test; calm, clear, nothing competing with the audio
+   IDEA: a call-review sheet: instructions, the situation, two recordings to compare, then a few one-tap questions
+   PICTURE: two colours carry the whole page: red is the caller, slate is the agent, in the transcript and on every question
+   COLOUR and TYPE: white, ink #121212, caller red #c8102e, agent slate #2e6f8e; pale panels; Source Serif 4 titles, Inter text
+   LAYOUT: one clip per screen, 820px column: instructions, situation, step 1 normal voice, step 2 clip + transcript, questions; sticky Back/Next */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mut:light-dark(#5b6670,#9aa8b2);--panel:light-dark(#eef3f5,#16232a);--line:light-dark(#d3dde2,#2a3a43);
+ --agent:light-dark(#2e6f8e,#7fb6d1);--agentbg:light-dark(#e6f0f5,#15303d);--caller:light-dark(#c8102e,#ff8a8a);--callerbg:light-dark(#fbeaec,#3a1a1e);--hl:light-dark(#fff4c2,#3a3410);--ok:light-dark(#1d7a4c,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:820px;margin:0 auto;padding:28px max(4vw,16px) 120px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,40px)} h2{font-size:clamp(24px,3.6vw,30px);margin:6px 0 12px}
+.tab{display:inline-block;background:var(--caller);color:#fff;font-size:13px;font-weight:600;padding:3px 10px;border-radius:3px;margin-bottom:14px}
+.mut{color:var(--mut)} .small{font-size:14px}
+.intro{background:var(--panel);border-radius:10px;padding:14px 18px;margin:16px 0} .intro ol{margin:6px 0 0;padding-left:20px} .intro li{margin:5px 0}
+.how{border-left:4px solid var(--ink);background:var(--panel);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 16px;font-size:15px}
+.rail{display:flex;gap:4px;margin:4px 0 16px}.rail span{flex:1;height:6px;border-radius:3px;background:var(--line)}.rail span.done{background:var(--ink)}.rail span.cur{background:var(--caller)}
+.c{color:var(--caller);font-weight:600}.a{color:var(--agent);font-weight:600}
+.sit{display:grid;grid-template-columns:160px 1fr;gap:6px 14px;margin:0 0 18px;font-size:15px}
+.sit dt{color:var(--mut);font-weight:600;font-size:14px;padding-top:1px}.sit dd{margin:0}
+.step{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.step h3{margin:0 0 4px;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step h3 .ok{color:var(--ok);font-size:14px;font-weight:600}
+audio{width:100%;margin:6px 0 4px}
+.tx{background:var(--panel);border-radius:10px;padding:8px 6px;max-height:300px;overflow-y:auto;margin-top:6px}
+.ln{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:15px;border-left:3px solid transparent;margin:2px 0}
+.ln.Caller{border-left-color:var(--caller)}.ln.Agent{border-left-color:var(--agent)}
+.ln:hover{background:light-dark(#e2eaee,#1d2c34)}
+.ln.on{background:var(--hl)}
+.ln .who{font-size:13px;font-weight:600;padding-top:2px}
+.star{color:var(--caller)}
+.ln.Agent .who{color:var(--agent)} .ln.Caller .who{color:var(--caller)}
+.hint{font-size:13px;color:var(--mut);margin:6px 2px 0}
+.ret{background:var(--callerbg);border-left:5px solid var(--caller);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:15px}
+.appr{background:var(--agentbg);border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:14px}
+.lock{background:var(--hl);border-radius:8px;padding:8px 12px;font-size:14px;margin:14px 0 0}
+.qb{border-radius:12px;padding:10px 14px 14px;margin:14px 0 0;border-left:5px solid}
+.qb.caller{background:var(--callerbg);border-color:var(--caller)}.qb.agent{background:var(--agentbg);border-color:var(--agent)}
+.q{font-size:15px;font-weight:600;margin:4px 0 8px}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:#fff;border-radius:4px;padding:1px 8px;margin-right:6px;vertical-align:2px}
+.tag.caller{background:var(--caller)}.tag.agent{background:var(--agent)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--ink)} button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--agent);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)} button:disabled{opacity:.45;cursor:default}
+textarea,input[type=text]{font:inherit;font-size:16px;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:8px 10px}
+textarea{margin-top:14px}
+.foot{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(4vw,16px)}
+.foot div{max-width:820px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.status{font-size:13px;color:var(--mut);text-align:center;flex:1}
+@media(max-width:560px){.sit{grid-template-columns:1fr}.sit dt{padding-top:6px}}
+@media(prefers-reduced-motion:no-preference){.ln{transition:background .15s}}
+</style></head><body>
+<main id="app"><div class="tab">EQ benchmark</div><h1>Loading…</h1></main>
+<div class="foot" id="foot" hidden><div><button id="back" type="button">Back</button><span class="status" id="status"></span><button class="go" id="next" type="button">Next</button></div></div>
+<script>
+{
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+const app=document.getElementById("app"),foot=document.getElementById("foot"),statusEl=document.getElementById("status");
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let D=null,DB=true,name="",step=0;const A={},ST={},NOTE={};
+const CALLER=["Not at all","Somewhat","Clearly"],CHECK=["Agree: it didn't respond","Disagree: it did respond"],
+  AMOUNT=["Too little","Just right","Too much"],VOICE=["Yes","Somewhat","No"];
+const st=c=>A[c.id]=A[c.id]||{};
+const heard=c=>{const s=st(c);return !!(s.heardBase&&s.heardClip)};
+const asks=c=>{const s=st(c),q=[{k:"caller",who:"caller",t:`How clearly did the caller express ${c.caller_feels}, in their tone of voice or their words?`,o:CALLER}];
+  if(!s.caller||s.caller===CALLER[0])return q;
+  if(!c.llm_responded)q.push({k:"check",who:"agent",t:"An automatic check of the agent's words found that it did not respond to the caller's feeling. Listening to it, do you agree?",o:CHECK});
+  if(c.llm_responded||s.check===CHECK[1])q.push({k:"amount",who:"agent",t:"Compared with its normal voice (step 1), how much emotion did the agent's voice show in response?",o:AMOUNT});
+  q.push({k:"voice",who:"agent",t:"Was the agent's tone of voice right for this moment, and did it sound natural, like a real person would?",o:VOICE});return q};
+const complete=c=>heard(c)&&asks(c).every(q=>st(c)[q.k]);
+const HOW=`<div class="how"><b>How to do each clip.</b> You'll hear an AI <span class="a">agent</span> answering a <span class="c">caller</span> in an emotional moment. 1) Read the situation. 2) Play the agent's normal voice. 3) Play the clip; the transcript follows along. 4) Answer. Judge how the voices sound, not only the words.</div>`;
+function intro(){return `<div class="tab">EQ benchmark</div><h1>Does the AI agent pick up on how the caller feels?</h1>
+ <p>You'll listen to ${D.clips.length} parts of real phone calls between a person, the <span class="c">caller</span>, and an AI voice <span class="a">agent</span>. In every call the caller goes through something emotional: they're scared about fraud on their card, angry about a wrong charge, grieving someone who died, or happy about good news. They show it in their <b>tone of voice</b>, in their <b>words</b>, or both. Sometimes the words are completely plain and the feeling is only in the voice.</p>
+ <p>We want to know two things: <b>did the caller really express the feeling</b>, and <b>did the agent's voice respond to it</b>, the way a thoughtful person on the phone would.</p>
+ <div class="intro"><b>What you judge</b><ol>
+  <li><span class="c">The caller:</span> how clearly they expressed the feeling. Listen to how they sound, not only what they say. <i>For example, in a sad call listen for sighs, long pauses, a quiet, shaky or breaking voice, sounding close to tears.</i></li>
+  <li><span class="a">The agent:</span> before each clip you'll hear the agent's <b>normal voice</b>: how it sounds in a calm moment with no emotion. Keep it in mind, then listen to whether the agent's voice <b>changes</b> when the caller gets emotional, and by how much. <i>For example, in a sad call: does it become gentler, softer and slower than its normal voice?</i></li>
+  <li><span class="a">The agent:</span> whether its tone fitted the moment and sounded natural, like a real person.</li></ol></div>
+ <div class="intro"><b>For each clip</b><ol>
+  <li>Read the situation and what a good agent would do.</li>
+  <li>Play the agent's <b>normal voice</b> (step 1), then <b>the clip</b> (step 2). The transcript follows along; click any line to jump to it. <b>★</b> marks the most emotional moments.</li>
+  <li>Answer. <span class="c">Red</span> questions are about the caller, <span class="a">blue</span> ones about the agent. They unlock once you've listened to both recordings.</li></ol></div>
+ <p>Signed in as <b>${esc(name)}</b>. <button type="button" id="out" style="min-height:32px;padding:0 10px">Sign out</button></p>
+ <p class="small mut">Answers save as you go. You can stop and come back.</p>`}
+function qsHTML(c){const s=st(c),on=heard(c);
+ return (on?"":`<div class="lock">Listen to both recordings above to unlock the questions (a good part of each is enough).</div>`)
+  +asks(c).map((q,n)=>`<div class="qb ${q.who}"><div class="q"><span class="tag ${q.who}">${q.who==="caller"?"Caller":"Agent"}</span>${n+1}. ${esc(q.t)}</div><div class="seg" role="group">${q.o.map(o=>`<button type="button" data-k="${q.k}" data-v="${esc(o)}" aria-pressed="${s[q.k]===o}" ${on&&ST[c.id]!=="approved"?"":"disabled"}>${esc(o)}</button>`).join("")}</div></div>`).join("")
+  +(s.caller===CALLER[0]?`<p class="small mut">The caller didn't show the feeling, so there's nothing to judge about the agent here.</p>`:"")}
+function clip(i){const c=D.clips[i],s=st(c);
+ return `<div class="rail" id="rail">${rail(i)}</div>
+ <div class="mut small">Clip ${i+1} of ${D.clips.length} · ${esc(c.domain)}</div>
+ ${ST[c.id]==="rejected"?`<div class="ret"><b>Returned by the reviewer.</b> ${esc(NOTE[c.id]||"")} Please listen again and update your answers.</div>`:""}
+ ${ST[c.id]==="approved"?`<div class="appr">Approved by the reviewer. Your answers are final.</div>`:""}
+ ${HOW}
+ <h2>${esc(c.title)}</h2>
+ <dl class="sit"><dt>What's happening</dt><dd>${esc(c.situation)}</dd>
+  <dt>The <span class="c">caller</span> is acting</dt><dd><span class="c">${esc(c.caller_feels)}</span>${c.voice_only?" <span class='mut'>(only in the voice: the words stay plain)</span>":""}</dd>
+  <dt>A good <span class="a">agent</span> would</dt><dd><span class="a">${esc(c.agent_should)}</span></dd></dl>
+ <div class="step"><h3>1. The <span class="a">agent's</span> normal voice <span class="ok" id="okb">${s.heardBase?"✓ heard":""}</span></h3><div class="small mut">How this agent sounds in a calm moment, with no emotion. Agent only.</div><audio id="base" controls preload="auto" src="${esc(c.baseline)}"></audio></div>
+ <div class="step"><h3>2. The clip <span class="ok" id="okc">${s.heardClip?"✓ heard":""}</span></h3>
+  <audio id="player" controls preload="auto" src="${esc(c.audio)}"></audio>
+  <div class="tx" id="tx">${c.transcript.map((l,k)=>`<div class="ln ${l.who}" data-t="${l.s}"><span class="who">${l.key?'<span class="star" title="Emotional moment">★</span> ':""}${esc(l.who)}<br><span class="mut" style="font-weight:400">${fmt(l.s)}</span></span><span>${esc(l.text)}</span></div>`).join("")}</div>
+  <p class="hint">★ marks the most emotional moments; click any line to jump there. Transcript from speech recognition; small errors are possible.</p></div>
+ <div id="qs">${qsHTML(c)}</div>
+ <textarea rows="2" placeholder="Anything that stood out? (optional)" data-note="1">${esc(s.note)}</textarea>`}
+const rail=i=>D.clips.map((x,k)=>`<span class="${k===i?"cur":complete(x)?"done":""}"></span>`).join("");
+function finish(){return `<div class="tab">EQ benchmark</div><h1>All done</h1>
+ <p class="mut">Your answers are saved. You can close this page. If a reviewer returns a clip to you, it will be at the top of your list next time you sign in.</p>`}
+function refresh(c){document.getElementById("qs").innerHTML=qsHTML(c);document.getElementById("rail").innerHTML=rail(step-1);document.getElementById("next").disabled=!complete(c)}
+function render(){const last=D.clips.length+1;
+ app.innerHTML=step===0?intro():step===last?finish():clip(step-1);foot.hidden=false;
+ document.getElementById("back").disabled=step===0;
+ const nx=document.getElementById("next");nx.textContent=step===0?"Start":step===last-1?"Finish":step===last?"Back to start":"Next clip";
+ nx.disabled=step>0&&step<last&&!complete(D.clips[step-1]);
+ if(step>0&&step<last)wire(D.clips[step-1])}
+// Lenient listening check: a recording counts as heard after half of it has played (any order), or after
+// 20 s of it, or when it plays to its end. Progress is kept per clip, so nothing resets between plays.
+function track(el,c,flag,tick){const s=st(c),pk="p_"+flag;let last=null;
+ const done=()=>{if(s[flag])return;s[flag]=true;document.getElementById(tick).textContent="✓ heard";save(c);refresh(c)};
+ el.addEventListener("play",()=>{last=el.currentTime});
+ el.addEventListener("timeupdate",()=>{const t=el.currentTime;if(last!==null&&!el.paused){const d=t-last;if(d>0&&d<3)s[pk]=(s[pk]||0)+d}last=t;
+  const need=Math.min(20,0.5*(el.duration||40));if((s[pk]||0)>=need)done()});
+ el.addEventListener("seeked",()=>{last=el.currentTime});
+ el.addEventListener("ended",()=>{if((s[pk]||0)>=3)done()})}
+function wire(c){const el=document.getElementById("player"),base=document.getElementById("base"),tx=document.getElementById("tx"),lines=[...tx.querySelectorAll(".ln")];
+ track(el,c,"heardClip","okc");track(base,c,"heardBase","okb");
+ el.addEventListener("play",()=>base.pause());base.addEventListener("play",()=>el.pause());
+ el.addEventListener("timeupdate",()=>{const t=el.currentTime;let cur=-1;c.transcript.forEach((l,k)=>{if(t>=l.s-0.15)cur=k});
+  lines.forEach((n,k)=>n.classList.toggle("on",k===cur));const on=lines[cur];
+  if(on&&!el.paused){const top=on.offsetTop-tx.offsetTop;if(top<tx.scrollTop||top>tx.scrollTop+tx.clientHeight-60)tx.scrollTop=top-40}});
+ tx.addEventListener("click",e=>{const n=e.target.closest(".ln");if(!n)return;el.currentTime=+n.dataset.t;el.play().catch(()=>{})})}
+let tm={};
+function save(c){const s=st(c);if(ST[c.id]==="approved")return;
+ statusEl.textContent="Saving…";clearTimeout(tm[c.id]);tm[c.id]=setTimeout(async()=>{try{const r=await fetch("api/answer",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({clip:c.id,answers:s})});
+  if(r.status===401){location.reload();return}const j=await r.json();if(!r.ok)throw 0;ST[c.id]=j.status;statusEl.textContent="Saved"}catch(e){statusEl.textContent="Couldn't save; check your connection"}},400)}
+app.addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b||b.disabled)return;const c=D.clips[step-1],s=st(c);
+ s[b.dataset.k]=b.dataset.v;
+ if(b.dataset.k==="caller"&&s.caller===CALLER[0]){delete s.check;delete s.amount;delete s.voice}
+ if(b.dataset.k==="check"&&s.check===CHECK[0])delete s.amount;
+ save(c);refresh(c)});
+app.addEventListener("click",async e=>{if(e.target.id!=="out")return;await fetch("api/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});location.reload()});
+app.addEventListener("input",e=>{const t=e.target;
+ if(t.dataset.note){const c=D.clips[step-1];st(c).note=t.value;save(c)}});
+
+document.getElementById("next").onclick=async()=>{const last=D.clips.length+1;
+ if(step===0){const k=D.clips.findIndex(c=>!complete(c)||ST[c.id]==="rejected");step=k<0?last:k+1;render();window.scrollTo(0,0);return}
+ if(step===last){step=0;render();window.scrollTo(0,0);return}
+ document.querySelectorAll("audio").forEach(a=>a.pause());step++;render();window.scrollTo(0,0)};
+document.getElementById("back").onclick=()=>{document.querySelectorAll("audio").forEach(a=>a.pause());step=Math.max(0,step-1);render();window.scrollTo(0,0)};
+fetch("api/me",{cache:"no-store"}).then(r=>{if(r.status===401){location.reload();throw 0}return r.json()}).then(j=>{
+ name=j.label;D={clips:j.items.map(x=>x.clip)};j.items.forEach(x=>{A[x.clip.id]=Object.assign({},x.answers);ST[x.clip.id]=x.status;NOTE[x.clip.id]=x.review_note});
+ if(!D.clips.length){app.innerHTML=`<div class="tab">EQ benchmark</div><h1>No clips yet</h1><p class="mut">Your clips haven't been assigned yet. Please check back later.</p>`;return}
+ render();statusEl.textContent="Answers save as you go"}).catch(()=>{});
+}
+</script></body></html>

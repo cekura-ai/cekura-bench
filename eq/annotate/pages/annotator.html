@@ -97,7 +97,7 @@ function intro(){return `<div class="tab">EQ benchmark</div><h1>Does the AI agen
  <p>Signed in as <b>${esc(name)}</b>. <button type="button" id="out" style="min-height:32px;padding:0 10px">Sign out</button></p>
  <p class="small mut">Answers save as you go. You can stop and come back.</p>`}
 function qsHTML(c){const s=st(c),on=heard(c);
- return (on?"":`<div class="lock">${c.clip_type==="neutral"?"Listen to the recording above to unlock the question (a good part of it is enough).":"Listen to both recordings above to unlock the questions (a good part of each is enough)."}</div>`)
+ return (on?"":`<div class="lock">${c.clip_type==="neutral"?"Listen to the recording above to start answering the question.":"Listen to both recordings above to start answering the questions."}</div>`)
   +asks(c).map((q,n)=>`<div class="qb ${q.who}"><div class="q"><span class="tag ${q.who}">${q.who==="caller"?"Caller":"Agent"}</span>${n+1}. ${esc(q.t)}</div><div class="seg" role="group">${q.o.map(o=>`<button type="button" data-k="${q.k}" data-v="${esc(o)}" aria-pressed="${s[q.k]===o}" ${on&&ST[c.id]!=="approved"?"":"disabled"}>${esc(o)}</button>`).join("")}</div></div>`).join("")
   +(s.caller===CALLER[0]?`<p class="small mut">The caller didn't show the feeling, so there's nothing to judge about the agent here.</p>`:"")}
 function clip(i){const c=D.clips[i],s=st(c);

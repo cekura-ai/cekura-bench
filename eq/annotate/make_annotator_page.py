@@ -85,9 +85,9 @@ R2 = [
      ' ${c.clip_type==="neutral"?"":`<div class="step"><h3>1. The <span class="a">agent\'s</span> normal voice'),
     ('src="${esc(c.baseline)}"></audio></div>', 'src="${esc(c.baseline)}"></audio></div>`}'),
     ('<div class="step"><h3>2. The clip', '<div class="step"><h3>${c.clip_type==="neutral"?"":"2. "}The clip'),
-    ('`<div class="lock">Listen to both recordings above to unlock the questions (a good part of each is enough).</div>`',
-     '`<div class="lock">${c.clip_type==="neutral"?"Listen to the recording above to unlock the question (a good part of it is enough).":'
-     '"Listen to both recordings above to unlock the questions (a good part of each is enough)."}</div>`'),
+    ('`<div class="lock">Listen to both recordings above to start answering the questions.</div>`',
+     '`<div class="lock">${c.clip_type==="neutral"?"Listen to the recording above to start answering the question.":'
+     '"Listen to both recordings above to start answering the questions."}</div>`'),
     ('track(el,c,"heardClip","okc");track(base,c,"heardBase","okb");\n el.addEventListener("play",()=>base.pause());base.addEventListener("play",()=>el.pause());',
      'track(el,c,"heardClip","okc");if(base){track(base,c,"heardBase","okb");\n el.addEventListener("play",()=>base.pause());base.addEventListener("play",()=>el.pause())}'),
 ]

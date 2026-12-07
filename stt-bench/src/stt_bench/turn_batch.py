@@ -42,10 +42,11 @@ def prepare(root,models=None,assemblyai_starts_per_minute=5):
             'gradium':3,'inworld':32,'reson8':32,'smallest':32,'soniox':32,'sarvam':16,
             'cartesia':16,'elevenlabs':16,'gemini':10,'zoom':16,
             'aircaps':1,
-            # Spero allows four concurrent live streams per key and account, shared by all three Odesa-1 models,
-            # and counts a closed stream for a moment after it closes: four back-to-back sessions were refused
-            # once in the full run ("At most 4 live streams at a time per API key."). A turn has one attempt.
-            'spero':3,
+            # Spero's live-stream cap is per API key and shared by all three Odesa-1 models (4 at first, then 32,
+            # verified with 32 concurrent sessions). A closed stream still counts for a moment after it closes,
+            # and a turn has one attempt. Each Odesa-1 model runs its full benchmark (6 workers) and six turn runs
+            # (clean + 5 conditions) at once, so one stream per turn run keeps two models at 24 of the 32 streams.
+            'spero':1,
             # Murf refused a tenth concurrent Finch stream in the full run and held at five.
             'murf':5,
             # Mistral publishes no realtime ceiling; ten concurrent streams were accepted live.

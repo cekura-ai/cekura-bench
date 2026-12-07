@@ -46,8 +46,15 @@ Provider keys are read from a dotenv file (`--env`); values never enter reports.
 | `turn-taking-bench site-export` | Refresh the leaderboard site's data from a full run: checks every published value reproduces, then adds new models, the overall rank (end of turn averaged over conditions, with a 95% interval) and per-scenario breakdowns |
 
 Reference systems (`adapters/`): a classic cascade's end-of-turn decision (Deepgram Flux), Smart Turn v3 and an energy VAD.
+Two-channel audio turn detectors (`adapters/kuroko.py`): Kuroko, see below.
 Streaming speech-to-text turn detectors (`adapters/`): Reson8 (`reson8_turns`, rumble-2 on its turns endpoint, key `RESON_API_KEY`), end of turn only; like Flux it needs `--realtime`.
 Speech-to-speech adapters (`s2s/`): OpenAI Realtime, GPT-Live, Azure Realtime, Gemini Live (incl. extended thinking), Grok, Amazon Nova Sonic, Phonic, Deepslate, Higgs Realtime, Smallest Hydra, Rime Prism and Deepgram Voice Agent, each run at its provider's default turn settings unless a flag says otherwise. Models other than a provider's pinned default are selected with `--config model=<id>`, e.g. `--model s2s:grok-realtime --config model=grok-voice-3.0` or `--model s2s:phonic --config model=phonic-1.1`.
+
+### Kuroko
+
+Kuroko (Spero / PatientDesk AI, Apache-2.0) hears both speakers, so it is the one model here that reads the other channel: the runner hands it the conversation (`begin_conversation`) and, while one channel is streamed, it reads the other channel frame for frame in step, never ahead. Each channel's pass runs Silero VAD 6.2.3 on both channels, the model's one-step ONNX export once per direction (40 ms steps, 20 s remembered, the configuration Spero recommends) and the turn-1-mini timing rules with Kuroko's `policy.json`, and emits that channel's end-of-turn and interruption events. It runs offline on CPU with no key: `uv sync --extra smart-turn` (onnxruntime) and `turn-taking-bench setup kuroko`, then `turn-taking-bench run --model kuroko --dataset <dir>`.
+
+Spero publishes the model and the rules' settings but not the rules' code; `adapters/kuroko.py` implements them from the write-up and states each reading where the prose leaves a choice. Audio is quantised to 16 bits before the model, as it was trained (`--config int16=false` turns that off). The model was trained on recorded rooms; the card suggests a higher mel `floor` for digitally silent channels such as a synthetic voice, untested, so the default is the training value.
 
 ## Running the public set
 

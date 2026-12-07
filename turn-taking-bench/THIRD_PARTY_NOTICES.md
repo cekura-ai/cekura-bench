@@ -28,3 +28,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ```
+
+## Kuroko
+
+`src/turn_taking_bench/adapters/kuroko.py` runs Kuroko by PatientDesk AI (Spero), https://huggingface.co/cloud0day3/kuroko. Its weights and its one-step ONNX export (`onnx/kuroko-stream.onnx`, fetched by `turn-taking-bench setup kuroko`, not redistributed here) are released under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). The adapter's streaming loop follows the model card's "One step at a time" example; its decision rules are implemented from Spero's write-up (https://spero.audio/blog/kuroko), which takes them from p99lab's turn-1-mini (https://github.com/P99Lab/turn-1-mini), with the settings of Kuroko's `policy.json`. Silero VAD 6.2.3 (`onnx/silero_vad.onnx`) is by the Silero Team under the MIT licence.

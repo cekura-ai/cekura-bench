@@ -209,6 +209,12 @@ def run_conversation(job: ConversationJob) -> ConversationResult:
         conv: Conversation = load_audio_conversation(job.conversation_id, job.location, job.duration_s)
         model = build_model(job.model_name, job.model_config)
         per_speaker: dict[int, SpeakerEvents] = {}
+        # Optional hook: a two-channel model (Kuroko) is handed the conversation
+        # so it can read the other channel in lockstep with the one streamed; it
+        # must read frame i of the other channel only when frame i is pushed.
+        begin_conversation = getattr(model, "begin_conversation", None)
+        if begin_conversation is not None:
+            begin_conversation(conv)
         # Optional hook: a model that needs to know which channel is coming
         # (an S2S model opens a provider session for the caller channel and
         # replaces the agent channel) is told before ``reset``; returning False

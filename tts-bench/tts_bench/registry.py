@@ -242,13 +242,13 @@ PROVIDERS: dict[str, ProviderEntry] = {
     ),
     "assemblyai": ProviderEntry(
         "assemblyai", AssemblyAITTSAdapter, "ASSEMBLY_API_KEY",
-        (Model("assemblyai-tts-1", AUDREY),),
+        (Model("assemblyai-tts-1-1", AUDREY), Model("assemblyai-tts-1", AUDREY)),
         notes="OpenAI-compatible HTTP streaming, raw 24 kHz PCM; voice by voice_id, OpenAI's voice left out; "
               "whole text per request; US data zone",
     ),
     "assemblyai-streaming": ProviderEntry(
         "assemblyai-streaming", AssemblyAIStreamingAdapter, "ASSEMBLY_API_KEY",
-        (Model("assemblyai-tts-1", AUDREY),),
+        (Model("assemblyai-tts-1-1", AUDREY), Model("assemblyai-tts-1", AUDREY)),
         notes="Streaming TTS websocket, session configured in the URL, Begin before t0; Generate appends text, "
               "Flush ends the utterance (FlushDone), Cancel is the barge-in (Cancelled); one utterance at a time per "
               "socket; word timings off; US data zone; new sessions per minute are limited per account",

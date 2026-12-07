@@ -235,9 +235,9 @@ def _dialogue(rate: int = 48000) -> tuple[np.ndarray, np.ndarray]:
     return a, b
 
 
-def _run(own, partner, rate):
-    model = kuroko.build(dict(kuroko.DEFAULT_CONFIG))
-    model.set_partner(partner, rate)
+def _run(own, other, rate, **config):
+    model = kuroko.build({**kuroko.DEFAULT_CONFIG, **config})
+    model.set_partner(other, rate)
     return stream_speaker(model, own, rate), model
 
 
@@ -273,3 +273,14 @@ def test_without_the_partner_channel_the_adapter_refuses():
     model = kuroko.build(dict(kuroko.DEFAULT_CONFIG))
     with pytest.raises(RuntimeError, match="both channels"):
         model.reset(48000)
+
+
+@needs_assets
+def test_a_silent_partner_hears_nothing_of_the_other_channel():
+    rate = 48000
+    a, b = _dialogue(rate)
+    muted, _ = _run(a, b, rate, partner="silence")
+    alone, _ = _run(a, np.zeros_like(b), rate)
+    assert muted.diagnostics["partner"] == "silence"
+    assert [(e.kind, e.commit_time_s) for e in muted.events] == [(e.kind, e.commit_time_s) for e in alone.events]
+    assert muted.diagnostics["claim"] == alone.diagnostics["claim"]

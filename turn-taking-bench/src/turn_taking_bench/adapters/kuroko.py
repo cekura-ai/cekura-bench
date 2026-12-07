@@ -142,6 +142,11 @@ POLICY: dict[str, dict[str, float]] = {
 }
 
 DEFAULT_CONFIG: dict[str, Any] = {
+    # "channel": the other speaker's recorded channel, as Kuroko was built and scored (TurnBench).
+    # "silence": a silent partner, as a voice agent hears it before it replies: in Turn Bench's
+    # scripted calls the agent channel's replies follow the true turn ends, so reading it tells
+    # a two-channel model what a deployed agent could not know yet.
+    "partner": "channel",
     "context": CONTEXT,  # answers the stream remembers (model card: 500 = 20 s)
     "floor": FLOOR,  # mel floor for both channels; the card suggests raising it for digitally silent channels (unscored)
     "int16": True,  # quantise to 16-bit before the model, as the model was trained (card: floats move answers up to 0.02)
@@ -559,10 +564,13 @@ class Kuroko:
     """One speaker channel of a conversation through Kuroko, the partner channel
     fed in lockstep (see the module docstring)."""
 
-    def __init__(self, *, context: int = CONTEXT, floor: float = FLOOR, int16: bool = True,
+    def __init__(self, *, partner: str = "channel", context: int = CONTEXT, floor: float = FLOOR, int16: bool = True,
                  vad_threshold: float = VAD_THRESHOLD, onnx_threads: int = 1,
                  eot: dict[str, float] | None = None, interruption: dict[str, float] | None = None,
                  assets_dir: str | None = None) -> None:
+        if partner not in ("channel", "silence"):
+            raise ValueError(f"partner must be 'channel' or 'silence', got {partner!r}")
+        self.partner_mode = partner
         unknown = (set(eot or {}) - set(POLICY["eot"])) | (set(interruption or {}) - set(POLICY["int"]))
         if unknown:
             raise KeyError(f"unknown kuroko policy keys: {sorted(unknown)}")
@@ -608,6 +616,8 @@ class Kuroko:
         partner, partner_rate = self._partner_audio
         if int(partner_rate) != int(sample_rate):
             raise ValueError(f"channels differ in sample rate: {sample_rate} vs partner {partner_rate}")
+        if self.partner_mode == "silence":
+            partner = np.zeros_like(partner)
         self._sample_rate = int(sample_rate)
         self._partner = partner
         self._spf = int(FRAME_S * self._sample_rate)
@@ -653,6 +663,7 @@ class Kuroko:
 
     def diagnostics(self) -> dict[str, Any]:
         return {
+            "partner": self.partner_mode,
             "answer_hz": 1.0 / ANSWER_S,
             "claim": [round(c, 4) for c in self._claims],  # own claim answer per 40 ms step
             "partner_claim": [round(c, 4) for c in self._partner_claims],

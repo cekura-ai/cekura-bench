@@ -61,6 +61,12 @@ Keys are stored hashed and shown once. No restart is needed after key or assignm
 All under `--state`: `access.json` (hashed keys), `assign.json`, `answers.jsonl` and `reviews.jsonl`
 (append-only; the latest record per annotator and clip wins), `session-secret`. Back up that directory.
 
+## Reviewer view
+
+Reviewers see every annotator, but only answers that have been submitted (in-progress work stays hidden),
+and never test accounts: a key with `"test": true` in `state/access.json` is hidden from reviewers (the
+admin still sees it). The test annotator `ad8968b` carries that flag.
+
 ## Review flow
 
 An answer is *submitted* once it's complete. The reviewer approves it (final; the annotator can no

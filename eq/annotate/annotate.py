@@ -210,9 +210,13 @@ def stats_for(ann_id: str) -> dict:
     return {"assigned": len(ids), **{s: c.get(s, 0) for s in ("not started", "in progress", "submitted", "approved", "rejected")}}
 
 
+REVIEWABLE = ("submitted", "approved", "rejected")   # in-progress answers are not shown to reviewers
+
+
 def reviewer_view(k: dict) -> dict:
     keys = load_keys()
-    mine = [a for a in keys if a["role"] == "annotator"]     # every reviewer sees every annotator
+    # Every reviewer sees every annotator, except test accounts (key flag "test"); the admin sees those too.
+    mine = [a for a in keys if a["role"] == "annotator" and (k["role"] == "admin" or not a.get("test"))]
     out = []
     for a in mine:
         items = []
@@ -220,8 +224,11 @@ def reviewer_view(k: dict) -> dict:
             ans = STATE["answers"].get((a["id"], cid))
             if not ans or cid not in STATE["clips"]:
                 continue
+            st = item_status(a["id"], cid)
+            if st not in REVIEWABLE:
+                continue
             r = STATE["reviews"].get((a["id"], cid))
-            items.append({"clip": cid, "answers": ans["answers"], "ts": ans["ts"], "status": item_status(a["id"], cid),
+            items.append({"clip": cid, "answers": ans["answers"], "ts": ans["ts"], "status": st,
                           "review": {"decision": r["decision"], "note": r["note"], "ts": r["ts"]} if r else None})
         out.append({"id": a["id"], "label": a["label"], "name": a.get("last_name", ""), "stats": stats_for(a["id"]),
                     "items": items, "agreement": agreement_with_others(a["id"])})
@@ -500,8 +507,10 @@ class Handler(BaseHTTPRequestHandler):
             a = find_key(ann)
             if not a or a["role"] != "annotator":
                 return self.json(403, {"error": "not an annotator"})
-            if (ann, cid) not in STATE["answers"]:
-                return self.json(404, {"error": "no answer to review"})
+            if (ann, cid) not in STATE["answers"] or item_status(ann, cid) not in REVIEWABLE:
+                return self.json(404, {"error": "no submitted answer to review"})
+            if a.get("test") and k["role"] != "admin":
+                return self.json(403, {"error": "not an annotator"})
             rec = {"annotator": ann, "clip": cid, "reviewer": k["id"], "decision": decision, "note": note, "ts": utcnow()}
             append(REVIEWS, rec)
             STATE["reviews"][(ann, cid)] = rec

@@ -3,8 +3,8 @@
     "clips": 206,
     "conversations": 4,
     "failed": 58,
-    "firstAttempts": 3708,
-    "models": 18,
+    "firstAttempts": 4120,
+    "models": 20,
     "pricesCheckedOn": "2026-10-08",
     "privateRecordings": 8,
     "publicClips": 1000,
@@ -749,6 +749,94 @@
       {
         "attempted": 206,
         "failed": 0,
+        "id": "spero-odesa-1-pro",
+        "model": "Spero Odesa-1 Pro",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.718883884433703,
+        "priceCheckedOn": "2026-12-07",
+        "priceNote": "Spero's published live-streaming rate of $0.09 an hour, with no streaming surcharge; streamed audio is billed by the second.",
+        "priceSource": "https://spero.audio/docs/streaming",
+        "priceUsdPerHour": 0.09,
+        "privateErrors": {
+          "deletions": 168,
+          "insertions": 154,
+          "referenceWords": 12561,
+          "substitutions": 150
+        },
+        "privateUsable": 8,
+        "privateWer": 3.757662606480376,
+        "privateWerCi95": [
+          2.81,
+          4.78
+        ],
+        "publicErrors": {
+          "deletions": 90,
+          "insertions": 198,
+          "referenceWords": 23844,
+          "substitutions": 219
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.1263210870659286,
+        "publicWerCi95": [
+          1.899,
+          2.371
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 201,
+        "ttfsP50": 425,
+        "ttftN": 206,
+        "ttftP50": 491,
+        "turnWer": 2.648588995743339,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "spero-odesa-1-mini",
+        "model": "Spero Odesa-1 Mini",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.463473580138416,
+        "priceCheckedOn": "2026-12-07",
+        "priceNote": "Spero's published live-streaming rate of $0.036 an hour, with no streaming surcharge; streamed audio is billed by the second.",
+        "priceSource": "https://spero.audio/docs/streaming",
+        "priceUsdPerHour": 0.036,
+        "privateErrors": {
+          "deletions": 175,
+          "insertions": 119,
+          "referenceWords": 12561,
+          "substitutions": 152
+        },
+        "privateUsable": 8,
+        "privateWer": 3.550672717140355,
+        "privateWerCi95": [
+          2.604,
+          4.397
+        ],
+        "publicErrors": {
+          "deletions": 99,
+          "insertions": 96,
+          "referenceWords": 23844,
+          "substitutions": 249
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.8621036738802215,
+        "publicWerCi95": [
+          1.636,
+          2.095
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 103,
+        "ttftN": 206,
+        "ttftP50": 484,
+        "turnWer": 2.443638656787009,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
         "id": "zoom-scribe-live",
         "model": "Zoom Scribe",
         "overallIncluded": 1008,
@@ -1016,6 +1104,30 @@
         "50": 1668,
         "90": 9017,
         "95": 14859
+      }
+    },
+    "spero-odesa-1-pro": {
+      "ttfs": {
+        "50": 425,
+        "90": 816,
+        "95": 996
+      },
+      "ttft": {
+        "50": 491,
+        "90": 872,
+        "95": 890
+      }
+    },
+    "spero-odesa-1-mini": {
+      "ttfs": {
+        "50": 103,
+        "90": 191,
+        "95": 225
+      },
+      "ttft": {
+        "50": 484,
+        "90": 864,
+        "95": 892
       }
     }
   },

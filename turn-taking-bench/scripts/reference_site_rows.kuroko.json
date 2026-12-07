@@ -1,0 +1,21 @@
+{
+  "vendor": "Spero",
+  "insights": [
+    "Reference only: Spero's open-weights turn detector, run on CPU with Spero's own settings; not a full voice AI.",
+    "Waits through 70% of pauses in a quiet room.",
+    "Replies when the caller is done 94% of the time in a quiet room.",
+    "Steady in every condition: at most 4 points lower.",
+    "Calls the turn 0.98 s after the caller stops at P50 in a quiet room, and 2.6 s on a phone line."
+  ],
+  "setup": {
+    "modelId": "kuroko-stream (studio checkpoint), cloud0day3/kuroko revision d60fe92",
+    "settings": "Agent seat base_wideband from Spero's phone/seat.json (wait 0.5 s, fire 0.7, deadline 2.5 s); units and interruptions from policy.json and kuroko_live.py",
+    "turnDetection": "Kuroko end-of-turn decision only, by Spero's seat rules on Silero VAD units",
+    "region": "Vercel cloud sandbox, US East (iad1); run on CPU in the sandbox with no network",
+    "notes": "Reference: an open-weights turn detector; its second channel is silence under Spero's room tone; no language model or voice was exercised"
+  },
+  "gaps": [
+    "Reference systems have no cut-in or \"mm-hmm\" results: only the end-of-turn test applies to them",
+    "Reply times are offline (no network path), so not comparable with live models"
+  ]
+}

@@ -44,6 +44,7 @@ Provider keys are read from a dotenv file (`--env`); values never enter reports.
 | `turn-taking-bench report` / `compare` | Rescore a finished run with confidence intervals; compare two runs |
 | `turn-taking-bench models` | List registered adapters |
 | `turn-taking-bench site-export` | Refresh the leaderboard site's data from a full run: checks every published value reproduces, then adds new models, the overall rank (end of turn averaged over conditions, with a 95% interval) and per-scenario breakdowns |
+| `scripts/reference_site_rows.py` | Add an end-of-turn reference row (like Flux or Reson8) to the site's data from its runs' `report.json` files, with site-export's helpers; `--check NAME` rebuilds a published reference and compares (Reson8 Rumble-2 and Smart Turn v3 reproduce exactly). Kuroko's insights and setup: `scripts/reference_site_rows.kuroko.json` |
 
 Reference systems (`adapters/`): a classic cascade's end-of-turn decision (Deepgram Flux), Smart Turn v3 and an energy VAD.
 Two-channel audio turn detectors (`adapters/kuroko.py`): Kuroko, see below.

@@ -4,7 +4,7 @@
 <title>EQ annotation: review</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
-/* Reviewer (vendor QC): pick an annotator tagged to you, go through their answers clip by clip, Approve or Reject
+/* Reviewer (vendor QC): pick any annotator, go through their answers clip by clip, Approve or Reject
    with a note. Same colours as the annotator page: red = caller, slate = agent. Kept as plain sections so the
    layout is easy to change. */
 :root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mut:light-dark(#5b6670,#9aa8b2);--panel:light-dark(#eef3f5,#16232a);--line:light-dark(#d3dde2,#2a3a43);
@@ -47,7 +47,8 @@ textarea{font:inherit;width:100%;border:1px solid var(--line);background:var(--b
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
 const Q=[["caller","caller","How clearly did the caller express the feeling?"],["check","agent","Agrees the agent didn't respond?"],
- ["amount","agent","How much emotion the agent's voice showed"],["voice","agent","Agent's tone right and natural?"]];
+ ["amount","agent","How much emotion the agent's voice showed"],["voice","agent","Agent's tone right and natural?"],
+ ["neutral","agent","Routine call: agent showed emotion the moment didn't call for?"]];
 let ME=null,CLIPS={},cur=null,filt="submitted";
 const app=document.getElementById("app");
 async function load(){const me=await (await fetch("api/me",{cache:"no-store"})).json();
@@ -61,17 +62,17 @@ function render(){const a=ME.annotators.find(x=>x.id===cur);
   <div>${ME.role==="admin"?'<a href="./">Admin overview</a> · ':""}<button type="button" id="out">Sign out</button></div></div>
  <h2>Annotators</h2>
  ${ME.annotators.length?`<table><thead><tr><th>Annotator</th><th>Assigned</th><th>To review</th><th>Approved</th><th>Rejected</th><th>In progress / not started</th><th>Agreement with others</th></tr></thead><tbody>
- ${ME.annotators.map(x=>`<tr class="pick ${x.id===cur?"sel":""}" data-a="${esc(x.id)}"><td><b>${esc(x.label)}</b>${x.name&&x.name!==x.label?` <span class="mut small">(${esc(x.name)})</span>`:""}</td><td>${x.stats.assigned}</td><td>${x.stats.submitted}</td><td>${x.stats.approved}</td><td>${x.stats.rejected}</td><td>${x.stats["in progress"]} / ${x.stats["not started"]}</td><td>${pct(x.agreement)}</td></tr>`).join("")}</tbody></table>`:'<p class="mut">No annotators are tagged to you yet.</p>'}
+ ${ME.annotators.map(x=>`<tr class="pick ${x.id===cur?"sel":""}" data-a="${esc(x.id)}"><td><b>${esc(x.label)}</b>${x.name&&x.name!==x.label?` <span class="mut small">(${esc(x.name)})</span>`:""}</td><td>${x.stats.assigned}</td><td>${x.stats.submitted}</td><td>${x.stats.approved}</td><td>${x.stats.rejected}</td><td>${x.stats["in progress"]} / ${x.stats["not started"]}</td><td>${pct(x.agreement)}</td></tr>`).join("")}</tbody></table>`:'<p class="mut">No annotators yet.</p>'}
  ${a?`<h2>${esc(a.label)}'s answers</h2>
  <div class="filters">${[["submitted","To review"],["rejected","Rejected"],["approved","Approved"],["all","All"]].map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${filt===k}">${l} (${k==="all"?a.items.length:a.items.filter(i=>i.status===k).length})</button>`).join("")}</div>
  ${a.items.filter(i=>filt==="all"||i.status===filt).map(i=>item(a,i)).join("")||'<p class="mut">Nothing here.</p>'}`:""}`}
 function item(a,i){const c=CLIPS[i.clip]||{},s=i.answers;
- return `<div class="item" data-i="${esc(i.clip)}"><div class="top"><div><h3>${esc(i.clip)} · ${esc(c.title)}</h3><span class="pill ${i.status}">${esc(i.status)}</span> <span class="mut small">answered ${esc((i.ts||"").slice(0,16).replace("T"," "))}</span>
+ return `<div class="item" data-i="${esc(i.clip)}"><div class="top"><div><h3>${esc(i.clip)} · ${esc(c.title)}${c.clip_type==="neutral"?' <span class="pill">routine call</span>':""}</h3><span class="pill ${i.status}">${esc(i.status)}</span> <span class="mut small">answered ${esc((i.ts||"").slice(0,16).replace("T"," "))}</span>
   ${i.review?`<span class="mut small"> · last review: ${esc(i.review.decision)}${i.review.note?` (“${esc(i.review.note)}”)`:""}</span>`:""}</div></div>
  <div class="grid"><div>
   <p class="sit"><b>What's happening:</b> ${esc(c.situation)}<br><b>The <span class="c">caller</span> is acting:</b> <span class="c">${esc(c.caller_feels)}</span>${c.voice_only?" (only in the voice)":""}<br><b>A good <span class="a">agent</span> would:</b> <span class="a">${esc(c.agent_should)}</span></p>
-  <div class="small mut">1. Agent's normal voice</div><audio controls preload="none" src="${esc(c.baseline)}"></audio>
-  <div class="small mut">2. The clip</div><audio controls preload="none" src="${esc(c.audio)}" data-p="${esc(i.clip)}"></audio>
+  ${c.baseline?`<div class="small mut">1. Agent's normal voice</div><audio controls preload="none" src="${esc(c.baseline)}"></audio>`:""}
+  <div class="small mut">${c.baseline?"2. ":""}The clip</div><audio controls preload="none" src="${esc(c.audio)}" data-p="${esc(i.clip)}"></audio>
   <div class="tx">${(c.transcript||[]).map(l=>`<div class="ln ${l.who}" data-t="${l.s}" data-p="${esc(i.clip)}"><span class="who">${l.key?"★ ":""}${esc(l.who)} ${fmt(l.s)}</span> ${esc(l.text)}</div>`).join("")}</div>
  </div><div>
   ${Q.filter(q=>s[q[0]]).map(q=>`<div class="ans ${q[1]}"><b>${esc(q[2])}</b>${esc(s[q[0]])}</div>`).join("")}

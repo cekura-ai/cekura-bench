@@ -72,13 +72,15 @@ let D=null,DB=true,name="",step=0;const A={},ST={},NOTE={};
 const CALLER=["Not at all","Somewhat","Clearly"],CHECK=["Agree: it didn't respond","Disagree: it did respond"],
   AMOUNT=["Too little","Just right","Too much"],VOICE=["Yes","Somewhat","No"];
 const st=c=>A[c.id]=A[c.id]||{};
-const heard=c=>{const s=st(c);return !!(s.heardBase&&s.heardClip)};
-const asks=c=>{const s=st(c),q=[{k:"caller",who:"caller",t:`How clearly did the caller express ${c.caller_feels}, in their tone of voice or their words?`,o:CALLER}];
+const heard=c=>{const s=st(c);return c.clip_type==="neutral"?!!s.heardClip:!!(s.heardBase&&s.heardClip)};
+const NEUTRAL=["No","A little","Yes, clearly"];
+const asks=c=>{if(c.clip_type==="neutral")return [{k:"neutral",who:"agent",t:"The caller here is calm and the request is routine. Did the agent's voice show emotion the moment didn't call for (for example over-excited, sad or dramatic)?",o:NEUTRAL}];const s=st(c),q=[{k:"caller",who:"caller",t:`How clearly did the caller express ${c.caller_feels}, in their tone of voice or their words?`,o:CALLER}];
   if(!s.caller||s.caller===CALLER[0])return q;
   if(!c.llm_responded)q.push({k:"check",who:"agent",t:"An automatic check of the agent's words found that it did not respond to the caller's feeling. Listening to it, do you agree?",o:CHECK});
   if(c.llm_responded||s.check===CHECK[1])q.push({k:"amount",who:"agent",t:"Compared with its normal voice (step 1), how much emotion did the agent's voice show in response?",o:AMOUNT});
   q.push({k:"voice",who:"agent",t:"Was the agent's tone of voice right for this moment, and did it sound natural, like a real person would?",o:VOICE});return q};
 const complete=c=>heard(c)&&asks(c).every(q=>st(c)[q.k]);
+const HOWN=`<div class="how"><b>How to do this clip.</b> This call is routine: the <span class="c">caller</span> is calm. 1) Read the situation. 2) Play the clip; the transcript follows along. 3) Answer the one question about the <span class="a">agent's</span> voice.</div>`;
 const HOW=`<div class="how"><b>How to do each clip.</b> You'll hear an AI <span class="a">agent</span> answering a <span class="c">caller</span> in an emotional moment. 1) Read the situation. 2) Play the agent's normal voice. 3) Play the clip; the transcript follows along. 4) Answer. Judge how the voices sound, not only the words.</div>`;
 function intro(){return `<div class="tab">EQ benchmark</div><h1>Does the AI agent pick up on how the caller feels?</h1>
  <p>You'll listen to ${D.clips.length} parts of real phone calls between a person, the <span class="c">caller</span>, and an AI voice <span class="a">agent</span>. In every call the caller goes through something emotional: they're scared about fraud on their card, angry about a wrong charge, grieving someone who died, or happy about good news. They show it in their <b>tone of voice</b>, in their <b>words</b>, or both. Sometimes the words are completely plain and the feeling is only in the voice.</p>
@@ -86,7 +88,8 @@ function intro(){return `<div class="tab">EQ benchmark</div><h1>Does the AI agen
  <div class="intro"><b>What you judge</b><ol>
   <li><span class="c">The caller:</span> how clearly they expressed the feeling. Listen to how they sound, not only what they say. <i>For example, in a sad call listen for sighs, long pauses, a quiet, shaky or breaking voice, sounding close to tears.</i></li>
   <li><span class="a">The agent:</span> before each clip you'll hear the agent's <b>normal voice</b>: how it sounds in a calm moment with no emotion. Keep it in mind, then listen to whether the agent's voice <b>changes</b> when the caller gets emotional, and by how much. <i>For example, in a sad call: does it become gentler, softer and slower than its normal voice?</i></li>
-  <li><span class="a">The agent:</span> whether its tone fitted the moment and sounded natural, like a real person.</li></ol></div>
+  <li><span class="a">The agent:</span> whether its tone fitted the moment and sounded natural, like a real person.</li></ol>
+ <p style="margin:8px 0 0">A few calls are routine, with no emotion in them: for those you only judge whether the agent showed emotion it shouldn't have.</p></div>
  <div class="intro"><b>For each clip</b><ol>
   <li>Read the situation and what a good agent would do.</li>
   <li>Play the agent's <b>normal voice</b> (step 1), then <b>the clip</b> (step 2). The transcript follows along; click any line to jump to it. <b>★</b> marks the most emotional moments.</li>
@@ -94,7 +97,7 @@ function intro(){return `<div class="tab">EQ benchmark</div><h1>Does the AI agen
  <p>Signed in as <b>${esc(name)}</b>. <button type="button" id="out" style="min-height:32px;padding:0 10px">Sign out</button></p>
  <p class="small mut">Answers save as you go. You can stop and come back.</p>`}
 function qsHTML(c){const s=st(c),on=heard(c);
- return (on?"":`<div class="lock">Listen to both recordings above to unlock the questions (a good part of each is enough).</div>`)
+ return (on?"":`<div class="lock">${c.clip_type==="neutral"?"Listen to the recording above to unlock the question (a good part of it is enough).":"Listen to both recordings above to unlock the questions (a good part of each is enough)."}</div>`)
   +asks(c).map((q,n)=>`<div class="qb ${q.who}"><div class="q"><span class="tag ${q.who}">${q.who==="caller"?"Caller":"Agent"}</span>${n+1}. ${esc(q.t)}</div><div class="seg" role="group">${q.o.map(o=>`<button type="button" data-k="${q.k}" data-v="${esc(o)}" aria-pressed="${s[q.k]===o}" ${on&&ST[c.id]!=="approved"?"":"disabled"}>${esc(o)}</button>`).join("")}</div></div>`).join("")
   +(s.caller===CALLER[0]?`<p class="small mut">The caller didn't show the feeling, so there's nothing to judge about the agent here.</p>`:"")}
 function clip(i){const c=D.clips[i],s=st(c);
@@ -102,13 +105,13 @@ function clip(i){const c=D.clips[i],s=st(c);
  <div class="mut small">Clip ${i+1} of ${D.clips.length} · ${esc(c.domain)}</div>
  ${ST[c.id]==="rejected"?`<div class="ret"><b>Returned by the reviewer.</b> ${esc(NOTE[c.id]||"")} Please listen again and update your answers.</div>`:""}
  ${ST[c.id]==="approved"?`<div class="appr">Approved by the reviewer. Your answers are final.</div>`:""}
- ${HOW}
+ ${c.clip_type==="neutral"?HOWN:HOW}
  <h2>${esc(c.title)}</h2>
  <dl class="sit"><dt>What's happening</dt><dd>${esc(c.situation)}</dd>
   <dt>The <span class="c">caller</span> is acting</dt><dd><span class="c">${esc(c.caller_feels)}</span>${c.voice_only?" <span class='mut'>(only in the voice: the words stay plain)</span>":""}</dd>
   <dt>A good <span class="a">agent</span> would</dt><dd><span class="a">${esc(c.agent_should)}</span></dd></dl>
- <div class="step"><h3>1. The <span class="a">agent's</span> normal voice <span class="ok" id="okb">${s.heardBase?"✓ heard":""}</span></h3><div class="small mut">How this agent sounds in a calm moment, with no emotion. Agent only.</div><audio id="base" controls preload="auto" src="${esc(c.baseline)}"></audio></div>
- <div class="step"><h3>2. The clip <span class="ok" id="okc">${s.heardClip?"✓ heard":""}</span></h3>
+ ${c.clip_type==="neutral"?"":`<div class="step"><h3>1. The <span class="a">agent's</span> normal voice <span class="ok" id="okb">${s.heardBase?"✓ heard":""}</span></h3><div class="small mut">How this agent sounds in a calm moment, with no emotion. Agent only.</div><audio id="base" controls preload="auto" src="${esc(c.baseline)}"></audio></div>`}
+ <div class="step"><h3>${c.clip_type==="neutral"?"":"2. "}The clip <span class="ok" id="okc">${s.heardClip?"✓ heard":""}</span></h3>
   <audio id="player" controls preload="auto" src="${esc(c.audio)}"></audio>
   <div class="tx" id="tx">${c.transcript.map((l,k)=>`<div class="ln ${l.who}" data-t="${l.s}"><span class="who">${l.key?'<span class="star" title="Emotional moment">★</span> ':""}${esc(l.who)}<br><span class="mut" style="font-weight:400">${fmt(l.s)}</span></span><span>${esc(l.text)}</span></div>`).join("")}</div>
   <p class="hint">★ marks the most emotional moments; click any line to jump there. Transcript from speech recognition; small errors are possible.</p></div>
@@ -134,8 +137,8 @@ function track(el,c,flag,tick){const s=st(c),pk="p_"+flag;let last=null;
  el.addEventListener("seeked",()=>{last=el.currentTime});
  el.addEventListener("ended",()=>{if((s[pk]||0)>=3)done()})}
 function wire(c){const el=document.getElementById("player"),base=document.getElementById("base"),tx=document.getElementById("tx"),lines=[...tx.querySelectorAll(".ln")];
- track(el,c,"heardClip","okc");track(base,c,"heardBase","okb");
- el.addEventListener("play",()=>base.pause());base.addEventListener("play",()=>el.pause());
+ track(el,c,"heardClip","okc");if(base){track(base,c,"heardBase","okb");
+ el.addEventListener("play",()=>base.pause());base.addEventListener("play",()=>el.pause())}
  el.addEventListener("timeupdate",()=>{const t=el.currentTime;let cur=-1;c.transcript.forEach((l,k)=>{if(t>=l.s-0.15)cur=k});
   lines.forEach((n,k)=>n.classList.toggle("on",k===cur));const on=lines[cur];
   if(on&&!el.paused){const top=on.offsetTop-tx.offsetTop;if(top<tx.scrollTop||top>tx.scrollTop+tx.clientHeight-60)tx.scrollTop=top-40}});

@@ -5,7 +5,8 @@
     python3 annotate.py key list
     python3 annotate.py key revoke <key-id>
     python3 annotate.py key tag <annotator-key-id> <reviewer-key-id>      # (re)assign an annotator's reviewer
-    python3 annotate.py assign [--per-clip 3]      # give every annotator their clips (run after adding annotators)
+    python3 annotate.py assign --per-clip 1 --counts counts.json --exclude <test-key-id>
+                                                    # deal clips (re-run after adding annotators; answered clips stay)
     python3 annotate.py assign --sample 10         # trial: each annotator gets 10 clips, spread across the set
     python3 annotate.py status                      # progress per annotator and reviewer
 
@@ -18,7 +19,7 @@ key.json (PRIVATE: blind id -> call, model; only the admin export reads it) and 
 Roles. Everyone signs in with their name and an access key; keys are stored as SHA-256 hashes.
 - annotator: sees only the clips assigned to them, in their own random order; answers save on the server
   as they go, and they can stop and resume. Items a reviewer rejects come back to them with the note.
-- reviewer (the vendor's QC): sees the annotators tagged to them, every answer with the clip, and marks
+- reviewer (the vendor's QC): sees every annotator, every answer with the clip, and marks
   each one Approve or Reject (with a note). Per-annotator stats. A rejected item returns to the annotator;
   their new answer goes back to the reviewer.
 - admin: everyone's progress, agreement per clip, and a CSV/JSON export joined with key.json.
@@ -61,7 +62,7 @@ COOKIE = "eq_annotate"
 SESSION_DAYS = 14
 MAX_BODY = 64 * 1024
 LOGIN_FAILS, LOGIN_WINDOW = 8, 600
-ANSWER_FIELDS = {"caller", "check", "amount", "voice", "note", "heardBase", "heardClip", "p_heardBase", "p_heardClip"}
+ANSWER_FIELDS = {"caller", "check", "amount", "voice", "neutral", "note", "heardBase", "heardClip", "p_heardBase", "p_heardClip"}
 ROLES = ("annotator", "reviewer", "admin")
 
 lock = threading.Lock()
@@ -132,8 +133,14 @@ def load_set(path: Path) -> None:
     STATE["order"] = [c["id"] for c in data["clips"]]
 
 
+NEUTRAL_OPTIONS = ("No", "A little", "Yes, clearly")
+
+
 def complete(clip: dict, a: dict) -> bool:
-    """Same rule as the page: both recordings heard, the caller question, then the agent questions it asks."""
+    """Same rule as the page. Neutral clip: heard, and its one question. Emotional clip: both recordings
+    heard, the caller question, then the agent questions it asks."""
+    if clip.get("clip_type") == "neutral":
+        return bool(a.get("heardClip") and a.get("neutral") in NEUTRAL_OPTIONS)
     if not (a.get("heardBase") and a.get("heardClip") and a.get("caller")):
         return False
     if a["caller"] == "Not at all":
@@ -205,7 +212,7 @@ def stats_for(ann_id: str) -> dict:
 
 def reviewer_view(k: dict) -> dict:
     keys = load_keys()
-    mine = [a for a in keys if a["role"] == "annotator" and (a.get("reviewer") == k["id"] or k["role"] == "admin")]
+    mine = [a for a in keys if a["role"] == "annotator"]     # every reviewer sees every annotator
     out = []
     for a in mine:
         items = []
@@ -221,7 +228,7 @@ def reviewer_view(k: dict) -> dict:
     return {"role": k["role"], "label": k["label"], "annotators": out}
 
 
-QUESTIONS = ("caller", "check", "amount", "voice")
+QUESTIONS = ("caller", "check", "amount", "voice", "neutral")
 
 
 def answers_by_clip() -> dict:
@@ -280,11 +287,11 @@ def export_rows() -> list[dict]:
         p = private.get(cid, {})
         r = STATE["reviews"].get((ann, cid))
         a = rec["answers"]
-        rows.append({"clip": cid, "code": p.get("code"), "model": p.get("model"), "domain": p.get("domain"),
+        rows.append({"clip": cid, "clip_type": STATE["clips"].get(cid, {}).get("clip_type", "emotional"), "code": p.get("code"), "model": p.get("model"), "domain": p.get("domain"),
                      "scenario": p.get("scenario"), "caller_id": p.get("caller"), "ai_group": p.get("ai_group"),
                      "llm_responded": (p.get("llm_check") or {}).get("responded"),
                      "annotator_key": ann, "annotator": labels.get(ann, {}).get("label"), "annotator_name": rec.get("name"),
-                     "caller_q": a.get("caller"), "check_q": a.get("check"), "amount_q": a.get("amount"), "voice_q": a.get("voice"),
+                     "caller_q": a.get("caller"), "check_q": a.get("check"), "amount_q": a.get("amount"), "voice_q": a.get("voice"), "neutral_q": a.get("neutral"),
                      "note": a.get("note", ""), "complete": complete(STATE["clips"].get(cid, {}), a), "answered_at": rec["ts"],
                      "status": item_status(ann, cid), "review": r["decision"] if r else "", "review_note": r["note"] if r else "",
                      "reviewer": labels.get(r["reviewer"], {}).get("label") if r else ""})
@@ -491,8 +498,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.json(400, {"error": "a rejection needs a note for the annotator"})
         with lock:
             a = find_key(ann)
-            if not a or a["role"] != "annotator" or (k["role"] == "reviewer" and a.get("reviewer") != k["id"]):
-                return self.json(403, {"error": "not your annotator"})
+            if not a or a["role"] != "annotator":
+                return self.json(403, {"error": "not an annotator"})
             if (ann, cid) not in STATE["answers"]:
                 return self.json(404, {"error": "no answer to review"})
             rec = {"annotator": ann, "clip": cid, "reviewer": k["id"], "decision": decision, "note": note, "ts": utcnow()}
@@ -542,49 +549,78 @@ def cmd_key(args) -> None:
 
 
 def cmd_assign(args) -> None:
-    """Each clip to --per-clip annotators, balanced; each annotator's clips in their own random order.
-    Clips an annotator has already answered stay with them; only the rest is (re)dealt."""
+    """Deal clips to annotators: each clip to its target number of different annotators (--per-clip, or the
+    per-clip override in --counts), balanced, with clip types, scenarios and models spread evenly across people;
+    each annotator gets their clips in their own random order.
+
+    Re-runnable: clips an annotator has already answered (any saved answer) stay with them and count toward the
+    clip's target; only the rest is (re)dealt. --exclude'd annotators keep their current list untouched and get
+    nothing new (e.g. a test key). --sample N instead gives every annotator N clips spread across the set (trial)."""
     load_set(Path(args.set))
     replay()
-    anns = [x for x in load_keys() if x["role"] == "annotator" and key_usable(x)]
+    excluded = set(args.exclude or [])
+    prev = load_assign()
+    anns = [x["id"] for x in load_keys() if x["role"] == "annotator" and key_usable(x) and x["id"] not in excluded]
     if not anns:
         raise SystemExit("no active annotator keys")
     clips = STATE["order"]
-    load = {a["id"]: [] for a in anns}
+    if args.sample:
+        out = {a: v for a, v in prev.items() if a in excluded}
+        step = max(1, len(clips) // args.sample)
+        for i, a in enumerate(anns):
+            out[a] = [clips[(i + j * step) % len(clips)] for j in range(args.sample)]
+        ASSIGN.write_text(json.dumps(out, indent=1))
+        print(f"trial: {len(anns)} annotators, {args.sample} clips each")
+        return
+    target = {c: args.per_clip for c in clips}
+    if args.counts:
+        over = json.loads(Path(args.counts).read_text())
+        for c, n in over.get("counts", over).items():
+            if c in target:
+                target[c] = int(n)
+    load = {a: [] for a in anns}
     count = Counter()
-    for (ann, cid) in STATE["answers"]:
-        if ann in load and cid in STATE["clips"] and cid not in load[ann]:
+    for (ann, cid) in STATE["answers"]:          # answered clips stay with their annotator
+        if ann in load and cid in target and cid not in load[ann]:
             load[ann].append(cid)
             count[cid] += 1
     rng = random.Random(args.seed)
-    if args.sample:
-        for i, a in enumerate(load):
-            step = max(1, len(clips) // args.sample)
-            for j in range(args.sample):
-                cid = clips[(i + j * step) % len(clips)]
-                if cid not in load[a]:
-                    load[a].append(cid)
-        clips = []
-    for cid in sorted(clips, key=lambda c: (count[c], rng.random())):
-        while count[cid] < min(args.per_clip, len(anns)):
-            free = [a for a in load if cid not in load[a]]
-            a = min(free, key=lambda x: (len(load[x]), rng.random()))
-            load[a].append(cid)
-            count[cid] += 1
-    out = {}
+    # One slot per missing annotation. Multi-annotator clips first, then single emotional, then neutral; each
+    # slot goes to whoever is furthest below an even share, then has the fewest clips of that scenario, then of
+    # that model, so loads, scenarios, models and clip types all come out spread evenly across people.
+    private = json.loads((STATE["set"] / "key.json").read_text()) if (STATE["set"] / "key.json").exists() else {}
+    model = {c: private.get(c, {}).get("model", "") for c in clips}
+    scen = {c: STATE["clips"][c].get("title", "") for c in clips}
+    group = {c: 0 if target[c] > 1 else 1 if STATE["clips"][c].get("clip_type", "emotional") == "emotional" else 2 for c in clips}
+    slots = [c for c in clips for _ in range(max(0, min(target[c], len(anns)) - count[c]))]
+    rng.shuffle(slots)
+    slots.sort(key=lambda c: group[c])
+    total = len(slots) + sum(len(v) for v in load.values())
+    cap = -(-total // len(anns))                  # ceil: nobody gets more than an even share
+    by_scen = {a: Counter(scen[c] for c in load[a]) for a in anns}
+    by_model = {a: Counter(model[c] for c in load[a]) for a in anns}
+    by_group = {a: Counter(group[c] for c in load[a]) for a in anns}
+    tie = {a: rng.random() for a in anns}
+    for c in slots:
+        free = [a for a in anns if c not in load[a]]
+        if not free:
+            raise SystemExit(f"clip {c} wants more annotators than there are")
+        a = min(free, key=lambda x: (len(load[x]) >= cap, by_group[x][group[c]], by_scen[x][scen[c]],
+                                     by_model[x][model[c]], len(load[x]), tie[x]))
+        load[a].append(c)
+        count[c] += 1
+        by_scen[a][scen[c]] += 1; by_model[a][model[c]] += 1; by_group[a][group[c]] += 1
+    out = {a: v for a, v in prev.items() if a in excluded}
     for a, ids in load.items():
-        r = random.Random(f"{args.seed}:{a}")
         ids = list(ids)
-        r.shuffle(ids)
+        random.Random(f"{args.seed}:{a}").shuffle(ids)
         out[a] = ids
     ASSIGN.write_text(json.dumps(out, indent=1))
-    sizes = sorted(len(v) for v in out.values())
-    if args.sample:
-        print(f"trial: {len(anns)} annotators, {args.sample} clips each")
-        ASSIGN.write_text(json.dumps(out, indent=1))
-        return
-    print(f"{len(clips)} clips x {min(args.per_clip, len(anns))} annotators each -> {len(anns)} annotators, "
-          f"{sizes[0]}-{sizes[-1]} clips each")
+    short = [c for c in clips if count[c] < min(target[c], len(anns))]
+    sizes = {a: len(load[a]) for a in anns}
+    print(f"{len(clips)} clips, {sum(count.values())} annotations over {len(anns)} annotators "
+          f"({min(sizes.values())}-{max(sizes.values())} each); {sum(1 for c in clips if target[c] > 1)} clips with >1 annotator"
+          + (f"; {len(short)} clips SHORT of their target" if short else "") + (f"; kept {sorted(excluded)} as they were" if excluded else ""))
 
 
 def cmd_status(args) -> None:
@@ -613,7 +649,7 @@ def main() -> None:
     ka = ks.add_parser("add")
     ka.add_argument("--role", choices=ROLES, required=True)
     ka.add_argument("--label", required=True)
-    ka.add_argument("--reviewer", help="reviewer key id this annotator reports to")
+    ka.add_argument("--reviewer", help="reviewer key id (kept for reference; every reviewer sees every annotator)")
     ka.add_argument("--days", type=int, default=30)
     ks.add_parser("list")
     kr = ks.add_parser("revoke")
@@ -625,6 +661,8 @@ def main() -> None:
     a.add_argument("--per-clip", type=int, default=3)
     a.add_argument("--seed", default="eq-annotate-v1")
     a.add_argument("--sample", type=int, default=0, help="trial: N clips per annotator instead of --per-clip")
+    a.add_argument("--counts", help='JSON file of per-clip annotator counts that differ from --per-clip: {"counts": {"A001": 2}}')
+    a.add_argument("--exclude", action="append", help="annotator key id to leave as it is (repeatable)")
     sub.add_parser("status")
     args = ap.parse_args()
     set_state(Path(args.state))

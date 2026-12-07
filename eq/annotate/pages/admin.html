@@ -42,8 +42,8 @@ fetch("api/me",{cache:"no-store"}).then(r=>r.json()).then(d=>{
   ${p.stats?`<td>${p.stats.assigned}</td><td>${p.stats.submitted}</td><td>${p.stats.approved}</td><td>${p.stats.rejected}</td><td>${p.stats["in progress"]}</td><td>${pct(p.agreement)}</td>`:"<td></td><td></td><td></td><td></td><td></td><td></td>"}
   <td>${p.active?"yes":"no"}</td></tr>`).join("")}</tbody></table></div>
  <h2>Agreement per clip</h2><p class="small mut">Share of complete answers that agree with the most common answer, per question (shown once a clip has 2 or more). Highlighted: under 60%.</p>
- <div class="wrap"><table><thead><tr><th>Clip</th><th>Assigned</th><th>Done</th><th>Caller</th><th>Check</th><th>Amount</th><th>Voice</th></tr></thead><tbody>
- ${d.per_clip.map(c=>`<tr><td>${esc(c.clip)}</td><td>${c.assigned}</td><td>${c.done}</td>${["caller","check","amount","voice"].map(q=>{const v=c.agreement[q];return `<td class="${v!=null&&v<0.6?"low":""}">${pct(v)}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
+ <div class="wrap"><table><thead><tr><th>Clip</th><th>Assigned</th><th>Done</th><th>Caller</th><th>Check</th><th>Amount</th><th>Voice</th><th>Neutral</th></tr></thead><tbody>
+ ${d.per_clip.map(c=>`<tr><td>${esc(c.clip)}</td><td>${c.assigned}</td><td>${c.done}</td>${["caller","check","amount","voice","neutral"].map(q=>{const v=c.agreement[q];return `<td class="${v!=null&&v<0.6?"low":""}">${pct(v)}</td>`}).join("")}</tr>`).join("")}</tbody></table></div>`;
  document.getElementById("out").onclick=async()=>{await fetch("api/logout",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});location.reload()};
 }).catch(()=>{app.textContent="Couldn't load. Reload the page."});
 }

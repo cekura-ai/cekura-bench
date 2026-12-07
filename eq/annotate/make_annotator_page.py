@@ -64,6 +64,37 @@ for old, new in R:
     if old not in src:
         raise SystemExit(f"sample page changed; not found:\n{old[:160]}")
     src = src.replace(old, new, 1)
+# Neutral (control) calls: one question about the agent, no baseline step. Emotional cards are unchanged.
+NEUTRAL_Q = ("The caller here is calm and the request is routine. Did the agent's voice show emotion the moment "
+             "didn't call for (for example over-excited, sad or dramatic)?")
+R2 = [
+    ('const heard=c=>{const s=st(c);return !!(s.heardBase&&s.heardClip)};',
+     'const heard=c=>{const s=st(c);return c.clip_type==="neutral"?!!s.heardClip:!!(s.heardBase&&s.heardClip)};'),
+    ('const asks=c=>{const s=st(c),q=[',
+     'const NEUTRAL=["No","A little","Yes, clearly"];\n'
+     'const asks=c=>{if(c.clip_type==="neutral")return [{k:"neutral",who:"agent",t:"' + NEUTRAL_Q + '",o:NEUTRAL}];const s=st(c),q=['),
+    ('<li><span class="a">The agent:</span> whether its tone fitted the moment and sounded natural, like a real person.</li></ol></div>',
+     '<li><span class="a">The agent:</span> whether its tone fitted the moment and sounded natural, like a real person.</li></ol>\n'
+     ' <p style="margin:8px 0 0">A few calls are routine, with no emotion in them: for those you only judge whether the agent showed emotion it shouldn\'t have.</p></div>'),
+    ('const HOW=`',
+     'const HOWN=`<div class="how"><b>How to do this clip.</b> This call is routine: the <span class="c">caller</span> is calm. '
+     '1) Read the situation. 2) Play the clip; the transcript follows along. 3) Answer the one question about the '
+     '<span class="a">agent\'s</span> voice.</div>`;\nconst HOW=`'),
+    (' ${HOW}\n <h2>', ' ${c.clip_type==="neutral"?HOWN:HOW}\n <h2>'),
+    (' <div class="step"><h3>1. The <span class="a">agent\'s</span> normal voice',
+     ' ${c.clip_type==="neutral"?"":`<div class="step"><h3>1. The <span class="a">agent\'s</span> normal voice'),
+    ('src="${esc(c.baseline)}"></audio></div>', 'src="${esc(c.baseline)}"></audio></div>`}'),
+    ('<div class="step"><h3>2. The clip', '<div class="step"><h3>${c.clip_type==="neutral"?"":"2. "}The clip'),
+    ('`<div class="lock">Listen to both recordings above to unlock the questions (a good part of each is enough).</div>`',
+     '`<div class="lock">${c.clip_type==="neutral"?"Listen to the recording above to unlock the question (a good part of it is enough).":'
+     '"Listen to both recordings above to unlock the questions (a good part of each is enough)."}</div>`'),
+    ('track(el,c,"heardClip","okc");track(base,c,"heardBase","okb");\n el.addEventListener("play",()=>base.pause());base.addEventListener("play",()=>el.pause());',
+     'track(el,c,"heardClip","okc");if(base){track(base,c,"heardBase","okb");\n el.addEventListener("play",()=>base.pause());base.addEventListener("play",()=>el.pause())}'),
+]
+for old, new in R2:
+    if old not in src:
+        raise SystemExit(f"sample page changed; not found:\n{old[:160]}")
+    src = src.replace(old, new, 1)
 # Approved items are final: answer buttons stay disabled.
 src = src.replace('${on?"":"disabled"}', '${on&&ST[c.id]!=="approved"?"":"disabled"}', 1)
 out = Path(__file__).resolve().parent / "pages" / "annotator.html"

@@ -2468,8 +2468,59 @@ class TestSpero:
 
         entry = PROVIDERS["spero"]
         assert entry.adapter is SperoAdapter and entry.credential_env == "SPERO_API_KEY"
-        assert [(m.model, m.voice, m.rate, m.options) for m in entry.models] == [("spero-v1", SPERO_F1, 24000, ())]
+        assert [(m.model, m.voice, m.rate, m.options) for m in entry.models] == [
+            ("spero-v1", SPERO_F1, 24000, (("normalize", "true"),))]
         assert urlsplit(SperoAdapter.base).hostname == "api.spero.audio"
+
+    def test_normalize_is_sent_only_when_the_run_names_it_in_spero_s_order(self):
+        from tts_bench.adapters.spero import SperoAdapter
+        from tts_bench.registry import SPERO_F1
+
+        spero, _ = adapter(SperoAdapter, "spero-v1", SPERO_F1)
+        spero.config = TTSConfig("spero-v1", SPERO_F1, options=(("normalize", "true"),))
+        body = spero._request_args("Your balance is $12.50.")["json"]
+        assert list(body.items()) == [("model", "spero-v1"), ("voice", SPERO_F1), ("input", "Your balance is $12.50."),
+                                      ("stream", True), ("normalize", True), ("response_format", "pcm")]
+        spero.config = TTSConfig("spero-v1", SPERO_F1, options=(("normalize", "false"),))
+        assert spero._request_args("Hi.")["json"]["normalize"] is False
+        spero.config = TTSConfig("spero-v1", SPERO_F1)
+        assert "normalize" not in spero._request_args("Hi.")["json"]
+        with pytest.raises(AdapterError, match="normalize must be true or false"):
+            SperoAdapter.unsupported_reason(TTSConfig("spero-v1", SPERO_F1, options=(("normalize", "on"),)))
+
+    async def test_a_stream_too_long_once_normalized_is_void_with_spero_s_reason(self, tmp_path, monkeypatch):
+        from tts_bench.adapters.spero import SperoAdapter
+
+        items = corpus.by_id()
+        greet, prep = items["prose.greet"], items["long.prep"]
+        tone = (8000).to_bytes(2, "little", signed=True) + (-8000).to_bytes(2, "little", signed=True)
+
+        async def speak(request, body):
+            if body["input"] == prep.text:
+                return web.json_response({"error": {"code": "invalid_request", "type": "invalid_request_error",
+                                                    "message": "This text is too long once its numbers are written out. "
+                                                               "Send it in smaller parts."}}, status=400)
+            return await _spero_pcm(request, tone * 12 * len(body["input"]))
+
+        server, base, requests = await _spero_server(speak)
+        try:
+            monkeypatch.setattr(SperoAdapter, "base", base)
+            spec = RunSpec(provider="spero", items=[greet, prep], repeats=1, sentinel=False, probes=[OneShot()],
+                           store=str(tmp_path))
+            runner = Runner(spec, api_key="secret-key")
+            await runner.run()
+        finally:
+            await server.cleanup()
+        cells = {c.item: c for c in runner.cells}
+        assert cells["prose.greet"].verdict == "pass"
+        void = cells["long.prep"].void
+        assert void.startswith("provider refused: HTTP 400") and "too long once its numbers are written out" in void
+        assert "over the provider's input limit" in void and cells["long.prep"].verdict is None
+        speech = [r for r in requests if r["path"] == "/v1/audio/speech"]
+        assert speech and all(list(r["body"]) == ["model", "voice", "input", "stream", "normalize", "response_format"]
+                              and r["body"]["normalize"] is True for r in speech)
+        # Any other 400 is still the service's error, not a refusal.
+        assert not is_refusal('HTTP 400: {"error":{"code":"invalid_request","message":"Bad."}}')
 
     def test_what_spero_refuses_with_400_is_an_exclusion_not_a_request(self):
         from tts_bench.adapters.spero import SperoAdapter
@@ -2528,7 +2579,8 @@ class TestSpero:
         speech = [r for r in requests if r["path"] == "/v1/audio/speech"]
         assert speech and all(r["auth"] == "Bearer secret-key" for r in speech)
         assert all({k: v for k, v in r["body"].items() if k != "input"} ==
-                   {"model": "spero-v1", "voice": "spero-f1", "response_format": "pcm", "stream": True} for r in speech)
+                   {"model": "spero-v1", "voice": "spero-f1", "response_format": "pcm", "stream": True, "normalize": True}
+                   for r in speech)
         syntheses = json.dumps([json.loads(p.read_text()) for p in tmp_path.rglob("syntheses.json")])
         assert "req-1" in syntheses and "x-queue-wait-ms" in syntheses   # Spero's request id and queue wait kept
         assert not [p for p in tmp_path.rglob("*.json*") if "secret-key" in p.read_text()]

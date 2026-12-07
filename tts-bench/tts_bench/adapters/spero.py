@@ -31,18 +31,28 @@ the unterminated chunked body raises here and is the cell's error. Its
 response headers (``X-Request-Id``, ``X-Queue-Wait-Ms``, ``X-Characters``,
 ``X-Cost-USD``) are kept with the synthesis.
 
-Options: ``stream`` (``true`` or ``false``, default ``true``).
+Option ``normalize`` (``true`` or ``false``) is sent as Spero's
+``normalize`` field only when the run names it; the harness never changes
+the text itself. With it on, Spero writes numbers, dates and symbols out as
+words before it speaks, and the 600-character stream limit then applies to
+the written-out text: Spero answers HTTP 400 ("too long once its numbers are
+written out"). That cell is void with Spero's reason (``OVER_INPUT_LIMIT``),
+never a pass and never counted as a failure of the voice.
+
+Options: ``stream`` (``true`` or ``false``, default ``true``); ``normalize``
+(``true`` or ``false``, sent only when set).
 
 Reference: https://spero.audio/docs/speech , https://spero.audio/docs/errors
 """
 
 from __future__ import annotations
 
+import re
 from typing import Any, ClassVar
 
 import aiohttp
 
-from tts_bench.adapters.base import AdapterError, TTSConfig
+from tts_bench.adapters.base import OVER_INPUT_LIMIT, AdapterError, TTSConfig
 from tts_bench.adapters.openai_tts import OpenAITTSAdapter
 from tts_bench.common.audio import SAMPLE_WIDTH
 
@@ -57,6 +67,20 @@ def streams(config: TTSConfig) -> bool:
     if value not in _BOOLEANS:
         raise AdapterError(f"spero: stream must be true or false, not {value!r}")
     return _BOOLEANS[value]
+
+
+def normalize(config: TTSConfig) -> bool | None:
+    """Spero's ``normalize`` field if the run names it; ``None`` leaves it out of the request."""
+    value = config.option("normalize")
+    if value is None:
+        return None
+    if value not in _BOOLEANS:
+        raise AdapterError(f"spero: normalize must be true or false, not {value!r}")
+    return _BOOLEANS[value]
+
+
+# Spero's 400 for a stream whose written-out text is over the limit.
+_TOO_LONG_WRITTEN_OUT = re.compile(r"too long once .{0,40}written out", re.IGNORECASE)
 
 
 class SperoAdapter(OpenAITTSAdapter):
@@ -79,6 +103,7 @@ class SperoAdapter(OpenAITTSAdapter):
             return f"spero streams only {STREAM_RATE} Hz PCM"
         if config.speed is not None:
             return "spero takes no speed on a stream"
+        normalize(config)   # a bad value stops the run before any request
         return None
 
     def _prewarm_url(self) -> str:
@@ -86,14 +111,21 @@ class SperoAdapter(OpenAITTSAdapter):
 
     def _request_args(self, text: str) -> dict[str, Any]:
         """The body of one synthesis request, logged without the text."""
-        payload: dict[str, Any] = {"model": self.config.model, "voice": self.config.voice, "input": text,
-                                   "response_format": "pcm"}
+        payload: dict[str, Any] = {"model": self.config.model, "voice": self.config.voice, "input": text}
+        normalized = normalize(self.config)
         if streams(self.config):
+            # In the order Spero's own example gives: {model, voice, input, stream, normalize, response_format}.
             payload["stream"] = True
+            if normalized is not None:
+                payload["normalize"] = normalized
+            payload["response_format"] = "pcm"
         else:
+            payload["response_format"] = "pcm"
             payload["sample_rate"] = self.config.sample_rate
             if self.config.speed is not None:
                 payload["speed"] = self.config.speed
+            if normalized is not None:
+                payload["normalize"] = normalized
         self.log.raw({**payload, "input": f"<{len(text)} chars>"}, direction="out")
         return {"json": payload}
 
@@ -135,7 +167,10 @@ class SperoAdapter(OpenAITTSAdapter):
                 self._on_response(context_id, response.status, response.headers)
                 if response.status != 200:
                     body = await response.text()
-                    self._on_error(context_id, f"HTTP {response.status}: {body[:300]}")
+                    message = f"HTTP {response.status}: {body[:300]}"
+                    if response.status == 400 and _TOO_LONG_WRITTEN_OUT.search(body):
+                        message += f" [{OVER_INPUT_LIMIT}: 600 characters once normalized]"
+                    self._on_error(context_id, message)
                     return
                 if problem := self._format_problem(response.headers):
                     self._on_error(context_id, problem)

@@ -521,8 +521,9 @@ class Ends:
     agent seat, settings from phone/seat.json). Every stop opens a candidate,
     committed ``deadline_s`` after the stop, or sooner, once ``hold`` is at or
     under ``fire``, read from ``wait_s`` after the stop is known; unless the
-    speaker is back by then, heard again for ``resumed_s``. One event per stop:
-    seat.json's ``confirm_s`` is not used (its own note: as kuroko_live.py)."""
+    speaker is back by then, heard again for ``resumed_s``. One event per stop and
+    nothing at the end of the audio, as kuroko_live.py: seat.json's ``confirm_s`` is
+    not read (the file's own note: null/inf "as in kuroko_live.py Ends")."""
 
     def __init__(self, seat: dict[str, float], lookahead_s: float) -> None:
         self.seat = seat
@@ -559,11 +560,6 @@ class Ends:
             if self.said.add(at):
                 found.append(("eot", reason, at))
         return found
-
-    def pending(self, units: Sequence[tuple[int, int]], closed: Sequence[tuple[int, int]]) -> bool:
-        """At the end of the audio: a stop not yet decided whose speaker never came back."""
-        return any(after not in self.settled and _back(units, index, self.seat["resumed_s"]) == math.inf
-                   for index, (_, after) in enumerate(closed))
 
 
 @dataclass
@@ -810,7 +806,9 @@ class Kuroko:
         theirs16 = self._resamplers["partner"].flush() if self._partner is not None else None
         events = self._hear(self._resamplers["own"].flush(), theirs16, t_end_s)
         own = self.units["own"]
-        if self.ends.pending(own.get(), own.closed()):
+        # the two-person rules end the audio with one end of turn (Spero's review); the seat has no
+        # end of the audio, as kuroko_live.py
+        if self.two_person and self.ends.pending(own.get(), own.closed()):
             self.counts["eot:end_of_audio"] = 1
             events.extend(self._events([("eot", "end_of_audio", t_end_s)], t_end_s))
         return events

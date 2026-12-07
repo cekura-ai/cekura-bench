@@ -81,23 +81,33 @@ def quantise(x: np.ndarray) -> np.ndarray:
     return (np.clip(np.round(x.astype(np.float64) * 32768.0), -32768, 32767) / 32768.0).astype(np.float32)
 
 
+_SESSIONS: dict[str, Any] = {}
+
+
+def _session(live, path: str):
+    """One ONNX Runtime session per file for the whole replay (``kuroko_live.session``)."""
+    if path not in _SESSIONS:
+        _SESSIONS[path] = live.session(path)
+    return _SESSIONS[path]
+
+
 def reference_events(live, config: dict[str, Any], settings: dict[str, Any], directory: Path, own: np.ndarray,
                      other: np.ndarray | None, rate: int, shared: bool,
                      ) -> tuple[dict[str, list[float]], list[np.ndarray]]:
     onnx = directory / kuroko.CHECKPOINTS[config["checkpoint"]].name
-    stream = live.Stream.of(live.session(str(onnx)), int(config["context"]))
+    stream = live.Stream.of(_session(live, str(onnx)), int(config["context"]))
     answers: list[np.ndarray] = []
-    hear = stream.hear
+    step = stream.step
 
-    def recorded(mine, theirs, floor):
-        out = hear(mine, theirs, floor)
-        answers.append(out)
+    def recorded(feeds):
+        out = step(feeds)
+        answers.append(np.asarray(out[0], np.float32))
         return out
 
-    stream.hear = recorded
+    stream.step = recorded
     take = live.Take(**{k: settings["policy"]["int"][k] for k in kuroko.TAKE_KEYS})
     seat = live.Seat(**{k: settings["seat"][config["seat"]][k] for k in kuroko.SEAT_KEYS})
-    listener = live.Listener(stream, live.Detector(live.session(str(directory / kuroko.KUROKO_SILERO.name))),
+    listener = live.Listener(stream, live.Detector(_session(live, str(directory / kuroko.KUROKO_SILERO.name))),
                              take=take, seat=seat, tone=settings["tone"] if config["tone"] else None,
                              seed=int(config["tone_seed"]))
     prepare = quantise if config["int16"] else (lambda x: x.astype(np.float32))

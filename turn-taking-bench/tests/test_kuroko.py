@@ -138,7 +138,7 @@ def simulate(seconds, own=(), partner=(), claim=lambda t: 0.0, hold=lambda t: 1.
             decided += ends.poll(got, holds, now)
         else:
             decided += ends.poll(got, units["partner"].get(), partner_claims, now)
-    pending = ends.pending(units["own"].get(), units["own"].closed())
+    pending = ends.pending(units["own"].get(), units["own"].closed()) if rule == "policy" else None
     return decided, pending
 
 
@@ -181,10 +181,10 @@ def test_seat_a_short_return_does_not_drop():
     assert _eot(decided)[0] == ("deadline", pytest.approx(STOP + 2.5 + K))
 
 
-def test_seat_a_stop_still_open_at_the_end_is_pending():
-    _, pending = simulate(3.0, own=[(1.0, 2.0)], hold=lambda t: 0.9)
+def test_two_person_a_stop_still_open_at_the_end_is_pending():
+    _, pending = simulate(3.0, own=[(1.0, 2.0)], rule="policy")
     assert pending
-    _, pending = simulate(3.0, own=[(1.0, 2.0), (2.2, 3.0)], hold=lambda t: 0.9)
+    _, pending = simulate(3.5, own=[(1.0, 2.0), (2.4, 3.5)], rule="policy")
     assert not pending  # the speaker is back, and still talking
 
 

@@ -1,52 +1,65 @@
-"""Kuroko (Spero / PatientDesk AI) as a streaming two-channel turn detector.
+"""Kuroko (Spero / PatientDesk AI) as a streaming turn detector.
 
-Kuroko is three parts (model card and write-up, see ``SOURCES``):
+Kuroko is three parts (model card, write-up and ``kuroko_live.py``, see ``SOURCES``):
 
-1. **Detector.** Silero VAD 6.2.3 on each channel in 32 ms steps marks stretches
-   of sound ("units"). A unit's end is certain ``known_s`` (0.26 s) after its
-   last sound and its start ``begun_s`` (0.32 s) after its first.
-2. **Rules.** p99lab's turn-1-mini timing rules, without its learned parts, with
-   the numbers Spero chose on TurnBench's dev split (``policy.json``).
-3. **Model.** A 14.9M-parameter causal transformer that hears both speakers and
-   answers 25 times a second, per speaker, whether the sound that speaker is
-   making claims the floor (``claim``). Here it runs as Spero's one-step ONNX
-   export (``onnx/kuroko-stream.onnx``, 40 ms per step, 20 s remembered), the
-   configuration Spero recommended to us.
+1. **Detector.** Silero VAD 6.2.3 on each channel in 32 ms chunks. Its
+   probabilities become *units*: a run opens at 0.5 and closes below 0.35, runs
+   are joined across gaps of up to six chunks, one-chunk blips and units under
+   three chunks are dropped. A unit's end is certain ``known_s`` (0.26 s) after
+   it and its onset ``begun_s`` (0.32 s) after it.
+2. **Model.** A 14.9M-parameter causal transformer that hears two channels and
+   answers 25 times a second about the first: ``claim`` (this sound claims the
+   floor) and ``hold`` (the speaker holds the floor, pauses included) are the two
+   the rules read. It runs as Spero's one-step ONNX export (40 ms a step, 20 s
+   remembered). Two checkpoints: ``studio`` (``onnx/kuroko-stream.onnx``, the one
+   entered on TurnBench) and ``phone`` (``onnx/kuroko-phone-stream.onnx``, tuned
+   with agent-seat masking and 8 kHz G.711 line augmentation).
+3. **Rules.**
 
-Spero publishes the model and the rules' settings, not the rules' code. The
-rules below are implemented from the write-up's prose and the settings' names;
-where the prose leaves a choice, the choice is written next to the code. The
-public dev predictions (``predictions-dev.json``) are the check for this reading
-once TurnBench's dev audio is available (``scripts/kuroko_parity.py``).
+   * *Interruption* (``Takes``, ``policy.json`` ``int``): a unit is committed once,
+     when its claim reaches ``claim_fire`` between ``claim_from_s`` and
+     ``sustained_s`` after its onset (no sooner than ``begun_s``), or else when it
+     has lasted ``sustained_s`` (known ``known_s`` later). The claim rising to
+     ``claim_rise`` from under half of it commits too, unit or none.
+   * *End of turn, agent seat* (``Ends``, ``phone/seat.json``), the default: one
+     speaker heard alone, as a voice agent hears its caller before it replies.
+     Every stop opens a candidate, committed at the first answer at or after
+     ``stop + known_s + wait_s`` whose ``hold`` is at or under ``fire``, else at
+     ``stop + known_s + deadline_s``, unless the speaker is back for
+     ``resumed_s`` first.
+   * *End of turn, two people* (``policy.json`` ``eot``, ``end_rule="policy"``):
+     the turn-1-mini rules Kuroko was entered with, which wait for the partner to
+     take over. They need the partner's recorded channel (``partner="channel"``).
 
-**Both channels.** Kuroko is a two-channel model: the end-of-turn rules for a
-speaker wait for the *partner* to take over, and the model hears both channels
-for every answer. The harness streams one channel at a time, so the runner's
-``begin_conversation`` hook hands the adapter the conversation and, while the
-harness streams channel ``s``, the adapter feeds the other channel's samples in
-lockstep: frame ``i`` of the partner is read only when frame ``i`` of the
-streamed channel is pushed, so every event uses audio up to its commit time and
-no later (``tests/test_kuroko.py`` checks this by truncation). Each pass runs
-the whole pipeline (both detectors, the model once per direction) and emits the
-streamed speaker's events only; the two passes do not share state.
+The detector, ``Units``, ``Takes`` and ``Ends`` follow Spero's streaming reference
+``kuroko_live.py`` (Apache-2.0, pinned below) line for line, and every setting is
+read from Spero's pinned files (``policy.json``, ``phone/seat.json``,
+``onnx/tone-openyap.json``), never typed here. ``scripts/kuroko_live_parity.py``
+runs the pinned reference beside this adapter and compares event times. The
+two-person end-of-turn rules have no published code; they are implemented from
+the write-up and Spero's review of this adapter (``TwoPersonEnds``).
 
-**Timing.** Everything the rules read from the detector is known ``known_s``
-after it happened (``begun_s`` for a start), as the write-up's figure has it:
-an end of turn 0.61 s after a stop is "a 0.35 s wait and the detector's
-0.26 s", and an interruption by length alone comes at 1.3 s + 0.26 s = 1.56 s.
-Model answers are read when they are made. Every event is stamped with the
-moment it became known, never later than the audio pushed so far (TurnBench's
-causality rule): a timer's moment, or an answer's time plus the resampler's
-reach (0.6 ms at 48 kHz). Spero's dev predictions sit on the same grids: claim
-events at (k + 1) x 40 ms + 0.6 ms, timer events at 32 ms chunk ends + 0.61 s
-(stop + ``known_s`` + ``wait_s``), and the commonest gap between two ends of
-turn of one speaker is 2.40 s, ``confirm_s - wait_s``.
+**Partner channel.** ``partner="silence"`` (default) gives the model a digitally
+silent second channel with a room tone drawn from ``onnx/tone-openyap.json``
+under it (the model has only heard rooms), so the streamed channel is all it
+hears, as with every other detector here. ``partner="channel"`` feeds the other
+recorded channel in lockstep: the runner's ``begin_conversation`` hook hands the
+adapter the conversation, and frame ``i`` of the partner is read only when frame
+``i`` of the streamed channel is pushed.
+
+**Timing.** Events carry the times ``kuroko_live.py`` gives them: detector times
+plus ``known_s``/``begun_s``, answer times ``(k + 1) x 40 ms`` plus how far the
+resampler reads ahead (0.625 ms at 48 kHz). The rules are asked after every
+detector chunk and every answer, in the order their blocks end, so each event is
+committed no later than the audio pushed (TurnBench's causality rule).
 """
 
 from __future__ import annotations
 
+import json
 import math
-from dataclasses import dataclass, field
+from collections.abc import Sequence
+from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -61,103 +74,128 @@ MODEL_NAME = "kuroko"
 
 SOURCES = {
     "weights": "https://huggingface.co/cloud0day3/kuroko",
-    "write_up": "https://spero.audio/blog/kuroko",
+    "write_up": "https://spero.patientdesk.ai/blog/kuroko",
     "rules_origin": "https://github.com/P99Lab/turn-1-mini (README, section 3)",
+    "streaming_reference": "kuroko_live.py in the weights repository",
 }
 
 # ---- pinned assets -------------------------------------------------------------
 
 KUROKO_HF_REPO = "cloud0day3/kuroko"
-KUROKO_HF_REVISION = "ee7308d6bc71227e3ac006fd576a260c5450137c"  # 2026-11-17
-KUROKO_STREAM = HfFile(
-    name="kuroko-stream.onnx",
-    repo_id=KUROKO_HF_REPO,
-    filename="onnx/kuroko-stream.onnx",
-    revision=KUROKO_HF_REVISION,
-    sha256="b234ddd786d9d4703b7e878b9bbe5deb17ea11bb6080c7652c63d3ae9f8ef82d",
-)
-# Silero VAD 6.2.3 as Spero ships it beside the model (MIT); the same bytes as
-# the Silero file Smart Turn v3's adapter pins.
-KUROKO_SILERO = HfFile(
-    name="silero_vad.onnx",
-    repo_id=KUROKO_HF_REPO,
-    filename="onnx/silero_vad.onnx",
-    revision=KUROKO_HF_REVISION,
-    sha256="1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
-)
-KUROKO_POLICY = HfFile(
-    name="policy.json",
-    repo_id=KUROKO_HF_REPO,
-    filename="policy.json",
-    revision=KUROKO_HF_REVISION,
-    sha256="4b072f610cd18bfce156946f4f0bfcc947f51ab995bc92cdfa510223d1af2a2f",
-)
-# Kuroko's events on TurnBench's 38 dev conversations: the reference the rules
-# here are checked against (scripts/kuroko_parity.py).
-KUROKO_DEV_PREDICTIONS = HfFile(
-    name="predictions-dev.json",
-    repo_id=KUROKO_HF_REPO,
-    filename="predictions-dev.json",
-    revision=KUROKO_HF_REVISION,
-    sha256="3e53aa305820f1e2ab04112f1d987dac944ab1e131c6b92234a8c6c279512573",
-)
+KUROKO_HF_REVISION = "d60fe92c332ce2171a5774bb1635b33eddfd4d26"  # 2026-12-07: phone checkpoint, seat, tone
 
-ASSETS: list[assets.Asset] = [KUROKO_STREAM, KUROKO_SILERO, KUROKO_POLICY, KUROKO_DEV_PREDICTIONS]
+
+def _hf(name: str, filename: str, sha256: str) -> HfFile:
+    return HfFile(name=name, repo_id=KUROKO_HF_REPO, filename=filename, revision=KUROKO_HF_REVISION, sha256=sha256)
+
+
+KUROKO_STREAM = _hf("kuroko-stream.onnx", "onnx/kuroko-stream.onnx",
+                    "b234ddd786d9d4703b7e878b9bbe5deb17ea11bb6080c7652c63d3ae9f8ef82d")
+KUROKO_PHONE_STREAM = _hf("kuroko-phone-stream.onnx", "onnx/kuroko-phone-stream.onnx",
+                          "e2704eacd1098d5a9f084b5ae5648882bf70cfc5b02abb083907b9319a67975c")
+# Silero VAD 6.2.3 as Spero ships it beside the model (MIT); the same bytes as the
+# Silero file Smart Turn v3's adapter pins.
+KUROKO_SILERO = _hf("silero_vad.onnx", "onnx/silero_vad.onnx",
+                    "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3")
+KUROKO_POLICY = _hf("policy.json", "policy.json",
+                    "4b072f610cd18bfce156946f4f0bfcc947f51ab995bc92cdfa510223d1af2a2f")
+KUROKO_SEAT = _hf("seat.json", "phone/seat.json",
+                  "4e05f4039ac7c714675626883b7b7b61a4a440c22dc11d201ca2e31582e6a90c")
+KUROKO_TONE = _hf("tone-openyap.json", "onnx/tone-openyap.json",
+                  "b28059a14ae1707cde411c94b09e53e008b8f3342daf6c9808fb510f714f2788")
+# Spero's streaming reference: read by the tests (its unit constants) and run,
+# sandboxed, by scripts/kuroko_live_parity.py. Never imported by the adapter.
+KUROKO_LIVE = _hf("kuroko_live.py", "kuroko_live.py",
+                  "3558ce04ae7a2c6557a23752aa027cb66df4b4e28b0c6d1f92182114f703b518")
+# Kuroko's events on TurnBench's 38 dev conversations (scripts/kuroko_parity.py).
+KUROKO_DEV_PREDICTIONS = _hf("predictions-dev.json", "predictions-dev.json",
+                             "3e53aa305820f1e2ab04112f1d987dac944ab1e131c6b92234a8c6c279512573")
+
+ASSETS: list[assets.Asset] = [KUROKO_STREAM, KUROKO_PHONE_STREAM, KUROKO_SILERO, KUROKO_POLICY, KUROKO_SEAT,
+                              KUROKO_TONE, KUROKO_LIVE, KUROKO_DEV_PREDICTIONS]
+CHECKPOINTS: dict[str, HfFile] = {"studio": KUROKO_STREAM, "phone": KUROKO_PHONE_STREAM}
+DEFAULT_SEAT = {"studio": "base_wideband", "phone": "phone_wideband"}  # entries of phone/seat.json
 
 # ---- the model's stream (model card, "One step at a time") ----------------------
 
 SR = 16_000
 STEP = 640  # 40 ms of 16 kHz audio per answer
 HOP = 320  # the 20 ms before a step the next step hears again
+ANSWER_HZ = 25
 ANSWER_S = STEP / SR
 ANSWERS = (
     "voice", "claim", "hold",
     *(f"{who} speaks {start:g} to {end:g} s ahead"
       for who in ("own", "partner") for start, end in ((0.0, 0.2), (0.2, 0.6), (0.6, 1.2), (1.2, 2.0))),
 )
-CLAIM = ANSWERS.index("claim")
+CLAIM, HOLD = ANSWERS.index("claim"), ANSWERS.index("hold")
 CONTEXT = 500  # answers remembered: 20 s
 FLOOR = 1e-10  # added to each mel band's energy before the log, as in training
-LAYERS = 8
+MELS = 80
 
-# ---- the detector ---------------------------------------------------------------
+# ---- the detector and the rules' bookkeeping (kuroko_live.py) ---------------------
 
 VAD_CHUNK = 512  # Silero's 32 ms step at 16 kHz
 VAD_CHUNK_S = VAD_CHUNK / SR
-VAD_THRESHOLD = 0.5  # not published by Spero; Silero's default threshold
+# how detector chunks become units: open, close, longest gap joined, shortest run, shortest unit
+UNIT_ON, UNIT_OFF, UNIT_MAX_GAP, UNIT_MIN_RUN, UNIT_MIN_CHUNKS = 0.5, 0.35, 6, 2, 3
+UNITS_KEPT = 64  # units remembered: the rules look back a few seconds
+REMEMBERED = 256  # answers, and decisions, remembered
+SEAT_READ = round(3.6 * ANSWER_HZ)  # answers read after a stop
+_EDGE, _SEAT_EDGE = 1e-9, 1e-6
+_EPS = 1e-9
 
-# ---- the rules' settings: policy.json at KUROKO_HF_REVISION, verbatim ------------
-
-POLICY: dict[str, dict[str, float]] = {
-    "eot": {
-        "known_s": 0.26, "begun_s": 0.32, "wait_s": 0.35000000000000003, "partner_s": 1.5,
-        "deadline_s": 2.45, "resumed_s": 0.55, "held_s": 2.9000000000000004, "confirm_s": 2.75,
-        "sustained_s": 1.2, "claim_fire": 0.77, "claim_from_s": 0.16, "claim_rise": 2.0, "partner_claim": 0.5,
-    },
-    "int": {
-        "known_s": 0.26, "begun_s": 0.32, "wait_s": 0.6, "partner_s": 0.3,
-        "deadline_s": 2.5, "resumed_s": 0.5, "held_s": 1.5, "confirm_s": 2.5,
-        "sustained_s": 1.3, "claim_fire": 0.9, "claim_from_s": 0.32, "claim_rise": 0.99, "partner_claim": 2.0,
-    },
-}
+TAKE_KEYS = ("known_s", "begun_s", "sustained_s", "claim_fire", "claim_from_s", "claim_rise")
+SEAT_KEYS = ("wait_s", "fire", "deadline_s", "resumed_s", "known_s")
+EOT_KEYS = ("known_s", "begun_s", "wait_s", "partner_s", "deadline_s", "resumed_s", "held_s", "confirm_s",
+            "partner_claim", "claim_from_s")
 
 DEFAULT_CONFIG: dict[str, Any] = {
-    # "channel": the other speaker's recorded channel, as Kuroko was built and scored (TurnBench).
-    # "silence": a silent partner, as a voice agent hears it before it replies: in Turn Bench's
-    # scripted calls the agent channel's replies follow the true turn ends, so reading it tells
-    # a two-channel model what a deployed agent could not know yet.
-    "partner": "channel",
+    # "studio": onnx/kuroko-stream.onnx, as entered on TurnBench. "phone": onnx/kuroko-phone-stream.onnx,
+    # tuned for the agent seat and 8 kHz phone lines.
+    "checkpoint": "studio",
+    # "silence": the streamed channel alone, with a room tone on the model's second channel (an agent
+    # before it replies). "channel": the other recorded channel, read in lockstep.
+    "partner": "silence",
+    # end-of-turn rule: "seat" (hold head, phone/seat.json) or "policy" (two people, policy.json eot).
+    # None: "seat" with a silent partner, "policy" with the partner's channel.
+    "end_rule": None,
+    "seat": None,  # entry of phone/seat.json; None: base_wideband for studio, phone_wideband for phone
+    "seat_override": None,  # overrides of the seat entry's keys, e.g. {"deadline_s": 2.0}
+    "eot": None,  # overrides of policy.json eot keys (end_rule="policy")
+    "interruption": None,  # overrides of policy.json int keys
+    # room tone (onnx/tone-openyap.json) under the model's second channel. None: on for a silent partner,
+    # off for a recorded one (the model was trained on rooms, floor 1e-10).
+    "tone": None,
+    "tone_seed": 0,  # the tone is drawn again every step, from this seed per channel
     "context": CONTEXT,  # answers the stream remembers (model card: 500 = 20 s)
-    "floor": FLOOR,  # mel floor for both channels; the card suggests raising it for digitally silent channels (unscored)
-    "int16": True,  # quantise to 16-bit before the model, as the model was trained (card: floats move answers up to 0.02)
-    "vad_threshold": VAD_THRESHOLD,
+    "floor": FLOOR,  # mel floor of a channel with a room
+    "int16": True,  # quantise to 16 bits before the model, as it was trained (card: floats move answers up to 0.02)
     "onnx_threads": 1,  # intra-op threads per session
-    "eot": None,  # overrides of POLICY["eot"] keys, e.g. {"deadline_s": 2.0}
-    "interruption": None,  # overrides of POLICY["int"] keys
     "assets_dir": None,  # default: <turn-taking-bench>/.assets/kuroko or $TURN_TAKING_BENCH_ASSETS_DIR
 }
 
-_EPS = 1e-9
+
+# ---- settings, from Spero's pinned files ------------------------------------------------
+
+
+def load_settings(directory: Path) -> dict[str, Any]:
+    """policy.json, phone/seat.json and the room tone, from the verified assets."""
+    assets.require(directory, [KUROKO_POLICY, KUROKO_SEAT, KUROKO_TONE], MODEL_NAME)
+    policy = json.loads((directory / KUROKO_POLICY.name).read_text(encoding="utf-8"))
+    seat = json.loads((directory / KUROKO_SEAT.name).read_text(encoding="utf-8"))
+    tone = json.loads((directory / KUROKO_TONE.name).read_text(encoding="utf-8"))
+    return {"policy": policy, "seat": seat, "tone": tone}
+
+
+def _pick(block: dict[str, Any], keys: Sequence[str], overrides: dict[str, Any] | None, what: str) -> dict[str, float]:
+    unknown = set(overrides or {}) - set(keys)
+    if unknown:
+        raise KeyError(f"unknown kuroko {what} keys: {sorted(unknown)}; known: {sorted(keys)}")
+    missing = [key for key in keys if key not in block]
+    if missing:
+        raise KeyError(f"kuroko {what} settings lack {missing}")
+    return {key: float((overrides or {}).get(key, block[key])) for key in keys}
 
 
 # ---- streaming resampler: scipy.signal.resample_poly, sample for sample ----------
@@ -166,7 +204,8 @@ _EPS = 1e-9
 def resample_poly_filter(up: int, down: int) -> np.ndarray:
     """The FIR filter ``scipy.signal.resample_poly(x, up, down)`` builds with its
     default ``window=('kaiser', 5.0)``: ``firwin(2 * half_len + 1, 1 / max_rate)``
-    (sinc lowpass, Kaiser window, unit DC gain) times ``up``."""
+    (sinc lowpass, Kaiser window, unit DC gain) times ``up``. kuroko_live.py's
+    ``Decimator`` uses the same taps for 48 and 24 kHz."""
     max_rate = max(up, down)
     half_len = 10 * max_rate
     taps = 2 * half_len + 1
@@ -183,9 +222,8 @@ class PolyphaseResampler:
     resample_poly's output ``m`` is the centred filter over the zero-stuffed
     input: ``y[m] = sum_i h[i] * xu[m * down + half_len - i]``. It is computable
     once input sample ``(m * down + half_len) // up`` has arrived (30 samples,
-    0.6 ms, ahead at 48 kHz -> 16 kHz, the model card's "0.6 ms a resampler
-    reaches ahead"); ``flush`` supplies the zeros past the end and truncates to
-    ``ceil(len * up / down)`` samples, as resample_poly does.
+    0.625 ms, ahead at 48 kHz -> 16 kHz); ``flush`` supplies the zeros past the
+    end and truncates to ``ceil(len * up / down)`` samples, as resample_poly does.
     """
 
     def __init__(self, orig_freq: int, new_freq: int) -> None:
@@ -195,6 +233,11 @@ class PolyphaseResampler:
         self.h = resample_poly_filter(self.up, self.down) if not self.identity else np.ones(1)
         self.half_len = (len(self.h) - 1) // 2
         self.reset()
+
+    @property
+    def reach_samples(self) -> int:
+        """Input samples an output sample reads past its own moment."""
+        return self.half_len // self.up
 
     def reset(self) -> None:
         self._x = np.zeros(0, dtype=np.float64)  # input kept from index self._x0
@@ -262,330 +305,424 @@ def _stream_session(path: str, threads: int):
 
 
 class KurokoStream:
-    """The model card's ``answer(k, audio)`` loop: one memory, answers about
-    channel 0 of the (2, 640) audio it is given. A second instance fed the
-    channels the other way round answers about the other speaker."""
+    """The model card's ``answer(k, audio)`` loop (kuroko_live.py ``Stream``): one
+    memory, the 11 answers about channel 0 of the (2, 640) audio it is given,
+    sized by what the ONNX file takes in. A second instance fed the channels the
+    other way round answers about the other speaker."""
 
-    def __init__(self, onnx_path: Path, *, context: int = CONTEXT, floor: float = FLOOR, threads: int = 1) -> None:
+    def __init__(self, onnx_path: Path, *, context: int = CONTEXT, threads: int = 1) -> None:
         self.session = _stream_session(str(onnx_path), int(threads))
+        shapes = {given.name: given.shape for given in self.session.get_inputs()}
+        self.layers = sum(name.startswith("key") for name in shapes)
+        self.heads, self.size = int(shapes["key0"][0]), int(shapes["key0"][1])
+        pairs = int(shapes["cos"][0])
         self.context = int(context)
-        self.floor = np.full((2, 2, 80), float(floor), np.float32)
-        self.turns = (1.0 / 10_000 ** (np.arange(32) / 32)).astype(np.float64)
+        self.turns = 1.0 / 10_000 ** (np.arange(pairs) / pairs)
         self.reset()
 
     def reset(self) -> None:
         c = self.context
         self.k = 0
-        self.last = np.zeros((2, HOP), np.float32)
-        self.heard = np.zeros((2, 4, 80), np.float32)
+        self.audio = np.zeros((2, HOP + STEP), np.float32)
+        self.heard = np.zeros((2, 4, MELS), np.float32)
         self.mask = np.full(c, -1e30, np.float32)
-        self.keys = [np.zeros((6, 64, c), np.float32) for _ in range(LAYERS)]
-        self.values = [np.zeros((6, c, 64), np.float32) for _ in range(LAYERS)]
+        self.keys = [np.zeros((self.heads, self.size, c), np.float32) for _ in range(self.layers)]
+        self.values = [np.zeros((self.heads, c, self.size), np.float32) for _ in range(self.layers)]
 
-    def step(self, audio: np.ndarray) -> np.ndarray:
-        k = self.k
+    def step(self, mine: np.ndarray, theirs: np.ndarray, floor: np.ndarray) -> np.ndarray:
+        self.audio[:, :HOP] = self.audio[:, STEP:]
+        self.audio[0, HOP:], self.audio[1, HOP:] = mine, theirs
+        angle = self.k * self.turns
         feeds = {
-            "audio": np.concatenate([self.last, audio], axis=1),
-            "floor": self.floor,
+            "audio": self.audio,
+            "floor": floor,
             "heard": self.heard,
+            "cos": np.cos(angle).astype(np.float32),
+            "sin": np.sin(angle).astype(np.float32),
             "mask": self.mask,
-            "cos": np.cos(k * self.turns).astype(np.float32),
-            "sin": np.sin(k * self.turns).astype(np.float32),
         }
-        for layer in range(LAYERS):
+        for layer in range(self.layers):
             feeds[f"key{layer}"] = self.keys[layer]
             feeds[f"value{layer}"] = self.values[layer]
-        answers, self.heard, made_keys, made_values = self.session.run(None, feeds)
-        place = k % self.context
-        for layer in range(LAYERS):
+        answers, heard, made_keys, made_values = self.session.run(["answers", "heard_next", "keys", "values"], feeds)
+        place = self.k % self.context
+        for layer in range(self.layers):
             self.keys[layer][:, :, place] = made_keys[layer]
             self.values[layer][:, place] = made_values[layer]
         self.mask[place] = 0.0
-        self.last = audio[:, -HOP:]
+        self.heard = np.asarray(heard, np.float32)
         self.k += 1
-        return answers
+        return np.asarray(answers, np.float32)
 
 
-# ---- the detector's units and the rules -----------------------------------------------
+# ---- units and answers (kuroko_live.py Units, Answers, _Once) ---------------------------
+
+
+class Units:
+    """Stretches of sound from the detector's probabilities as they arrive: a run
+    of chunks opens at 0.5 and closes below 0.35, runs are joined across gaps of up
+    to six chunks, and one-chunk blips and units under three chunks are dropped."""
+
+    def __init__(self) -> None:
+        self.joined: list[list[int]] = []  # closed runs of two chunks or more, joined across short gaps
+        self.open = -1  # where the run under way began, or -1
+        self.heard = 0
+
+    def push(self, probability: float) -> None:
+        if self.open < 0:
+            if probability >= UNIT_ON:
+                self.open = self.heard
+        elif probability < UNIT_OFF:
+            if self.heard - self.open >= UNIT_MIN_RUN:
+                self._join(self.joined, self.open, self.heard)
+                del self.joined[:-UNITS_KEPT]
+            self.open = -1
+        self.heard += 1
+
+    def get(self) -> list[tuple[int, int]]:
+        """The units so far as (first chunk, the chunk after the last), oldest
+        first. The last may be under way."""
+        runs = self.joined
+        if self.open >= 0 and self.heard - self.open >= UNIT_MIN_RUN:
+            runs = [list(run) for run in runs]
+            self._join(runs, self.open, self.heard)
+        return [(start, end) for start, end in runs if end - start >= UNIT_MIN_CHUNKS]
+
+    def closed(self) -> list[tuple[int, int]]:
+        """``get()`` without a last unit that is still sounding."""
+        units = self.get()
+        if units and self.open >= 0 and units[-1][1] == self.heard:
+            return units[:-1]
+        return units
+
+    @staticmethod
+    def _join(runs: list[list[int]], start: int, end: int) -> None:
+        if runs and start - runs[-1][1] <= UNIT_MAX_GAP:
+            runs[-1][1] = end
+        else:
+            runs.append([start, end])
+
+
+class Answers:
+    """One of the model's answers over time; the last few seconds are kept."""
+
+    def __init__(self) -> None:
+        self.kept = np.zeros(REMEMBERED, np.float32)
+        self.count = 0
+
+    def push(self, value: float) -> None:
+        self.kept[self.count % REMEMBERED] = value
+        self.count += 1
+
+    def at(self, k: int) -> np.float32:
+        return self.kept[k % REMEMBERED]
+
+    @property
+    def oldest(self) -> int:
+        return max(0, self.count - REMEMBERED)
+
+
+class _Once:
+    """Keys seen, the oldest forgotten: a unit is decided once, and two rules that
+    land on one moment commit one event."""
+
+    def __init__(self, size: int) -> None:
+        self.size = size
+        self.seen: dict[Any, None] = {}
+
+    def __contains__(self, key: Any) -> bool:
+        return key in self.seen
+
+    def add(self, key: Any) -> bool:
+        if key in self.seen:
+            return False
+        self.seen[key] = None
+        if len(self.seen) > self.size:
+            del self.seen[next(iter(self.seen))]
+        return True
+
+
+Decision = tuple[str, str, float]  # (event kind, reason, time)
+
+
+# ---- the rules -----------------------------------------------------------------------
+
+
+class Takes:
+    """The interruption rule (kuroko_live.py ``Takes``, policy.json ``int``). A
+    sound is committed once: when it has lasted ``sustained_s``, or sooner, when
+    the claim reaches ``claim_fire`` between ``claim_from_s`` and ``sustained_s``
+    after its onset (no sooner than ``begun_s``), even if the unit has closed. The
+    claim rising to ``claim_rise`` from under half of it commits too, unit or
+    none. A sound that ends without either is let pass (no event)."""
+
+    def __init__(self, take: dict[str, float], lookahead_s: float) -> None:
+        self.take = take
+        self.lookahead_s = lookahead_s
+        self.fire, self.rise = np.float32(take["claim_fire"]), np.float32(take["claim_rise"])
+        self.rearm = np.float32(take["claim_rise"] / 2)
+        self.settled = _Once(REMEMBERED)
+        self.said = _Once(32)
+        self.armed = True
+        self.read = 0  # answers looked at for a rise
+
+    def _reached(self, claim: Answers, since: float, until: float) -> float:
+        """When the claim first reaches the level among the answers whose 40 ms end from ``since`` to ``until``."""
+        first = max(claim.oldest, math.ceil(since * ANSWER_HZ - _EDGE) - 1)
+        last = min(claim.count, math.floor(until * ANSWER_HZ + _EDGE))
+        for k in range(first, last):
+            if claim.at(k) >= self.fire:
+                return (k + 1) / ANSWER_HZ + self.lookahead_s
+        return math.inf
+
+    def poll(self, units: Sequence[tuple[int, int]], claim: Answers, now: float) -> list[Decision]:
+        take = self.take
+        found: list[Decision] = []
+        for first, after in units:
+            if first in self.settled:
+                continue
+            onset, offset = first * VAD_CHUNK_S, after * VAD_CHUNK_S
+            lasted = offset - onset >= take["sustained_s"]
+            length = onset + take["sustained_s"] + take["known_s"] if lasted else math.inf
+            said = max(self._reached(claim, onset + take["claim_from_s"], onset + take["sustained_s"]),
+                       onset + take["begun_s"])
+            when = min(length, said)
+            if when <= now:
+                self.settled.add(first)
+                if self.said.add(when):
+                    found.append(("interruption", "claim" if said <= length else "length", when))
+            elif now >= max(onset + take["sustained_s"], offset) + take["known_s"]:
+                self.settled.add(first)
+                found.append(("pass", "pass", offset))
+        for k in range(max(self.read, claim.oldest), claim.count):
+            value = claim.at(k)
+            if not self.armed and value < self.rearm:
+                self.armed = True
+            if self.armed and value >= self.rise:
+                self.armed = False
+                at = (k + 1) / ANSWER_HZ + self.lookahead_s
+                if self.said.add(at):
+                    found.append(("interruption", "claim_rise", at))
+        self.read = max(self.read, claim.count)
+        return found
+
+
+def _back(units: Sequence[tuple[int, int]], index: int, resumed_s: float) -> float:
+    """When the speaker is known to be back after unit ``index``: the onset plus
+    ``resumed_s`` of the first later unit lasting that long, as known now."""
+    for onset, offset in units[index + 1:]:
+        if offset * VAD_CHUNK_S - onset * VAD_CHUNK_S >= resumed_s:
+            return onset * VAD_CHUNK_S + resumed_s
+    return math.inf
+
+
+class Ends:
+    """The end of a turn from the speaker alone (kuroko_live.py ``Ends``, the
+    agent seat, settings from phone/seat.json). Every stop opens a candidate,
+    committed ``deadline_s`` after the stop, or sooner, once ``hold`` is at or
+    under ``fire``, read from ``wait_s`` after the stop is known; unless the
+    speaker is back by then, heard again for ``resumed_s``. One event per stop:
+    seat.json's ``confirm_s`` is not used (its own note: as kuroko_live.py)."""
+
+    def __init__(self, seat: dict[str, float], lookahead_s: float) -> None:
+        self.seat = seat
+        self.lookahead_s = lookahead_s
+        self.fire = np.float32(seat["fire"])
+        self.settled = _Once(REMEMBERED)  # the chunks at which the units decided so far stopped
+        self.said = _Once(32)
+
+    def poll(self, units: Sequence[tuple[int, int]], hold: Answers, now: float) -> list[Decision]:
+        seat = self.seat
+        found: list[Decision] = []
+        for index, (_, after) in enumerate(units):
+            if after in self.settled:
+                continue
+            stop = after * VAD_CHUNK_S
+            limit = stop + max(seat["deadline_s"], seat["wait_s"])
+            commit, reason = limit, "deadline"
+            first = math.floor(stop * ANSWER_HZ)
+            for k in range(max(hold.oldest, first), min(hold.count, first + SEAT_READ)):
+                time = (k + 1) / ANSWER_HZ + self.lookahead_s
+                if time > limit + seat["known_s"] + _SEAT_EDGE:
+                    break
+                if time >= stop + seat["wait_s"] + seat["known_s"] - _SEAT_EDGE and hold.at(k) <= self.fire:
+                    if time - seat["known_s"] < limit:
+                        commit, reason = time - seat["known_s"], "hold"
+                    break
+            at = commit + seat["known_s"]
+            if at > now:
+                continue
+            self.settled.add(after)
+            if commit >= _back(units, index, seat["resumed_s"]):
+                found.append(("dropped", "resumed", at))
+                continue
+            if self.said.add(at):
+                found.append(("eot", reason, at))
+        return found
+
+    def pending(self, units: Sequence[tuple[int, int]], closed: Sequence[tuple[int, int]]) -> bool:
+        """At the end of the audio: a stop not yet decided whose speaker never came back."""
+        return any(after not in self.settled and _back(units, index, self.seat["resumed_s"]) == math.inf
+                   for index, (_, after) in enumerate(closed))
 
 
 @dataclass
-class Unit:
-    """A stretch of sound: from the start of its first speech chunk to the end of
-    its last, silences shorter than the detector's ``known_s`` included."""
-
-    onset: float
-    last_end: float
-    ended: bool = False
-    fired: bool = False  # an interruption was committed for this unit
-    claim_at: float | None = None  # first claim >= eot.partner_claim read from onset + eot.claim_from_s
-
-    def lasted(self, seconds: float, now: float, known_s: float) -> bool:
-        """The unit has lasted ``seconds`` without a break, as known at ``now``."""
-        return self.last_end - self.onset >= seconds - _EPS and now >= self.onset + seconds + known_s - _EPS
-
-
-class UnitTracker:
-    """Silero speech chunks -> units. A unit ends after ``gap_chunks`` silent
-    chunks in a row (``known_s`` of silence, rounded to whole 32 ms chunks)."""
-
-    def __init__(self, known_s: float) -> None:
-        self.gap_chunks = max(1, round(known_s / VAD_CHUNK_S))
-        self.units: list[Unit] = []
-        self.current: Unit | None = None
-        self._silent = 0
-        self.ended_now: list[Unit] = []
-
-    def chunk(self, index: int, speech: bool) -> None:
-        start, end = index * VAD_CHUNK / SR, (index + 1) * VAD_CHUNK / SR
-        if speech:
-            if self.current is None:
-                self.current = Unit(onset=start, last_end=end)
-                self.units.append(self.current)
-            else:
-                self.current.last_end = end
-            self._silent = 0
-        elif self.current is not None:
-            self._silent += 1
-            if self._silent >= self.gap_chunks:
-                self._close()
-
-    def _close(self) -> None:
-        assert self.current is not None
-        self.current.ended = True
-        self.ended_now.append(self.current)
-        self.current = None
-        self._silent = 0
-
-    def finish(self, t_end: float) -> None:
-        """End of audio: an open unit followed by any silence has stopped."""
-        if self.current is not None and self.current.last_end < t_end - _EPS:
-            self._close()
-
-    def take_ended(self) -> list[Unit]:
-        ended, self.ended_now = self.ended_now, []
-        return ended
-
-
-@dataclass
-class Candidate:
-    """A candidate end of turn, opened when the speaker's unit ``unit`` stops."""
-
-    unit: Unit
-    stop: float
+class _Candidate:
     first_at: float | None = None
-    reason: str | None = None
-    held: bool = False
-    closed: bool = False  # dropped, confirmed or committed at the end of the audio
+    closed: bool = False
 
 
-@dataclass
-class Rules:
-    """turn-1-mini's rules with Kuroko's settings, for the streamed (own) speaker.
+class TwoPersonEnds:
+    """The end of a turn between two people: turn-1-mini's rules with Kuroko's
+    ``policy.json`` ``eot`` settings (write-up, "The rules"; no published code).
 
-    End of turn (write-up, "The rules"): every stop of the own speaker opens a
-    candidate, committed no sooner than ``wait_s`` after the stop, at the first of
-    (a) the partner heard for ``partner_s`` without a break, (b) the model's
-    answer for the partner's sound reaching ``partner_claim``, read from
-    ``claim_from_s`` after that sound began, (c) ``deadline_s`` since the stop.
-    It is dropped if the own speaker is heard again for ``resumed_s`` first. If
-    the partner had been talking for ``held_s`` at the stop and still is
-    ``wait_s`` later, it is committed then, whatever the speaker does. A
-    candidate still open ``confirm_s`` after the stop is committed again, and
-    one open at the end of the audio is committed at its last sample.
+    Every stop of the speaker opens a candidate, committed no sooner than
+    ``wait_s`` after the stop is known (the gate, ``stop + known_s + wait_s``), at
+    the first of: (a) the partner heard for ``partner_s`` without a break,
+    counted from the partner unit's onset (``onset + partner_s + known_s``); (b)
+    the partner's claim reaching ``partner_claim``, read from ``claim_from_s``
+    after the partner unit's onset and on past the unit's end; (c) ``deadline_s``
+    after the stop. Dropped if the speaker is back for ``resumed_s`` first. If the
+    partner had been talking ``held_s`` at the stop and still is ``wait_s`` later,
+    committed at the gate whatever the speaker does. A candidate still standing
+    ``confirm_s`` after the stop is committed again. Partner units that ended
+    before the stop are not read. Readings of (a), (b) and the end of the audio
+    are Spero's review of this adapter (PR #120)."""
 
-    Interruption: once per own unit, when the own claim answer reaches
-    ``claim_fire`` read from ``claim_from_s`` after the unit began, else when the
-    unit has lasted ``sustained_s``; and whenever the answer rises through
-    ``claim_rise`` inside a unit.
+    def __init__(self, eot: dict[str, float], lookahead_s: float) -> None:
+        self.eot = eot
+        self.lookahead_s = lookahead_s
+        self.partner_claim = np.float32(eot["partner_claim"])
+        self.candidates: dict[int, _Candidate] = {}
+        self._claim_scan: dict[int, tuple[int, float]] = {}  # partner unit -> (next answer to read, first claim)
 
-    Choices where the prose is open: detector times are known ``known_s`` late
-    (see the module docstring), so a stop at ``s`` is acted on from
-    ``s + known_s`` and the timers count in detector time; (a) counts partner
-    sound from the later of the stop and the partner unit's start, so a partner
-    already talking at the stop goes through the ``held_s`` rule; (b) reads a
-    partner unit that is sounding at or after the stop, latched from its first
-    answer at or over ``partner_claim``; a resumption that drops a candidate is
-    a new own unit after the stop; a dropped candidate gets no confirmation.
-    """
+    def _claim_time(self, first: int, claims: list[float]) -> float:
+        """The first partner answer at or over ``partner_claim`` from ``claim_from_s``
+        after the partner unit that begins at chunk ``first``, if any yet."""
+        onset = first * VAD_CHUNK_S
+        k, found = self._claim_scan.get(first, (max(0, math.ceil((onset + self.eot["claim_from_s"]) * ANSWER_HZ
+                                                                     - _EDGE) - 1), math.inf))
+        while found == math.inf and k < len(claims):
+            if claims[k] >= self.partner_claim:
+                found = (k + 1) / ANSWER_HZ + self.lookahead_s
+            k += 1
+        self._claim_scan[first] = (k, found)
+        return found
 
-    eot: dict[str, float]
-    intr: dict[str, float]
-    reach_s: float = 0.0  # how far the resampler reads ahead: an answer at a is known at a + reach_s
-    own: UnitTracker = field(init=False)
-    partner: UnitTracker = field(init=False)
-    candidates: list[Candidate] = field(default_factory=list)
-    _prev_claim: float = 0.0
-    _pending: list[tuple[str, str, float]] = field(default_factory=list)
-    counts: dict[str, int] = field(default_factory=dict)
-
-    def __post_init__(self) -> None:
-        self.own = UnitTracker(self.eot["known_s"])
-        self.partner = UnitTracker(self.eot["known_s"])
-
-    def _count(self, key: str) -> None:
-        self.counts[key] = self.counts.get(key, 0) + 1
-
-    # -- inputs, in time order
-
-    def vad(self, side: str, index: int, speech: bool) -> None:
-        (self.own if side == "own" else self.partner).chunk(index, speech)
-        for unit in self.own.take_ended():
-            self.candidates.append(Candidate(unit=unit, stop=unit.last_end))
-
-    def answer(self, side: str, step: int, claim: float) -> None:
-        at = (step + 1) * ANSWER_S
-        known = at + self.reach_s
-        if side == "partner":
-            unit = self.partner.current
-            if (unit is not None and unit.claim_at is None and at >= unit.onset + self.eot["claim_from_s"] - _EPS
-                    and claim >= self.eot["partner_claim"]):
-                unit.claim_at = known
-            return
-        unit = self.own.current
-        if unit is not None and at >= unit.onset + self.intr["begun_s"] - _EPS:
-            rose = claim >= self.intr["claim_rise"] and self._prev_claim < self.intr["claim_rise"]
-            if not unit.fired and at >= unit.onset + self.intr["claim_from_s"] - _EPS and claim >= self.intr["claim_fire"]:
-                unit.fired = True
-                self._pending.append(("interruption", "claim", known))
-            elif rose:
-                unit.fired = True
-                self._pending.append(("interruption", "claim_rise", known))
-        self._prev_claim = claim
-
-    # -- decisions at the end of each pushed frame
-
-    def evaluate(self, now: float) -> list[tuple[str, str, float]]:
-        """Decisions known by ``now``, each with the moment it became known
-        (at or before ``now``), in time order."""
-        out, self._pending = self._pending, []
-        k = self.intr["known_s"]
-        for unit in self._recent(self.own.units):
-            if not unit.fired and unit.lasted(self.intr["sustained_s"], now, k):
-                unit.fired = True
-                out.append(("interruption", "length", unit.onset + self.intr["sustained_s"] + k))
-        for cand in self.candidates:
-            if not cand.closed:
-                out.extend(self._step_candidate(cand, now))
-        for kind, reason, _ in out:
-            self._count(f"{kind}:{reason}")
-        return sorted(out, key=lambda event: event[2])
-
-    def finish(self, now: float) -> list[tuple[str, str, float]]:
-        self.own.finish(now)
-        self.partner.finish(now)
-        for unit in self.own.take_ended():
-            self.candidates.append(Candidate(unit=unit, stop=unit.last_end))
-        out = self.evaluate(now)
-        for cand in self.candidates:
-            if not cand.closed:
-                cand.closed = True
-                out.append(("eot", "end_of_stream", now))
-                self._count("eot:end_of_stream")
-        return out
-
-    def _recent(self, units: list[Unit]) -> list[Unit]:
-        return units[-3:]
-
-    def _step_candidate(self, cand: Candidate, now: float) -> list[tuple[str, str, float]]:
+    def poll(self, own: Sequence[tuple[int, int]], partner: Sequence[tuple[int, int]], claims: list[float],
+             now: float) -> list[Decision]:
         e = self.eot
-        k, stop = e["known_s"], cand.stop
-        gate = stop + k + e["wait_s"]
-        drop_at = self._drop_time(cand, now)
-        out: list[tuple[str, str, float]] = []
-        if cand.first_at is None:
-            ready = self._first_time(cand, now) if now >= gate - _EPS else None
-            if ready is not None:
-                when, reason = ready
-                if cand.held or drop_at is None or when < drop_at:
-                    cand.first_at, cand.reason = when, reason
-                    out.append(("eot", reason, when))
-                    self._count("candidates:committed")
-            if cand.first_at is None and drop_at is not None:
-                cand.closed = True
-                self._count("candidates:dropped")
-                return out
-        if cand.first_at is not None and not cand.closed:
+        k = e["known_s"]
+        found: list[Decision] = []
+        for index, (_, after) in enumerate(own):
+            cand = self.candidates.get(after)
+            if cand is not None and cand.closed:
+                continue
+            stop = after * VAD_CHUNK_S
+            gate = stop + k + e["wait_s"]
+            if now < gate - _EPS:
+                continue
+            cand = self.candidates.setdefault(after, _Candidate())
+            back = _back(own, index, e["resumed_s"]) + k  # known resumed_s after it began, plus the detector's delay
+            if cand.first_at is None:
+                times: list[tuple[float, str]] = []
+                held = False
+                for p_first, p_after in partner:
+                    onset, offset = p_first * VAD_CHUNK_S, p_after * VAD_CHUNK_S
+                    if offset < stop - _EPS:
+                        continue  # ended before the stop
+                    if onset <= stop - e["held_s"] + _EPS and offset >= stop + e["wait_s"] - _EPS:
+                        held = True
+                        times.append((gate, "held"))
+                    if offset - onset >= e["partner_s"] - _EPS:
+                        times.append((max(onset + e["partner_s"] + k, gate), "partner_heard"))
+                    claim_at = self._claim_time(p_first, claims)
+                    if claim_at < math.inf:
+                        times.append((max(claim_at, onset + e["begun_s"], gate), "partner_claim"))
+                times.append((stop + k + e["deadline_s"], "deadline"))
+                due = [t for t in times if t[0] <= now + _EPS]
+                if due:
+                    when, reason = min(due)
+                    if held or when < back:
+                        cand.first_at = when
+                        found.append(("eot", reason, when))
+                    else:
+                        cand.closed = True
+                        found.append(("dropped", "resumed", back))
+                    continue
+                if back <= now:
+                    cand.closed = True
+                    found.append(("dropped", "resumed", back))
+                continue
             confirm_at = stop + k + e["confirm_s"]
-            if drop_at is not None and drop_at <= confirm_at:
+            if back <= confirm_at and back <= now:
                 cand.closed = True
             elif now >= confirm_at - _EPS:
                 cand.closed = True
-                out.append(("eot", "confirm", confirm_at))
-        return out
+                found.append(("eot", "confirm", confirm_at))
+        if len(self.candidates) > REMEMBERED:
+            for key in sorted(self.candidates)[: len(self.candidates) - REMEMBERED]:
+                del self.candidates[key]
+        return found
 
-    def _first_time(self, cand: Candidate, now: float) -> tuple[float, str] | None:
-        """The earliest known moment a first commit is due, with its reason."""
-        e = self.eot
-        k, stop = e["known_s"], cand.stop
-        gate = stop + k + e["wait_s"]
-        times: list[tuple[float, str]] = []
-        for p in self.partner.units:
-            if p.ended and p.last_end < stop:
+    def pending(self, own: Sequence[tuple[int, int]], closed: Sequence[tuple[int, int]]) -> bool:
+        """At the end of the audio: a candidate still standing that the speaker never came back to."""
+        for index, (_, after) in enumerate(closed):
+            cand = self.candidates.get(after)
+            if cand is not None and cand.closed:
                 continue
-            if p.onset > now:
-                break
-            # held: the partner had been talking held_s at the stop and still is wait_s later
-            if p.onset <= stop - e["held_s"] + _EPS and p.last_end >= stop + e["wait_s"] - _EPS and now >= gate - _EPS:
-                cand.held = True
-                times.append((gate, "held"))
-            # (a) the partner heard partner_s without a break, counted from the stop
-            start = max(p.onset, stop)
-            if p.last_end - start >= e["partner_s"] - _EPS and now >= start + e["partner_s"] + k - _EPS:
-                times.append((start + e["partner_s"] + k, "partner_heard"))
-            # (b) the model says the partner's sound claims the floor
-            if p.claim_at is not None:
-                at = max(p.claim_at, p.onset + e["begun_s"])
-                if now >= at - _EPS:
-                    times.append((at, "partner_claim"))
-        deadline = stop + k + e["deadline_s"]
-        if now >= deadline - _EPS:
-            times.append((deadline, "deadline"))
-        if not times:
-            return None
-        when, reason = min(times)
-        return max(when, gate), reason
-
-    def _drop_time(self, cand: Candidate, now: float) -> float | None:
-        """When the own speaker was known to be heard again for resumed_s, if so."""
-        e = self.eot
-        for unit in self.own.units:
-            if unit.onset <= cand.stop + _EPS or unit is cand.unit:
-                continue
-            if unit.lasted(e["resumed_s"], now, e["known_s"]):
-                return unit.onset + e["resumed_s"] + e["known_s"]
-        return None
+            if _back(own, index, self.eot["resumed_s"]) == math.inf:
+                return True
+        return False
 
 
 # ---- the adapter ----------------------------------------------------------------------
 
 
 class Kuroko:
-    """One speaker channel of a conversation through Kuroko, the partner channel
-    fed in lockstep (see the module docstring)."""
+    """One speaker channel of a conversation through Kuroko (module docstring)."""
 
-    def __init__(self, *, partner: str = "channel", context: int = CONTEXT, floor: float = FLOOR, int16: bool = True,
-                 vad_threshold: float = VAD_THRESHOLD, onnx_threads: int = 1,
+    def __init__(self, *, checkpoint: str = "studio", partner: str = "silence", end_rule: str | None = None,
+                 seat: str | None = None, seat_override: dict[str, float] | None = None,
                  eot: dict[str, float] | None = None, interruption: dict[str, float] | None = None,
-                 assets_dir: str | None = None) -> None:
+                 tone: bool | None = None, tone_seed: int = 0, context: int = CONTEXT, floor: float = FLOOR,
+                 int16: bool = True, onnx_threads: int = 1, assets_dir: str | None = None) -> None:
+        if checkpoint not in CHECKPOINTS:
+            raise ValueError(f"checkpoint must be one of {sorted(CHECKPOINTS)}, got {checkpoint!r}")
         if partner not in ("channel", "silence"):
             raise ValueError(f"partner must be 'channel' or 'silence', got {partner!r}")
-        self.partner_mode = partner
-        unknown = (set(eot or {}) - set(POLICY["eot"])) | (set(interruption or {}) - set(POLICY["int"]))
-        if unknown:
-            raise KeyError(f"unknown kuroko policy keys: {sorted(unknown)}")
-        self.eot = {**POLICY["eot"], **(eot or {})}
-        self.intr = {**POLICY["int"], **(interruption or {})}
-        self.int16 = bool(int16)
-        self.vad_threshold = float(vad_threshold)
+        end_rule = end_rule or ("seat" if partner == "silence" else "policy")
+        if end_rule not in ("seat", "policy"):
+            raise ValueError(f"end_rule must be 'seat' or 'policy', got {end_rule!r}")
+        self.checkpoint, self.partner_mode, self.end_rule = checkpoint, partner, end_rule
         self.directory = assets.assets_dir(MODEL_NAME, assets_dir)
-        assets.require(self.directory, [KUROKO_STREAM, KUROKO_SILERO], MODEL_NAME)
+        settings = load_settings(self.directory)
+        self.seat_name = seat or DEFAULT_SEAT[checkpoint]
+        if self.seat_name not in settings["seat"] or not isinstance(settings["seat"][self.seat_name], dict):
+            raise KeyError(f"no seat entry {self.seat_name!r} in phone/seat.json")
+        seat_block = settings["seat"][self.seat_name]
+        if seat_block.get("model") != CHECKPOINTS[checkpoint].filename:
+            raise ValueError(f"seat entry {self.seat_name!r} was chosen for {seat_block.get('model')}, "
+                             f"not the {checkpoint} checkpoint ({CHECKPOINTS[checkpoint].filename})")
+        self.seat = _pick(seat_block, SEAT_KEYS, seat_override, "seat")
+        self.take = _pick(settings["policy"]["int"], TAKE_KEYS, interruption, "interruption")
+        self.eot = _pick(settings["policy"]["eot"], EOT_KEYS, eot, "eot")
+        self.tone = (partner == "silence") if tone is None else bool(tone)
+        tone_json = settings["tone"]
+        self.tone_bands = (np.array(tone_json["mean"], np.float32), np.array(tone_json["std"], np.float32))
+        self.tone_seed = int(tone_seed)
+        self.floor = float(floor)
+        self.int16 = bool(int16)
+        stream_file = CHECKPOINTS[checkpoint]
+        assets.require(self.directory, [stream_file, KUROKO_SILERO], MODEL_NAME)
         from turn_taking_bench.adapters.smart_turn_v3 import SileroVad
 
         self._vad_factory = lambda: SileroVad(self.directory / KUROKO_SILERO.name, reset_s=0.0)
-        onnx = self.directory / KUROKO_STREAM.name
-        self.streams = {side: KurokoStream(onnx, context=context, floor=floor, threads=onnx_threads)
-                        for side in ("own", "partner")}
+        # the partner's own answers and detector are read only by the two-person rules
+        self.two_person = end_rule == "policy"
+        sides = ("own", "partner") if self.two_person else ("own",)
+        self.streams = {side: KurokoStream(self.directory / stream_file.name, context=context, threads=onnx_threads)
+                        for side in sides}
         self._conversation = None
         self._speaker: int | None = None
         self._partner_audio: tuple[np.ndarray, int] | None = None
@@ -598,7 +735,7 @@ class Kuroko:
 
     def begin_channel(self, conversation_id: str, speaker: int, artifacts_dir: Path | None = None) -> bool:
         self._speaker = int(speaker)
-        if self._conversation is not None:
+        if self._conversation is not None and self.partner_mode == "channel":
             other = 2 if self._speaker == 1 else 1
             self._partner_audio = self._conversation.audio(other)
         return True
@@ -610,33 +747,50 @@ class Kuroko:
     # -- TurnModel
 
     def reset(self, sample_rate: int) -> None:
-        if self._partner_audio is None:
-            raise RuntimeError("kuroko hears both channels: the runner's begin_conversation hook "
-                               "(or set_partner) must supply the other channel")
-        partner, partner_rate = self._partner_audio
-        if int(partner_rate) != int(sample_rate):
-            raise ValueError(f"channels differ in sample rate: {sample_rate} vs partner {partner_rate}")
-        if self.partner_mode == "silence":
-            partner = np.zeros_like(partner)
         self._sample_rate = int(sample_rate)
-        self._partner = partner
+        self._partner = None
+        if self.partner_mode == "channel":
+            if self._partner_audio is None:
+                raise RuntimeError("kuroko with partner=channel hears both channels: the runner's "
+                                   "begin_conversation hook (or set_partner) must supply the other channel")
+            partner, partner_rate = self._partner_audio
+            if int(partner_rate) != self._sample_rate:
+                raise ValueError(f"channels differ in sample rate: {sample_rate} vs partner {partner_rate}")
+            self._partner = partner
         self._spf = int(FRAME_S * self._sample_rate)
         self._frames = 0
-        self._resamplers = {side: PolyphaseResampler(self._sample_rate, SR) for side in ("own", "partner")}
-        self._buf = {side: np.zeros(0, np.float32) for side in ("own", "partner")}  # 16 kHz not yet stepped
-        self._n16 = 0  # 16 kHz samples per channel so far
-        self._vad_next = 0  # next VAD chunk index
-        self._step_next = 0  # next model step index
-        self._vads = {side: self._vad_factory() for side in ("own", "partner")}
+        self._resamplers = {"own": PolyphaseResampler(self._sample_rate, SR)}
+        if self._partner is not None:
+            self._resamplers["partner"] = PolyphaseResampler(self._sample_rate, SR)
+        reach = self._resamplers["own"]
+        self.lookahead_s = reach.reach_samples / self._sample_rate
+        self._mine = np.zeros(0, np.float32)
+        self._theirs = np.zeros(0, np.float32)
+        self._dropped = 0  # 16 kHz samples no longer kept
+        self._heard = 0  # detector chunks
+        self._answered = 0  # model steps
+        self._vads = {side: self._vad_factory() for side in self.streams}
         for vad in self._vads.values():
             vad.reset()
         for stream in self.streams.values():
             stream.reset()
-        reach = self._resamplers["own"]
-        self.rules = Rules(self.eot, self.intr, reach_s=(reach.half_len // reach.up) / self._sample_rate)
+        self._random = np.random.default_rng(self.tone_seed)
+        self._floor = np.full((2, 2, MELS), self.floor, np.float32)
+        self.units = {side: Units() for side in self.streams}
+        self.claim, self.hold = Answers(), Answers()
+        self.takes = Takes(self.take, self.lookahead_s)
+        self.ends: Ends | TwoPersonEnds = (TwoPersonEnds(self.eot, self.lookahead_s) if self.two_person
+                                           else Ends(self.seat, self.lookahead_s))
         self._last = {"eot": 0.0, "interruption": 0.0}
         self._claims: list[float] = []
+        self._holds: list[float] = []
         self._partner_claims: list[float] = []
+        self.counts: dict[str, int] = {}
+
+    def _prepare(self, x: np.ndarray) -> np.ndarray:
+        if not self.int16:
+            return x.astype(np.float32, copy=False)
+        return (np.clip(np.round(x.astype(np.float64) * 32768.0), -32768, 32767) / 32768.0).astype(np.float32)
 
     def _partner_frame(self, index: int) -> np.ndarray:
         frame = self._partner[index * self._spf:(index + 1) * self._spf]
@@ -644,95 +798,108 @@ class Kuroko:
             frame = np.concatenate([frame, np.zeros(self._spf - len(frame), np.float32)])
         return frame
 
-    def _prepare(self, x: np.ndarray) -> np.ndarray:
-        if not self.int16:
-            return x.astype(np.float32, copy=False)
-        return (np.clip(np.round(x.astype(np.float64) * 32768.0), -32768, 32767) / 32768.0).astype(np.float32)
-
     def push(self, frame: np.ndarray, t_end_s: float) -> list[Event]:
-        partner = self._partner_frame(self._frames)  # the partner's frame i, with ours
-        self._frames += 1
         own16 = self._resamplers["own"].push(self._prepare(frame))
-        partner16 = self._resamplers["partner"].push(self._prepare(partner))
-        return self._consume(own16, partner16, t_end_s)
+        theirs16 = None
+        if self._partner is not None:  # the partner's frame i, with ours
+            theirs16 = self._resamplers["partner"].push(self._prepare(self._partner_frame(self._frames)))
+        self._frames += 1
+        return self._hear(own16, theirs16, t_end_s)
 
     def flush(self, t_end_s: float) -> list[Event]:
-        events = self._consume(self._resamplers["own"].flush(), self._resamplers["partner"].flush(), t_end_s)
-        events.extend(self._events(self.rules.finish(t_end_s), t_end_s))
+        theirs16 = self._resamplers["partner"].flush() if self._partner is not None else None
+        events = self._hear(self._resamplers["own"].flush(), theirs16, t_end_s)
+        own = self.units["own"]
+        if self.ends.pending(own.get(), own.closed()):
+            self.counts["eot:end_of_audio"] = 1
+            events.extend(self._events([("eot", "end_of_audio", t_end_s)], t_end_s))
         return events
 
     def diagnostics(self) -> dict[str, Any]:
         return {
+            "checkpoint": self.checkpoint,
             "partner": self.partner_mode,
-            "answer_hz": 1.0 / ANSWER_S,
+            "end_rule": self.end_rule,
+            "seat": self.seat_name if self.end_rule == "seat" else None,
+            "tone": self.tone,
+            "answer_hz": ANSWER_HZ,
             "claim": [round(c, 4) for c in self._claims],  # own claim answer per 40 ms step
+            "hold": [round(c, 4) for c in self._holds],
             "partner_claim": [round(c, 4) for c in self._partner_claims],
-            "units": [[round(u.onset, 3), round(u.last_end, 3)] for u in self.rules.own.units],
-            "partner_units": len(self.rules.partner.units),
-            "rules": dict(sorted(self.rules.counts.items())),
+            "units": [[round(a * VAD_CHUNK_S, 3), round(b * VAD_CHUNK_S, 3)] for a, b in self.units["own"].get()],
+            "partner_units": len(self.units["partner"].get()) if "partner" in self.units else None,
+            "rules": dict(sorted(self.counts.items())),
         }
 
-    # -- detector and model, in time order
+    # -- detector and model in the order their blocks end (kuroko_live.py Listener.hear)
 
-    def _consume(self, own16: np.ndarray, partner16: np.ndarray, t_end_s: float) -> list[Event]:
-        assert len(own16) == len(partner16)
-        self._buf["own"] = np.concatenate([self._buf["own"], own16])
-        self._buf["partner"] = np.concatenate([self._buf["partner"], partner16])
-        self._n16 += len(own16)
-        # 16 kHz samples kept for the VAD (from chunk self._vad_next) and the model
-        # (from step self._step_next); both read the same buffers.
-        work: list[tuple[int, int, str]] = []  # (end sample, order, what)
-        chunk = self._vad_next
-        while (chunk + 1) * VAD_CHUNK <= self._n16:
-            work.append(((chunk + 1) * VAD_CHUNK, 0, f"vad:{chunk}"))
-            chunk += 1
-        step = self._step_next
-        while (step + 1) * STEP <= self._n16:
-            work.append(((step + 1) * STEP, 1, f"step:{step}"))
-            step += 1
-        base = self._buffer_base()
-        for _end, _order, what in sorted(work):
-            kind, index = what.split(":")
-            i = int(index)
-            if kind == "vad":
-                for side in ("own", "partner"):
-                    x = self._buf[side][i * VAD_CHUNK - base:(i + 1) * VAD_CHUNK - base]
-                    speech = self._vads[side].prob(x, (i + 1) * VAD_CHUNK_S) > self.vad_threshold
-                    self.rules.vad(side, i, speech)
-                self._vad_next = i + 1
+    def _hear(self, own16: np.ndarray, theirs16: np.ndarray | None, t_end_s: float) -> list[Event]:
+        if theirs16 is None:
+            theirs16 = np.zeros(len(own16), np.float32)  # digital silence on the partner's channel
+        assert len(own16) == len(theirs16)
+        self._mine = np.concatenate([self._mine, own16])
+        self._theirs = np.concatenate([self._theirs, theirs16])
+        total = self._dropped + len(self._mine)
+        decided: list[Decision] = []
+        while True:
+            chunk, step = (self._heard + 1) * VAD_CHUNK, (self._answered + 1) * STEP
+            if chunk <= step:
+                if total < chunk:
+                    break
+                span = slice(chunk - VAD_CHUNK - self._dropped, chunk - self._dropped)
+                for side, audio in (("own", self._mine), ("partner", self._theirs)):
+                    if side in self._vads:
+                        self.units[side].push(self._vads[side].prob(audio[span], chunk / SR))
+                self._heard += 1
             else:
-                own = self._buf["own"][i * STEP - base:(i + 1) * STEP - base]
-                partner = self._buf["partner"][i * STEP - base:(i + 1) * STEP - base]
-                own_claim = float(self.streams["own"].step(np.stack([own, partner]))[CLAIM])
-                partner_claim = float(self.streams["partner"].step(np.stack([partner, own]))[CLAIM])
-                self._claims.append(own_claim)
-                self._partner_claims.append(partner_claim)
-                # partner first: its claim can complete a candidate stamped at this same frame
-                self.rules.answer("partner", i, partner_claim)
-                self.rules.answer("own", i, own_claim)
-                self._step_next = i + 1
-        self._trim()
-        return self._events(self.rules.evaluate(t_end_s), t_end_s)
+                if total < step:
+                    break
+                self._answer(step)
+            now = min(chunk, step) / SR + self.lookahead_s
+            decided += self._poll(now)
+        done = min(self._heard * VAD_CHUNK, self._answered * STEP) - self._dropped  # heard out by both
+        self._mine, self._theirs, self._dropped = self._mine[done:], self._theirs[done:], self._dropped + done
+        return self._events(decided, t_end_s)
 
-    def _events(self, decided: list[tuple[str, str, float]], t_end_s: float) -> list[Event]:
-        """Each decision stamped at the moment it became known (never past the
-        audio heard, never before an earlier event of its kind)."""
+    def _answer(self, step: int) -> None:
+        span = slice(step - STEP - self._dropped, step - self._dropped)
+        mine, theirs = self._mine[span], self._theirs[span]
+        if self.tone:  # a room for the partner's channel, drawn again for every step
+            mean, spread = self.tone_bands
+            self._floor[1] = np.exp(mean + spread * self._random.standard_normal((2, MELS), np.float32))
+        answers = self.streams["own"].step(mine, theirs, self._floor)
+        self.claim.push(float(answers[CLAIM]))
+        self.hold.push(float(answers[HOLD]))
+        self._claims.append(float(answers[CLAIM]))
+        self._holds.append(float(answers[HOLD]))
+        if "partner" in self.streams:
+            other = self.streams["partner"].step(theirs, mine, np.ascontiguousarray(self._floor[::-1]))
+            self._partner_claims.append(float(np.float32(other[CLAIM])))
+        self._answered += 1
+
+    def _poll(self, now: float) -> list[Decision]:
+        own = self.units["own"].get()
+        decided = self.takes.poll(own, self.claim, now)
+        if self.two_person:
+            decided += self.ends.poll(own, self.units["partner"].get(), self._partner_claims, now)
+        else:
+            decided += self.ends.poll(own, self.hold, now)
+        for kind, reason, _ in decided:
+            self.counts[f"{kind}:{reason}"] = self.counts.get(f"{kind}:{reason}", 0) + 1
+        return decided
+
+    def _events(self, decided: list[Decision], t_end_s: float) -> list[Event]:
+        """The committed decisions in time order, each at the moment the rules
+        give it (never past the audio heard, never before an earlier event of its
+        kind)."""
         events = []
-        for kind, _reason, when in decided:
+        for kind, _reason, when in sorted(decided, key=lambda d: d[2]):
+            if kind not in self._last:
+                continue  # a sound let pass, a candidate dropped
             when = min(max(when, self._last[kind]), t_end_s)
             self._last[kind] = when
             events.append(Event(kind, when))
         return events
-
-    def _buffer_base(self) -> int:
-        return self._n16 - len(self._buf["own"])
-
-    def _trim(self) -> None:
-        keep_from = min(self._vad_next * VAD_CHUNK, self._step_next * STEP)
-        drop = keep_from - self._buffer_base()
-        if drop > 0:
-            for side in ("own", "partner"):
-                self._buf[side] = self._buf[side][drop:]
 
 
 def build(config: dict[str, Any]) -> Kuroko:
@@ -753,12 +920,22 @@ def provenance(config: dict[str, Any]) -> dict[str, Any]:
         return record.get(asset.name) or {"repo_id": asset.repo_id, "filename": asset.filename,
                                            "revision": asset.revision, "sha256": asset.sha256, "installed": False}
 
+    checkpoint = config.get("checkpoint") or "studio"
+    partner = config.get("partner") or "silence"
+    end_rule = config.get("end_rule") or ("seat" if partner == "silence" else "policy")
     info: dict[str, Any] = {
         "assets_dir": str(directory),
-        "stream_onnx": entry(KUROKO_STREAM),
+        "checkpoint": checkpoint,
+        "stream_onnx": entry(CHECKPOINTS.get(checkpoint, KUROKO_STREAM)),
         "silero_vad": entry(KUROKO_SILERO),
         "policy": entry(KUROKO_POLICY),
-        "rules": "turn-1-mini rules with Kuroko's policy.json, implemented from Spero's write-up (no published code)",
+        "seat": entry(KUROKO_SEAT),
+        "tone": entry(KUROKO_TONE),
+        "end_rule": end_rule,
+        "seat_entry": (config.get("seat") or DEFAULT_SEAT.get(checkpoint)) if end_rule == "seat" else None,
+        "rules": ("Units, Takes and Ends after Spero's kuroko_live.py; settings read from policy.json and "
+                  "phone/seat.json" + ("; two-person end-of-turn rules from the write-up" if end_rule == "policy"
+                                       else "")),
         "sources": SOURCES,
         "libraries": {},
     }

@@ -52,11 +52,18 @@ Speech-to-speech adapters (`s2s/`): OpenAI Realtime, GPT-Live, Azure Realtime, G
 
 ### Kuroko
 
-Kuroko (Spero / PatientDesk AI, Apache-2.0) hears both speakers, so it is the one model here that reads the other channel: the runner hands it the conversation (`begin_conversation`) and, while one channel is streamed, it reads the other channel frame for frame in step, never ahead. Each channel's pass runs Silero VAD 6.2.3 on both channels, the model's one-step ONNX export once per direction (40 ms steps, 20 s remembered, the configuration Spero recommends) and the turn-1-mini timing rules with Kuroko's `policy.json`, and emits that channel's end-of-turn and interruption events. It runs offline on CPU with no key: `uv sync --extra kuroko` (onnxruntime only) and `turn-taking-bench setup kuroko`, then `turn-taking-bench run --model kuroko --dataset <dir>`.
+Kuroko (Spero / PatientDesk AI, Apache-2.0) is Silero VAD 6.2.3, a 14.9M-parameter causal transformer run as Spero's one-step ONNX export (40 ms steps, 20 s remembered) and timing rules. It runs offline on CPU with no key: `uv sync --extra kuroko` (onnxruntime only) and `turn-taking-bench setup kuroko`, then `turn-taking-bench run --model kuroko --dataset <dir>`. Every file is pinned to one Hugging Face revision and checked by hash, and every setting is read from Spero's files (`policy.json`, `phone/seat.json`, `onnx/tone-openyap.json`).
 
-Reading the other channel is how Kuroko was built and scored on TurnBench, where both channels are people. In Turn Bench's scripted calls the agent channel's replies are placed after the true turn ends, so a two-channel detector learns from them what a deployed agent could not know before it decides; `--config partner=silence` runs Kuroko with a silent partner instead, as an agent hears the line before it replies.
+By default it hears the streamed channel alone, as a voice agent hears its caller before it replies, and like every other detector here: the model's second channel is digital silence under a room tone (`onnx/tone-openyap.json`, seeded), the end of turn reads the model's `hold` answer with the agent-seat settings of `phone/seat.json`, and interruptions read its `claim` answer with `policy.json`'s `int` settings. The detector's units, the interruption rule and the agent-seat end of turn follow Spero's streaming reference `kuroko_live.py` line for line; `scripts/kuroko_live_parity.py` replays a run through the pinned reference (sandboxed: no network, no subprocesses) and compares event times.
 
-Spero publishes the model and the rules' settings but not the rules' code; `adapters/kuroko.py` implements them from the write-up and states each reading where the prose leaves a choice. Audio is quantised to 16 bits before the model, as it was trained (`--config int16=false` turns that off). The model was trained on recorded rooms; the card suggests a higher mel `floor` for digitally silent channels such as a synthetic voice, untested, so the default is the training value.
+| `--config` | Values |
+|---|---|
+| `checkpoint` | `studio` (`onnx/kuroko-stream.onnx`, as entered on TurnBench; default) or `phone` (`onnx/kuroko-phone-stream.onnx`, tuned for the agent seat and 8 kHz G.711 lines) |
+| `seat` | an entry of `phone/seat.json`: `base_wideband` (studio default), `phone_wideband` (phone default) or `phone_8khz` (phone, for phone-line audio) |
+| `partner` | `silence` (default) or `channel`: the other recorded channel, read frame for frame in step and never ahead, through the runner's `begin_conversation` hook |
+| `end_rule` | `seat` (default with a silent partner) or `policy`: the two-person turn-1-mini rules of `policy.json`'s `eot`, which wait for the partner to take over (default with `partner=channel`) |
+
+`partner=channel` is how Kuroko was built and scored on TurnBench, where both channels are people. In Turn Bench's scripted calls the agent channel's replies are placed after the true turn ends, so a two-channel detector learns from them what a deployed agent could not know before it decides; read its results with that in mind. The two-person rules have no published code: `adapters/kuroko.py` implements them from the write-up and Spero's review, and states each reading. Audio is quantised to 16 bits before the model, as it was trained (`--config int16=false` turns that off).
 
 ## Running the public set
 

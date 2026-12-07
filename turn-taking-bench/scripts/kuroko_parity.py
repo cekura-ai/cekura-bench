@@ -2,12 +2,13 @@
 
 Spero publishes Kuroko's events for the 38 dev conversations
 (``predictions-dev.json``, pinned in ``adapters/kuroko.py`` and installed by
-``turn-taking-bench setup kuroko``) but not the code of its decision rules.
+``turn-taking-bench setup kuroko``), made with the two-person rules
+(``partner=channel``, ``end_rule=policy``), whose code is not published.
 This checks the adapter's reading of those rules: for every conversation,
 speaker and event kind, how many of Spero's events the run reproduces within
 ``--tolerance`` seconds (one-to-one, in time order), and how many it adds.
 
-    turn-taking-bench run --model kuroko --split dev --out runs/kuroko-dev   # needs the gated dev split
+    turn-taking-bench run --model kuroko --config partner=channel --split dev --out runs/kuroko-dev   # gated dev split
     python scripts/kuroko_parity.py runs/kuroko-dev/predictions-dev.json
 
 Spero's events come from the offline model (40-second stretches, GPU) and

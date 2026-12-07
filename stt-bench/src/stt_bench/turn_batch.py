@@ -19,7 +19,7 @@ from .full_benchmark import classify
 
 MANIFEST=os.environ.get('STT_TURN_MANIFEST','datasets/private-turns-v1/automatic-v1/manifest.json')  # STT_TURN_MANIFEST selects a frozen noise-condition turn set
 # Profiles added after the original 23 run only when a plan names them.
-OPT_IN=frozenset({'assemblyai-universal-3-6-pro-min-latency','assemblyai-stt-3-7-realtime-agent-min-latency','zoom-scribe-live','zoom-scribe-pro-live','zoom-scribe-pro-v2-1-live','elevenlabs-scribe-v3-live','murf-finch-global','mistral-voxtral-realtime-3','rime-stt','amazon-transcribe-turbo','aircaps-live-1'})
+OPT_IN=frozenset({'assemblyai-universal-3-6-pro-min-latency','assemblyai-stt-3-7-realtime-agent-min-latency','zoom-scribe-live','zoom-scribe-pro-live','zoom-scribe-pro-v2-1-live','elevenlabs-scribe-v3-live','murf-finch-global','mistral-voxtral-realtime-3','rime-stt','amazon-transcribe-turbo','aircaps-live-1','spero-odesa-1-pro','spero-odesa-1-fast','spero-odesa-1-mini'})
 
 
 def prepare(root,models=None,assemblyai_starts_per_minute=5):
@@ -42,6 +42,8 @@ def prepare(root,models=None,assemblyai_starts_per_minute=5):
             'gradium':3,'inworld':32,'reson8':32,'smallest':32,'soniox':32,'sarvam':16,
             'cartesia':16,'elevenlabs':16,'gemini':10,'zoom':16,
             'aircaps':1,
+            # Spero allows four concurrent live streams per key and account, shared by all three Odesa-1 models.
+            'spero':4,
             # Murf refused a tenth concurrent Finch stream in the full run and held at five.
             'murf':5,
             # Mistral publishes no realtime ceiling; ten concurrent streams were accepted live.

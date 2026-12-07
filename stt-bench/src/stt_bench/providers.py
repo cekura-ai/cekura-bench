@@ -1,5 +1,5 @@
 """Provider registry used by capture, replay and readiness checks."""
-from . import deepgram, provider_protocol, chirp, trial_providers, gradium, reson8, zoom, aircaps, amazon, assemblyai, assemblyai_min_latency, speechmatics_agent, murf, mistral, rime
+from . import deepgram, provider_protocol, chirp, trial_providers, gradium, reson8, zoom, aircaps, spero, amazon, assemblyai, assemblyai_min_latency, speechmatics_agent, murf, mistral, rime
 from .credentials import credential
 from .streaming import transmitted_silence_frames
 from . import gemini_live
@@ -11,6 +11,7 @@ MODELS = {
     'zoom': {'zoom-asr-en-v1', 'zoom-scribe-en', 'zoom-scribe-en-pro', 'zoom-scribe-en-pro-v2.1'},
     'gradium': {'default'},
     'aircaps': {'aircaps-live-1'},
+    'spero': spero.MODELS,
     **trial_providers.MODELS,
     'deepgram': {'nova-2', 'nova-3', 'flux-general-en', 'flux-general-multi'},
     'openai': {'gpt-realtime-whisper', 'gpt-4o-transcribe', 'gpt-4o-mini-transcribe'},
@@ -29,6 +30,7 @@ ENDPOINTS = {
     'rime': {'wss://stt.api.rime.ai/ws'},
     'zoom': {zoom.ENDPOINT},
     'aircaps': {aircaps.ENDPOINT},
+    'spero': {spero.ENDPOINT},
     'gradium': {'wss://api.gradium.ai/api/speech/asr'},
     **trial_providers.ENDPOINTS,
     'deepgram': {'wss://api.deepgram.com/v1/listen', 'wss://api.deepgram.com/v2/listen'},
@@ -74,6 +76,8 @@ def validate(config):
         zoom.validate(config)
     if p == 'aircaps':
         aircaps.validate(config)
+    if p == 'spero':
+        spero.validate(config)
     if p == 'amazon':
         amazon.validate(config)
     if p == 'murf':
@@ -112,6 +116,7 @@ async def transcribe(pcm, speech_frames, config, key, log):
                else rime if config['provider'] == 'rime'
                else zoom if config['provider'] == 'zoom'
                else aircaps if config['provider'] == 'aircaps'
+               else spero if config['provider'] == 'spero'
                else amazon if config['provider'] == 'amazon'
                else murf if config['provider'] == 'murf'
                else mistral if config['provider'] == 'mistral'
@@ -138,6 +143,8 @@ def reduce_events(events, config):
         return zoom.replay(events, config)[1]
     if config['provider'] == 'aircaps':
         return aircaps.replay(events, config)[1]
+    if config['provider'] == 'spero':
+        return spero.replay(events, config)[1]
     if config['provider'] == 'amazon':
         return amazon.replay(events, config)[1]
     if config['provider'] == 'murf':
@@ -171,6 +178,8 @@ def transcript_at(events, cutoff, config=None):
         return zoom.replay(events, config, cutoff)[0]
     if config['provider'] == 'aircaps':
         return aircaps.replay(events, config, cutoff)[0]
+    if config['provider'] == 'spero':
+        return spero.replay(events, config, cutoff)[0]
     if config['provider'] == 'amazon':
         return amazon.replay(events, config, cutoff)[0]
     if config['provider'] == 'murf':

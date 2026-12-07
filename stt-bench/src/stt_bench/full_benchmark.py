@@ -19,7 +19,7 @@ import tarfile
 import numpy as np
 import soundfile as sf
 
-from . import aircaps, amazon, gradium, mistral, murf, reson8, rime, trial_providers, zoom
+from . import aircaps, amazon, gradium, mistral, murf, reson8, rime, spero, trial_providers, zoom
 from .audio_formats import derivative, resample_24k
 from .credentials import redact
 from .data import sha256, write_json
@@ -34,7 +34,8 @@ from .streaming import EventLog, read_events
 MODELS = ('smallest-pulse', 'gradium-default', 'reson8-realtime', 'inworld-stt-1')
 # Version 1 plans must list exactly MODELS, so later additions live separately.
 FULL_MODELS = (*MODELS, 'soniox-stt-rt-v5', 'zoom-scribe-live', 'zoom-scribe-pro-live', 'zoom-scribe-pro-v2-1-live', 'elevenlabs-scribe-v3-live',
-               'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'amazon-transcribe-turbo', 'aircaps-live-1')
+               'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'amazon-transcribe-turbo', 'aircaps-live-1',
+               'spero-odesa-1-pro', 'spero-odesa-1-fast', 'spero-odesa-1-mini')
 # Public-only runs stream the 1,000 Pipecat clips without the eight private
 # recordings. Inworld is listed again so it can be re-run on public clips alone.
 PUBLIC_LIVE_MODELS = ('gemini-3.8-live', 'gemini-3.8-live-extended-thinking', 'soniox-stt-rt-v5', 'inworld-stt-1',
@@ -192,7 +193,7 @@ def classify(events):
         details.append(str(e.get('error_message','')))
     value=' '.join(details).lower()
     statuses.update(int(x) for x in re.findall(r'\bhttp\s+(\d{3})\b',value))
-    if 402 in statuses or any(x in value for x in ('balance_exhausted', 'insufficient_credit', 'insufficient credit', 'credit limit', 'insufficient balance', 'no credits remaining', 'credits exhausted', 'out of credits')):
+    if 402 in statuses or any(x in value for x in ('balance_exhausted', 'insufficient_credit', 'insufficient credit', 'credit limit', 'insufficient balance', 'insufficient_balance', 'no credits remaining', 'credits exhausted', 'out of credits')):
         return 'credits'
     if statuses.intersection({401,403}) or any(x in value for x in ('unauthorized', 'invalid api', 'authentication', 'required scopes', 'permission denied', 'access denied')):
         return 'authentication'
@@ -200,7 +201,7 @@ def classify(events):
     # token cap. That is the model failing on the clip, not a rate limit: it must not stop or throttle a run.
     if 'transcript was cut by the model context' in value:
         return 'transient'
-    if 429 in statuses or any(x in value for x in ('concurrent', 'concurrency', 'too many', 'rate limit', 'resource_exhausted', 'quota exceeded', 'quota_unavailable')):
+    if 429 in statuses or any(x in value for x in ('concurrent', 'concurrency', 'too many', 'rate limit', 'resource_exhausted', 'quota exceeded', 'quota_unavailable', 'rate_limited')):
         return 'concurrency'
     if any(x in value for x in ('different model', 'model mismatch', 'different audio or delay')):
         return 'model_identity'
@@ -343,7 +344,7 @@ def session_assessment(events,clip,config):
 
 
 def final_snapshots(events, config):
-    factory = {'gradium': gradium.Protocol, 'mistral': mistral.Protocol, 'murf': murf.Protocol, 'reson8': reson8.Protocol, 'rime': rime.Protocol, 'zoom': zoom.Protocol, 'amazon': amazon.Protocol, 'aircaps': aircaps.Protocol}.get(config['provider'], trial_providers.Protocol)
+    factory = {'gradium': gradium.Protocol, 'mistral': mistral.Protocol, 'murf': murf.Protocol, 'reson8': reson8.Protocol, 'rime': rime.Protocol, 'zoom': zoom.Protocol, 'amazon': amazon.Protocol, 'aircaps': aircaps.Protocol, 'spero': spero.Protocol}.get(config['provider'], trial_providers.Protocol)
     protocol = factory(config)
     snapshots, previous = [], None
     for e in events:

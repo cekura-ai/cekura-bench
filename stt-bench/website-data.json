@@ -3,8 +3,8 @@
     "clips": 206,
     "conversations": 4,
     "failed": 58,
-    "firstAttempts": 4120,
-    "models": 20,
+    "firstAttempts": 4326,
+    "models": 21,
     "pricesCheckedOn": "2026-10-08",
     "privateRecordings": 8,
     "publicClips": 1000,
@@ -837,6 +837,50 @@
       {
         "attempted": 206,
         "failed": 0,
+        "id": "spero-odesa-1-fast",
+        "model": "Spero Odesa-1 Fast",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.534878611446776,
+        "priceCheckedOn": "2026-12-07",
+        "priceNote": "Spero's published live-streaming rate of $0.054 an hour, with no streaming surcharge; streamed audio is billed by the second.",
+        "priceSource": "https://spero.audio/docs/streaming",
+        "priceUsdPerHour": 0.054,
+        "privateErrors": {
+          "deletions": 173,
+          "insertions": 113,
+          "referenceWords": 12561,
+          "substitutions": 153
+        },
+        "privateUsable": 8,
+        "privateWer": 3.4949446700103497,
+        "privateWerCi95": [
+          2.939,
+          4.036
+        ],
+        "publicErrors": {
+          "deletions": 83,
+          "insertions": 151,
+          "referenceWords": 23844,
+          "substitutions": 238
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.9795336352960913,
+        "publicWerCi95": [
+          1.745,
+          2.231
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 158,
+        "ttftN": 206,
+        "ttftP50": 501,
+        "turnWer": 2.6643544064322877,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
         "id": "zoom-scribe-live",
         "model": "Zoom Scribe",
         "overallIncluded": 1008,
@@ -1128,6 +1172,18 @@
         "50": 484,
         "90": 864,
         "95": 892
+      }
+    },
+    "spero-odesa-1-fast": {
+      "ttfs": {
+        "50": 158,
+        "90": 187,
+        "95": 198
+      },
+      "ttft": {
+        "50": 501,
+        "90": 875,
+        "95": 898
       }
     }
   },

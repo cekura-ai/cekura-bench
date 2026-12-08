@@ -76,6 +76,12 @@ def main() -> None:
                             "label": f"{scen.split('-')[0].upper()} on {name}"}
             opt_of[(scen, short)] = opt
 
+    # The redesigned PA1 (8 Dec): new options 141-147, one per model, used by the redo callers.
+    # PA1's original options (106-112) stay, so the first round's recordings keep their codes.
+    for mi, (short, name, prov, model) in enumerate(MODELS):
+        options[str(141 + mi)] = {"scenario": "pa1-celebration", "variant": "scripted", "link": f"pa-{short}",
+                                  "label": f"PA1v2 on {name}"}
+
     # Which callers take a 4-model or a 3-model slot in each domain: each domain column has ten 4s,
     # and each caller (row) has exactly two 4s. Shuffle a valid pattern.
     # Row r takes its 4s in domains r % 4 and (r + 1) % 4: every domain then has ten 4s and every
@@ -125,7 +131,7 @@ def main() -> None:
     for c in callers:
         for o in c["calls"].split("-"):
             seen.setdefault(o, []).append(c["id"])
-    assert len(seen) == 140 and all(len(v) == 2 and v[0] != v[1] for v in seen.values())
+    assert len(seen) == 140 and len(options) == 147 and all(len(v) == 2 and v[0] != v[1] for v in seen.values())
 
     batch = {"batch": "eq-full-set", "title": "EQ benchmark calls", "intro": src["intro"], "how": src["how"],
              "after": src["after"], "links": links, "options": options, "callers": callers, "relay": True}

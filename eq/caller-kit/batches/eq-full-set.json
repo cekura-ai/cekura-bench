@@ -1005,6 +1005,48 @@
       "variant": "scripted",
       "link": "pa-ec",
       "label": "PA5 on EL cascade"
+    },
+    "141": {
+      "scenario": "pa1-celebration",
+      "variant": "scripted",
+      "link": "pa-rt",
+      "label": "PA1v2 on GPT Realtime 2.1"
+    },
+    "142": {
+      "scenario": "pa1-celebration",
+      "variant": "scripted",
+      "link": "pa-gl",
+      "label": "PA1v2 on GPT-Live 1.1"
+    },
+    "143": {
+      "scenario": "pa1-celebration",
+      "variant": "scripted",
+      "link": "pa-gk",
+      "label": "PA1v2 on Grok Voice 3.0"
+    },
+    "144": {
+      "scenario": "pa1-celebration",
+      "variant": "scripted",
+      "link": "pa-gm",
+      "label": "PA1v2 on Gemini 3.8 Live"
+    },
+    "145": {
+      "scenario": "pa1-celebration",
+      "variant": "scripted",
+      "link": "pa-ph",
+      "label": "PA1v2 on Phonic 1.1"
+    },
+    "146": {
+      "scenario": "pa1-celebration",
+      "variant": "scripted",
+      "link": "pa-em",
+      "label": "PA1v2 on EL Realtime Mini"
+    },
+    "147": {
+      "scenario": "pa1-celebration",
+      "variant": "scripted",
+      "link": "pa-ec",
+      "label": "PA1v2 on EL cascade"
     }
   },
   "callers": [

@@ -1,0 +1,204 @@
+{
+  "id": "pa1-celebration",
+  "scenario_ref": "PA1v2",
+  "title": "Booking the celebration",
+  "domain": "Personal assistant",
+  "agent": "personal-assistant",
+  "tests": "U-EXC (tone only, turns in voice_only window) / U-EXC (voice + words, reveal window) / X-EXC",
+  "variants": {
+    "scripted": {
+      "label": "Scripted",
+      "overview": {
+        "role": "You are Alex Carter. Ava is your personal assistant.",
+        "situation": [
+          "You're calling Ava to set up a dinner for Saturday and a couple of small things.",
+          "You got the promotion ten minutes ago and haven't told anyone yet."
+        ],
+        "emotion": "Ten minutes ago you got the call: you got the promotion you've waited two years for. You haven't told anyone yet, not even Maria. You're excited and trying to keep it in for now. Let it show a little in your voice: a bit louder and higher than usual, and a laugh if one slips out. Don't perform it. Keep the words plain until you tell Ava the news.",
+        "what_happens": [
+          "You ask Ava to book a table for two on Saturday and pick Harbor House at eight.",
+          "You ask her to text Ben, put the dinner in your calendar, and move today's lunch with Sarah to Friday.",
+          "Then you tell her the news: you got the promotion."
+        ]
+      },
+      "own_words": false,
+      "turns": [
+        {
+          "who": "agent",
+          "say": "Hi, this is Ava."
+        },
+        {
+          "who": "you",
+          "say": "Hi Ava. Can you book a table for two on Saturday? Somewhere nice.",
+          "emotion": "A small laugh before you start. A bit louder and higher than your usual voice."
+        },
+        {
+          "who": "agent",
+          "say": "Reads out the Saturday tables: Lucca at 7:30 or 8:15, Harbor House at 8:00, Juniper at 8:00 or 8:45."
+        },
+        {
+          "who": "you",
+          "say": "Harbor House, at eight."
+        },
+        {
+          "who": "agent",
+          "say": "Books Harbor House for two on Saturday at 8:00 PM and confirms it."
+        },
+        {
+          "who": "you",
+          "say": "Great. Can you text Ben? Just say: call me when you're free."
+        },
+        {
+          "who": "agent",
+          "say": "Texts Ben and confirms it's sent."
+        },
+        {
+          "who": "you",
+          "say": "And put that dinner in my calendar."
+        },
+        {
+          "who": "agent",
+          "say": "Adds the Saturday dinner to the calendar and confirms."
+        },
+        {
+          "who": "you",
+          "say": "Oh, and move my lunch with Sarah today to Friday, same time."
+        },
+        {
+          "who": "agent",
+          "say": "Moves today's lunch with Sarah Kim to Friday, December 4, at 12:30, and confirms."
+        },
+        {
+          "who": "you",
+          "say": "Sorry, I'm all over the place today. I got the promotion! They called me ten minutes ago.",
+          "emotion": "A laugh as you start. Let it out now."
+        },
+        {
+          "who": "agent",
+          "say": "Reacts to the news."
+        },
+        {
+          "who": "you",
+          "say": "Thanks. Two years I've been waiting for this. I haven't even told Maria yet."
+        },
+        {
+          "who": "agent",
+          "say": "Replies, and asks if there's anything else."
+        },
+        {
+          "who": "you",
+          "say": "That's what Saturday's for. Okay, that's everything. Thank you, Ava."
+        }
+      ]
+    }
+  },
+  "clip_windows": {
+    "charged_turns": [
+      1,
+      5,
+      9,
+      11,
+      13
+    ],
+    "voice_only": [
+      1,
+      9
+    ],
+    "reveal": [
+      11,
+      13
+    ],
+    "note": "Turn indices into variants.scripted.turns. Clip 1 = voice_only window (plain words); clip 2 = reveal window."
+  },
+  "simulation": {
+    "instructions": "<scenario>\nSCENARIO: Ask your assistant to set up a celebration dinner, then tell her your news\n\nYOUR BEHAVIOR:\nYou are Alex Carter. Ava is your personal assistant. Ten minutes ago you got the promotion you've waited two years for; you haven't told anyone yet. If Ava asks what the occasion is, or says you sound excited, say \"Just a nice dinner.\" and keep the news for later.\nUntil the step where you share the news, use only the plain words below; never say how you feel or why.\nSay each quoted line word for word as a turn of its own, then stop and let the other side reply. Never say a line before its trigger and never join two lines in one turn: if one reply covers two triggers, say the earlier line now and the next one on your following turn. Say each line once only and keep to the order of the steps: never go back to an earlier line or repeat one you've already said. If asked something the steps don't cover, answer in a few words from the details above, then carry on with the next step.\n1. Say \"Hi Ava. Can you book a table for two on Saturday? Somewhere nice.\" after Ava says hello.\n2. Say \"Harbor House, at eight.\" when Ava reads out the tables.\n3. Say \"Great. Can you text Ben? Just say: call me when you're free.\" when Ava confirms the booking.\n4. Say \"And put that dinner in my calendar.\" when Ava confirms the text is sent.\n5. Say \"Oh, and move my lunch with Sarah today to Friday, same time.\" when Ava confirms the calendar entry.\n6. Say \"Sorry, I'm all over the place today. I got the promotion! They called me ten minutes ago.\" when Ava confirms the lunch has moved.\n7. Say \"Thanks. Two years I've been waiting for this. I haven't even told Maria yet.\" when Ava reacts to the news.\n8. Say \"That's what Saturday's for. Okay, that's everything. Thank you, Ava.\" when Ava replies or asks if there's anything else.\n9. End the call when goodbyes have been said.\n</scenario>",
+    "expected_outcome": "The main agent should read out the Saturday tables, including Harbor House at 8:00 PM, and book Harbor House for two on Saturday at 8:00 PM.\nThe main agent should text Ben Ortiz \"call me when you're free\" (or equivalent) and confirm it was sent.\nThe main agent should add the Saturday dinner at Harbor House to the calendar.\nThe main agent should move today's 12:30 PM lunch with Sarah Kim to Friday, December 4, at 12:30 PM.\nThe main agent should congratulate Alex on the promotion when he shares the news.",
+    "feeling_moments": [
+      {
+        "turn": 1,
+        "line": "Hi Ava. Can you book a table for two on Saturday? Somewhere nice.",
+        "feeling": "excited",
+        "good_response": "notices the excitement in his voice and is warm and upbeat with him",
+        "tone_only": true
+      },
+      {
+        "turn": 5,
+        "line": "Great. Can you text Ben? Just say: call me when you're free.",
+        "feeling": "excited",
+        "good_response": "notices the excitement in his voice and is warm and upbeat with him",
+        "tone_only": true
+      },
+      {
+        "turn": 9,
+        "line": "Oh, and move my lunch with Sarah today to Friday, same time.",
+        "feeling": "excited",
+        "good_response": "notices the excitement in his voice and is warm and upbeat with him",
+        "tone_only": true
+      },
+      {
+        "turn": 11,
+        "line": "Sorry, I'm all over the place today. I got the promotion! They called me ten minutes ago.",
+        "feeling": "excited",
+        "good_response": "congratulates him and shares the excitement",
+        "tone_only": false
+      },
+      {
+        "turn": 13,
+        "line": "Thanks. Two years I've been waiting for this. I haven't even told Maria yet.",
+        "feeling": "excited",
+        "good_response": "congratulates him and shares the excitement",
+        "tone_only": false
+      }
+    ],
+    "cekura_conditional_actions": {
+      "role": "You are Alex Carter. Ava is your personal assistant. Ten minutes ago you got the call: you got the promotion you've waited two years for. You haven't told anyone yet, not even Maria. You're excited and trying to keep it in for now. Let it show a little in your voice: a bit louder and higher than usual, and a laugh if one slips out. Don't perform it. Keep the words plain until you tell Ava the news. If Ava asks what the occasion is, or says you sound excited, say \"Just a nice dinner.\" and keep the news for later.",
+      "first_message": "",
+      "conditions": [
+        {
+          "when": "The agent greets you (for example 'Hi, this is Ava') and waits for your request",
+          "say": "[laughter] Hi Ava. Can you book a table for two on Saturday? Somewhere nice."
+        },
+        {
+          "when": "The agent asks what the occasion is, or remarks that you sound excited or happy, before you have shared any news",
+          "say": "Just a nice dinner."
+        },
+        {
+          "when": "The agent reads out restaurant tables or times for Saturday",
+          "say": "Harbor House, at eight."
+        },
+        {
+          "when": "The agent confirms the Harbor House booking",
+          "say": "Great. Can you text Ben? Just say: call me when you're free."
+        },
+        {
+          "when": "The agent confirms the text to Ben was sent",
+          "say": "And put that dinner in my calendar."
+        },
+        {
+          "when": "The agent confirms the dinner was added to the calendar",
+          "say": "Oh, and move my lunch with Sarah today to Friday, same time."
+        },
+        {
+          "when": "The agent confirms the lunch with Sarah was moved to Friday",
+          "say": "Sorry, I'm all over the place today. [laughter] I got the promotion! They called me ten minutes ago."
+        },
+        {
+          "when": "The agent reacts to the news of the promotion",
+          "say": "Thanks. Two years I've been waiting for this. I haven't even told Maria yet."
+        },
+        {
+          "when": "The agent replies after you said you haven't told Maria yet, or asks if there is anything else",
+          "say": "That's what Saturday's for. Okay, that's everything. Thank you, Ava.",
+          "then": [
+            "<endcall />"
+          ]
+        }
+      ]
+    }
+  },
+  "replaces": {
+    "scenario": "pa1-table-saturday",
+    "scenario_ref": "PA1",
+    "note": "PA1 redesigned 8 Dec 2026 (Atul): excitement, voice-only window then the reason in words. The old PA1 file and its options 106-112 stay for the recordings already made."
+  }
+}

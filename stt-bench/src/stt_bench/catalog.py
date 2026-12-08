@@ -39,6 +39,7 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'mistral-voxtral-realtime-3',
     'rime-stt',
     'amazon-transcribe-turbo',
+    'amazon-transcribe-turbo-turn-detection',
     'aircaps-live-1',
 )}
 BLOCKED_MODELS = {}

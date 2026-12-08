@@ -212,3 +212,32 @@ def test_local_websocket_failure_never_becomes_success(fault, tmp_path, monkeypa
     with pytest.raises(Exception):
         run_local(tmp_path, monkeypatch, c, lambda ws: fake_transcribe(ws, 'hello', fault))
     assert not reduce_events(read_events(tmp_path / 'events.jsonl'), c)['transcript_complete']
+
+
+def test_turn_detection_row_differs_only_in_the_request_parameter():
+    base = config()
+    eot = json.loads(model_config('amazon-transcribe-turbo-turn-detection').read_text())
+    validate(eot)
+    assert eot['end_of_turn_detection'] is True and 'end_of_turn_detection' not in base
+    same = {k for k in base if k not in ('model_id', 'version', 'protocol_caveat', 'checked_on', 'model_source', 'pricing')}
+    assert {k: eot[k] for k in same} == {k: base[k] for k in same}
+    now = datetime.datetime(2026, 12, 8, 8, 0, tzinfo=datetime.timezone.utc)
+    q_base = parse_qs(urlsplit(wire.presigned_url(base, KEY, now=now)).query)
+    q_eot = parse_qs(urlsplit(wire.presigned_url(eot, KEY, now=now)).query)
+    assert 'end-of-turn-detection' not in q_base
+    assert q_eot['end-of-turn-detection'] == ['true']
+    assert set(q_eot) - set(q_base) == {'end-of-turn-detection'}
+    with pytest.raises(ValueError, match='end_of_turn_detection'):
+        wire.validate(dict(eot, end_of_turn_detection='yes'))
+
+
+def test_turn_events_are_evidence_only():
+    eot = json.loads(model_config('amazon-transcribe-turbo-turn-detection').read_text())
+    turn_start = {'type': 'StartOfTurnEvent', 'payload': {'ChannelId': 'ch_0', 'StartTime': 0.1}}
+    turn_end = {'type': 'EndOfTurnEvent', 'payload': {'ChannelId': 'ch_0', 'EndTime': 4.9, 'Reason': 'DETECTED',
+                                                      'StartTime': 0.1, 'Confidence': 0.94}}
+    plain = stream()
+    with_turns = [plain[0], msg(turn_start, .5), *plain[1:6], msg(turn_end, 5.4), *plain[6:]]
+    assert wire.replay(with_turns, eot)[0] == wire.replay(plain, eot)[0]
+    assert wire.replay(with_turns, eot)[1]['end_of_turn_events'] == 1
+    assert 'end_of_turn_events' not in wire.replay(plain, config())[1]

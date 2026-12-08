@@ -36,6 +36,8 @@ def validate(config):
     for key, value in expected.items():
         if config.get(key) != value:
             raise ValueError(f'Amazon Transcribe requires {key}={value!r}')
+    if config.get('end_of_turn_detection', False) not in (True, False):
+        raise ValueError('Amazon Transcribe end_of_turn_detection must be true or false')
 
 
 def credentials(key):
@@ -59,6 +61,8 @@ def presigned_url(config, key, now=None):
               'X-Amz-Date': stamp, 'X-Amz-Expires': '300', 'X-Amz-SignedHeaders': 'host',
               'language-code': config['language'], 'media-encoding': 'pcm',
               'sample-rate': str(config['sample_rate'])}
+    if config.get('end_of_turn_detection'):
+        params['end-of-turn-detection'] = 'true'
     if creds.get('session_token'):
         params['X-Amz-Security-Token'] = creds['session_token']
     query = '&'.join(f'{quote(k, safe="-_.~")}={quote(v, safe="-_.~")}' for k, v in sorted(params.items()))
@@ -206,4 +210,18 @@ async def transcribe(pcm, speech_frames, config, key, log):
 def replay(events, config, cutoff=float('inf')):
     snap, result = shared.replay(events, config, cutoff, protocol_factory=Protocol)
     result['model_verification_basis'] = 'implicit_turbo_routing_in_us_east_2; model_not_echoed'
+    if config.get('end_of_turn_detection'):
+        ends = [e for e in events if e.get('kind') == 'provider_message'
+                and _message_type(e.get('message')) == 'EndOfTurnEvent']
+        result['end_of_turn_events'] = len(ends)
     return snap, result
+
+
+def _message_type(message):
+    if isinstance(message, str):
+        try:
+            message = json.loads(message)
+        except ValueError:
+            return None
+    return message.get('type') if isinstance(message, dict) else None
+

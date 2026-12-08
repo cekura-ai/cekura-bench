@@ -19,7 +19,7 @@ from .full_benchmark import classify
 
 MANIFEST=os.environ.get('STT_TURN_MANIFEST','datasets/private-turns-v1/automatic-v1/manifest.json')  # STT_TURN_MANIFEST selects a frozen noise-condition turn set
 # Profiles added after the original 23 run only when a plan names them.
-OPT_IN=frozenset({'assemblyai-universal-3-6-pro-min-latency','assemblyai-stt-3-7-realtime-agent-min-latency','zoom-scribe-live','zoom-scribe-pro-live','zoom-scribe-pro-v2-1-live','elevenlabs-scribe-v3-live','murf-finch-global','mistral-voxtral-realtime-3','rime-stt','amazon-transcribe-turbo','aircaps-live-1'})
+OPT_IN=frozenset({'assemblyai-universal-3-6-pro-min-latency','assemblyai-stt-3-7-realtime-agent-min-latency','zoom-scribe-live','zoom-scribe-pro-live','zoom-scribe-pro-v2-1-live','elevenlabs-scribe-v3-live','murf-finch-global','mistral-voxtral-realtime-3','rime-stt','amazon-transcribe-turbo','amazon-transcribe-turbo-turn-detection','aircaps-live-1'})
 
 
 def prepare(root,models=None,assemblyai_starts_per_minute=5):

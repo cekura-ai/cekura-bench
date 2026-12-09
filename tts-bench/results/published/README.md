@@ -42,6 +42,8 @@ replaces the base run's.
 | SpeechifyAI Simba 3.0, voice Harper | `speechify-simba-3.0-20261117` | none |
 | SpeechifyAI Simba 3.5, 3.2 and 3.0 over HTTP streaming, voice Harper | `speechify-http-20261117` | none |
 | Mistral Voxtral TTS 3 (preview), voice Margaret | `mistral-voxtral-margaret-us-20261106` | none |
+| AssemblyAI TTS 1, voice Audrey, over the streaming websocket | `campaign-1027-assemblyai-ws-audrey` | none |
+| AssemblyAI TTS 1.1, voice Audrey, over the streaming websocket | `campaign-1208-assemblyai-1-1-audrey` | none |
 
 `campaign-0928-fix` re-ran the models whose recordings an early stream-end bug
 had cut short, and `campaign-0928-v4` added the two v4 models. Grok's

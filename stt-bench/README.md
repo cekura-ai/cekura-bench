@@ -66,7 +66,7 @@ A provider may require additional account access for a particular model.
 | --- | --- | --- |
 | Deepgram | Nova-2, Nova-3, Flux English, Flux Multilingual | `DEEPGRAM_API_KEY` |
 | OpenAI | GPT Realtime Whisper, GPT-4o Transcribe, GPT-4o Mini Transcribe | `OPENAI_API_KEY` |
-| Google Gemini | Gemini 3.5 Transcribe Live | `GEMINI_API_KEY` |
+| Google Gemini | Gemini 3.5 Transcribe Live, Gemini Transcribe Live 1 (private recordings run as pause-aligned sessions) | `GEMINI_API_KEY` |
 | ElevenLabs | Scribe v2 Realtime | `ELEVENLABS_API_KEY` |
 | Speechmatics | Standard, Enhanced | `SPEECHMATICS_API_KEY` |
 | Cartesia | Ink-2 | `CARTESIA_API_KEY` |
@@ -302,6 +302,8 @@ each session, so these results are labeled separately from uninterrupted streams
 Rime always runs the private recordings this way, because a Rime stream ends at 120
 seconds: sessions of 30 to 60 seconds, each cut in the middle of a pause taken from
 the recording's word timings (`private_variant` in its model config).
+Gemini Transcribe Live 1 runs them the same way with sessions of 100 to 200 seconds,
+because it ends a manual activity on its own at 220 seconds of audio.
 
 Runtime amendments bind code corrections and provider limits to saved hashes.
 Previously dispatched commands retain their original identities. Credit or

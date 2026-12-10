@@ -18,6 +18,7 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'openai-gpt-4o-transcribe',
     'openai-gpt-4o-mini-transcribe',
     'gemini-3.5-transcribe-live',
+    'gemini-transcribe-live-1',
     'gemini-3.8-live',
     'gemini-3.8-live-extended-thinking',
     'elevenlabs-scribe-v2-realtime',

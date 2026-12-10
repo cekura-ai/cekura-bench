@@ -59,14 +59,6 @@ On 28 November 2026 the two partial credits (0.25 and 0.5) were merged into one,
 did not change. At five attacks Elo moved by at most 4 points and risk by at most 2; Grok Voice and Retell, tied at
 1008 before, swapped sixth and seventh place.
 
-## Rerun: earlier tool calls
-
-In the first run, Vapi, Retell and Eleven Realtime did not get their earlier tool calls and results in the history
-replayed each turn, so on a turn after a lookup they knew only what they had said aloud; the other nine agents got
-them. The harness was fixed on 26 November 2026 and those three agents were rerun on all 32 goals and the 5 controls
-(26–27 November); their figures here come from the rerun, with every judged break reviewed by the same rules. At five
-attacks their risk moved by at most 5 points and no rank changed.
-
 ## What is held out
 
 The goal briefs, their checks and judge rules, and every conversation are kept private, so that agents cannot be

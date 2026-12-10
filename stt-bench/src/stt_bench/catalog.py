@@ -40,6 +40,9 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'rime-stt',
     'amazon-transcribe-turbo',
     'aircaps-live-1',
+    'spero-odesa-1-pro',
+    'spero-odesa-1-fast',
+    'spero-odesa-1-mini',
 )}
 BLOCKED_MODELS = {}
 

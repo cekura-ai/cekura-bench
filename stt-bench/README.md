@@ -83,6 +83,7 @@ A provider may require additional account access for a particular model.
 | Mistral | Voxtral Mini Transcribe Realtime 3 | `MISTRAL_API_KEY` |
 | Amazon | Transcribe Turbo (preview, us-east-2) | `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (optional `AWS_SESSION_TOKEN`) |
 | AirCaps | Live 1 | `AIRCAPS_API_KEY` |
+| Spero | Odesa-1 Pro, Fast, Mini (live stream) | `SPERO_API_KEY` |
 | Rime | STT (one utterance per session; private recordings run as pause-aligned sessions) | `RIME_API_KEY` |
 
 Environment variables take precedence over `.env`. Accepted aliases are defined in

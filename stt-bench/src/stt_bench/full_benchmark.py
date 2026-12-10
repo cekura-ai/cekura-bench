@@ -34,7 +34,8 @@ from .streaming import EventLog, read_events
 MODELS = ('smallest-pulse', 'gradium-default', 'reson8-realtime', 'inworld-stt-1')
 # Version 1 plans must list exactly MODELS, so later additions live separately.
 FULL_MODELS = (*MODELS, 'soniox-stt-rt-v5', 'zoom-scribe-live', 'zoom-scribe-pro-live', 'zoom-scribe-pro-v2-1-live', 'elevenlabs-scribe-v3-live',
-               'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'amazon-transcribe-turbo', 'aircaps-live-1')
+               'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'amazon-transcribe-turbo', 'aircaps-live-1',
+               'gemini-transcribe-live-1')
 # Public-only runs stream the 1,000 Pipecat clips without the eight private
 # recordings. Inworld is listed again so it can be re-run on public clips alone.
 PUBLIC_LIVE_MODELS = ('gemini-3.8-live', 'gemini-3.8-live-extended-thinking', 'soniox-stt-rt-v5', 'inworld-stt-1',
@@ -49,6 +50,13 @@ GRADIUM_VARIANTS=('gradium-consecutive-v1','gradium-consecutive-v2')
 RIME_SESSION_MAX_FRAMES=3000
 RIME_SESSION_MIN_FRAMES=1500
 RIME_FINAL_SESSION_MIN_FRAMES=50
+# Gemini Transcribe Live 1 ends a manual activity on its own at 220 seconds of audio and
+# transcribes nothing after it (and a session closes at 10 minutes), so private recordings
+# run as pause-aligned sessions of 100-200 seconds.
+GEMINI_PRIVATE_VARIANT='gemini-pause-sessions-v1'
+GEMINI_SESSION_MAX_FRAMES=10000
+GEMINI_SESSION_MIN_FRAMES=5000
+GEMINI_FINAL_SESSION_MIN_FRAMES=50
 RIME_PRIVATE_NOTE=('Rime private uses consecutive sessions of 30 to 60 seconds, each cut mid-pause at reference word '
                    'boundaries, because a Rime stream ends at 120 seconds. All original source frames are sent once in '
                    'order. Context resets and reconnect gaps are explicit; timing gates apply within each session. It is '
@@ -262,25 +270,30 @@ def word_pauses(words,total_seconds):
 
 
 def rime_windows(words,speech_frames):
-    """Pause-aligned sessions of 30-60 seconds; a cut never falls inside an annotated word.
+    """Pause-aligned sessions of 30-60 seconds; a cut never falls inside an annotated word."""
+    return pause_windows(words,speech_frames,RIME_SESSION_MIN_FRAMES,RIME_SESSION_MAX_FRAMES,RIME_FINAL_SESSION_MIN_FRAMES)
+
+
+def pause_windows(words,speech_frames,min_frames,max_frames,final_min_frames):
+    """Pause-aligned sessions of min_frames to max_frames; a cut never falls inside an annotated word.
 
     Each cut is the middle of the longest word-free stretch within the allowed
     range (the later one on a tie). Only when no such stretch exists is the window
-    cut at 60 seconds, and the window records it.
+    cut at max_frames, and the window records it.
     """
     pauses=word_pauses(words,speech_frames/50)
     windows,offset=[],0
-    while speech_frames-offset>RIME_SESSION_MAX_FRAMES:
-        lo=(offset+RIME_SESSION_MIN_FRAMES)/50
-        hi=min(offset+RIME_SESSION_MAX_FRAMES,speech_frames-RIME_FINAL_SESSION_MIN_FRAMES)/50
+    while speech_frames-offset>max_frames:
+        lo=(offset+min_frames)/50
+        hi=min(offset+max_frames,speech_frames-final_min_frames)/50
         best=None
         for start,end in pauses:
             a,b=max(start,lo),min(end,hi)
             if b>a and (best is None or (b-a,a)>(best[1]-best[0],best[0])):best=(a,b)
         if best:
-            cut=min(max(round((best[0]+best[1])/2*50),offset+1),offset+RIME_SESSION_MAX_FRAMES)
+            cut=min(max(round((best[0]+best[1])/2*50),offset+1),offset+max_frames)
         else:
-            cut=offset+RIME_SESSION_MAX_FRAMES
+            cut=offset+max_frames
         windows.append(dict(index=len(windows),offset=offset,frames=cut-offset,
                             cut_pause_seconds=round(best[1]-best[0],3) if best else None,forced_cut=best is None))
         offset=cut
@@ -297,6 +310,17 @@ async def rime_sessions(pcm,speech_frames,config,key,log,*,words):
              context_policy='Reset at each session; cuts mid-pause at reference word boundaries; full recording reference scored once; transition gaps reported separately')
 
 
+def gemini_windows(words,speech_frames):
+    return pause_windows(words,speech_frames,GEMINI_SESSION_MIN_FRAMES,GEMINI_SESSION_MAX_FRAMES,GEMINI_FINAL_SESSION_MIN_FRAMES)
+
+
+async def gemini_sessions(pcm,speech_frames,config,key,log,*,words):
+    windows=gemini_windows(words,speech_frames)
+    await consecutive_sessions(pcm,windows,config,key,log,transcribe,variant=GEMINI_PRIVATE_VARIANT,
+             session_seconds=GEMINI_SESSION_MAX_FRAMES/50,additional_tail_seconds=len(windows)-1,
+             context_policy='Reset at each session; cuts mid-pause at reference word boundaries; full recording reference scored once; transition gaps reported separately')
+
+
 def transport_for(assignment,clip,config):
     """One stream per item, or consecutive sessions for a private recording."""
     if clip['cohort']!='private':
@@ -306,6 +330,10 @@ def transport_for(assignment,clip,config):
         if variant not in (None,config['private_variant']):
             raise ValueError('Rime private recordings use only their configured pause sessions')
         return partial(rime_sessions,words=clip['words']),config
+    if config.get('private_variant')==GEMINI_PRIVATE_VARIANT:
+        if variant not in (None,GEMINI_PRIVATE_VARIANT):
+            raise ValueError('Gemini private recordings use only their configured pause sessions')
+        return partial(gemini_sessions,words=clip['words']),config
     if variant in GRADIUM_VARIANTS:
         return gradium_sessions,{**config,'private_variant':variant}
     return transcribe,config

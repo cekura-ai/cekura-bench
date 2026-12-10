@@ -92,6 +92,12 @@
       "runId": "vocera-amazon-transcribe-turbo-20261128",
       "sandbox": "vocera-amazon-transcribe-turbo-20261128",
       "apiHost": "transcribestreaming.us-east-2.amazonaws.com"
+    },
+    {
+      "model": "amazon-transcribe-turbo-turn-detection",
+      "runId": "vocera-amazon-transcribe-turbo-turn-detection-20261208",
+      "sandbox": "vocera-amazon-transcribe-turbo-turn-detection-20261208",
+      "apiHost": "transcribestreaming.us-east-2.amazonaws.com"
     }
   ],
   "existingBaseline": {

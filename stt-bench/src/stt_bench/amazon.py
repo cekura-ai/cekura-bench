@@ -7,8 +7,13 @@ it is partial and is final once `IsPartial` is false. An `AudioEvent` with an
 empty payload ends the stream; the service then sends its remaining results
 and closes the socket, which is the completion signal.
 
-There is no finalize command mid-stream, so the bench's common tail of silence
-precedes the empty event. Transcribe Turbo needs no model parameter: AWS routes
+Without end-of-turn detection there is no finalize command mid-stream, so the
+bench's common tail of silence precedes the empty event. With end-of-turn
+detection on, a row may set `force_end_of_turn`: at speech end the bench sends a
+`ForceEndOfTurnEvent` (AWS's way to end the caller's turn when the client's own
+voice activity detection fires first), as other providers get their finalize
+command, and the service answers with its final result and an `EndOfTurnEvent`
+whose `Reason` is `FORCED`. Transcribe Turbo needs no model parameter: AWS routes
 supported languages in us-east-2 to it, so the model is not echoed back and
 identity rests on the configured endpoint and region.
 """
@@ -27,11 +32,18 @@ REGION = 'us-east-2'
 HOST = f'transcribestreaming.{REGION}.amazonaws.com:8443'
 ENDPOINT = f'wss://{HOST}/stream-transcription-websocket'
 END_OF_STREAM = 'end_of_stream'
+FORCE_END_OF_TURN = 'force_end_of_turn'
 
 
 def validate(config):
+    forced = config.get('force_end_of_turn', False)
+    if forced not in (True, False):
+        raise ValueError('Amazon Transcribe force_end_of_turn must be true or false')
+    if forced and config.get('end_of_turn_detection') is not True:
+        raise ValueError('Amazon Transcribe force_end_of_turn requires end_of_turn_detection')
     expected = dict(language='en-US', sample_rate=16000, encoding='pcm_s16le', channels=1, frame_ms=20,
-                    finalization='stream_end_after_tail', completion_basis='stream_closed_after_empty_audio_event',
+                    finalization='manual_at_speech_end' if forced else 'stream_end_after_tail',
+                    completion_basis='stream_closed_after_empty_audio_event',
                     requires_final_only_completion=True, region=REGION)
     for key, value in expected.items():
         if config.get(key) != value:
@@ -91,6 +103,11 @@ def encode_event(headers, payload):
 def audio_event(frame):
     return encode_event({':content-type': 'application/octet-stream', ':event-type': 'AudioEvent',
                          ':message-type': 'event'}, frame)
+
+
+def force_end_of_turn_event():
+    return encode_event({':content-type': 'application/json', ':event-type': 'ForceEndOfTurnEvent',
+                         ':message-type': 'event'}, b'{}')
 
 
 def _header_value(kind, data, at):
@@ -153,8 +170,10 @@ class Socket:
             await self.ws.send(audio_event(bytes(value)))
         elif json.loads(value).get('type') == END_OF_STREAM:
             await self.ws.send(audio_event(b''))
+        elif json.loads(value).get('type') == FORCE_END_OF_TURN:
+            await self.ws.send(force_end_of_turn_event())
         else:
-            raise ValueError('Amazon Transcribe accepts only audio and the end-of-stream marker')
+            raise ValueError('Amazon Transcribe accepts only audio, the force end-of-turn and the end-of-stream marker')
 
     async def __aiter__(self):
         try:
@@ -174,7 +193,7 @@ class Protocol(shared.Protocol):
         self.ready = True  # The service starts transcribing on the first audio event.
 
     def finalize(self):
-        return None
+        return {'type': FORCE_END_OF_TURN} if self.config.get('force_end_of_turn') else None
 
     def finish(self, frames):
         return {'type': END_OF_STREAM}

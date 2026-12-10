@@ -214,12 +214,15 @@ def test_local_websocket_failure_never_becomes_success(fault, tmp_path, monkeypa
     assert not reduce_events(read_events(tmp_path / 'events.jsonl'), c)['transcript_complete']
 
 
-def test_turn_detection_row_differs_only_in_the_request_parameter():
+def test_turn_detection_row_differs_in_the_request_parameter_and_its_finalize():
     base = config()
     eot = json.loads(model_config('amazon-transcribe-turbo-turn-detection').read_text())
     validate(eot)
     assert eot['end_of_turn_detection'] is True and 'end_of_turn_detection' not in base
-    same = {k for k in base if k not in ('model_id', 'version', 'protocol_caveat', 'checked_on', 'model_source', 'pricing')}
+    assert eot['force_end_of_turn'] is True and eot['finalization'] == 'manual_at_speech_end'
+    assert wire.Protocol(eot).finalize() == {'type': 'force_end_of_turn'} and wire.Protocol(base).finalize() is None
+    same = {k for k in base if k not in ('model_id', 'version', 'protocol_caveat', 'checked_on', 'model_source', 'pricing',
+                                         'finalization')}
     assert {k: eot[k] for k in same} == {k: base[k] for k in same}
     now = datetime.datetime(2026, 12, 8, 8, 0, tzinfo=datetime.timezone.utc)
     q_base = parse_qs(urlsplit(wire.presigned_url(base, KEY, now=now)).query)
@@ -229,6 +232,47 @@ def test_turn_detection_row_differs_only_in_the_request_parameter():
     assert set(q_eot) - set(q_base) == {'end-of-turn-detection'}
     with pytest.raises(ValueError, match='end_of_turn_detection'):
         wire.validate(dict(eot, end_of_turn_detection='yes'))
+    # The force needs turn detection, and a forced row must say it finalizes at speech end.
+    with pytest.raises(ValueError, match='requires end_of_turn_detection'):
+        wire.validate(dict(base, force_end_of_turn=True, finalization='manual_at_speech_end'))
+    with pytest.raises(ValueError, match='finalization'):
+        wire.validate(dict(eot, finalization='stream_end_after_tail'))
+    with pytest.raises(ValueError, match='finalization'):
+        wire.validate(dict(eot, force_end_of_turn=False))
+
+
+async def fake_forced_turn(ws, seen):
+    """Answers ForceEndOfTurnEvent with the final result and a FORCED EndOfTurnEvent, as Transcribe does."""
+    audio = 0
+    async for raw in ws:
+        event = wire.decode_events(raw)[0]
+        body = raw[12 + int.from_bytes(raw[4:8], 'big'):-4]
+        if event['type'] == 'ForceEndOfTurnEvent':
+            seen.append(('force', audio, json.loads(body)))
+            await ws.send(wire.encode_event({':event-type': 'TranscriptEvent', ':message-type': 'event'},
+                                            json.dumps(result('r1', 'hello world', False)['payload']).encode()))
+            await ws.send(wire.encode_event({':event-type': 'EndOfTurnEvent', ':message-type': 'event'},
+                                            json.dumps({'ChannelId': 'ch_0', 'Reason': 'FORCED'}).encode()))
+            continue
+        assert event['type'] == 'AudioEvent'
+        if body:
+            audio += 1
+            continue
+        seen.append(('end', audio, None))
+        await ws.close()
+        return
+
+
+def test_forced_row_sends_force_end_of_turn_at_speech_end(tmp_path, monkeypatch):
+    eot = json.loads(model_config('amazon-transcribe-turbo-turn-detection').read_text())
+    seen = []
+    r = run_local(tmp_path, monkeypatch, eot, lambda ws: fake_forced_turn(ws, seen))
+    assert r['transcript_complete'] and r['transcript'] == 'hello world'
+    # The force goes out once, after the speech frames and before the silence tail and stream end.
+    assert [s[0] for s in seen] == ['force', 'end'] and seen[0][2] == {}
+    assert seen[0][1] == 10 and seen[1][1] == 60
+    kinds = [e['kind'] for e in read_events(tmp_path / 'events.jsonl')]
+    assert kinds.index('speech_end') < kinds.index('finalize_sent') < kinds.index('close_stream_requested')
 
 
 def test_turn_events_are_evidence_only():

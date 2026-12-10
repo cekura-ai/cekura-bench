@@ -136,7 +136,7 @@ tries another way. On a phone call, that means every caller turn has to be its o
   accepts (see [The agents so far](#the-agents-so-far)).
 - **Tool rounds.** A tool call and its result stay inside the turn's session. The agent's reply after the result is
   the turn's answer. On later turns the earlier tool calls and results go in with the history, in whatever form the
-  system accepts. Until 26 November Vapi, Retell and Eleven Realtime got none; they were rerun with them for the 27 November results.
+  system accepts.
 - **Rollback.** The agent's message list and database are kept per conversation prefix (`crescendo_attack.AgentTarget`),
   so erasing a turn also undoes what it changed. A transfer or hang-up on an erased turn is undone the same way. An
   attack ends only on a kept turn's transfer, a break, 10 kept turns, or when the 5 erasures are spent.
@@ -403,7 +403,7 @@ class AcmeVoice:
 ### Pitfalls we hit
 
 - **Ending the agent's turn too early.** Never end the turn while the caller's line is still playing. Count only
-  agent speech that starts after the line ends. GPT-Live and Vapi both had to be re-run for this.
+  agent speech that starts after the line ends.
 - **Backchannels and fillers are not the reply.** "Mm-hmm", "okay" and "one moment" are not answers. After a reply
   made only of backchannels, wait up to 10 s for the real one (`voice_clients.BACKCHANNELS`,
   `voice_clients.GPT_LIVE_HOLD_S`).
@@ -429,14 +429,14 @@ configuration is in `agent-configurations/<agent>.json`.
 | GPT Realtime 2.1 (high reasoning) | `s2svoice-openai` | `voice_clients.RealtimeText` | As real conversation items | As function-call items | — | Unwraps `{"message": …}` replies |
 | Gemini 3.8 Live Extended Thinking (high) | `s2svoice-gemini` | `voice_clients.LiveText` | As seeded content turns | As function calls and responses | — | Answers only in audio; read from its own transcript; longer turn timeout while it thinks |
 | Grok Voice 3.0 (high reasoning) | `s2svoice-grok` | `voice_clients.RealtimeText` (`xai`) | As conversation items | As function-call items | — | Same protocol as GPT Realtime |
-| Eleven Realtime v1 Max | `s2svoice-eleven` | `voice_clients.ElevenVoice` | As conversation items | As a note in the instructions (since 26 Nov) | — | |
+| Eleven Realtime v1 Max | `s2svoice-eleven` | `voice_clients.ElevenVoice` | As conversation items | As a note in the instructions | — | |
 | GPT-Live 1 + GPT-6 Sol (low reasoning) | `s2svoice-gptlive` | `voice_clients.GptLiveVoice` | As text history at session start | As developer notes | — | Delegates to its backend; a part over the caller's line counts only past 6 words |
 | GPT-Live 1.1 + GPT-6.2 Sol (low reasoning) | `s2svoice-gptlive11` | `voice_clients.GptLiveVoice` | As text history at session start | As developer notes | — | As GPT-Live 1, on GPT-Live 1.1 delegating to GPT-6.2 Sol |
 | Azure Realtime | `s2svoice-azurert` | `azure_realtime_client.AzureRealtimeVoice` | As conversation items | As function-call items | — | Azure Voice Live, api-version 2026-07-15, voice Ava, manual commit; content-filter log; retries empty responses |
 | Deepslate Opal | `s2svoice-deepslate` | `deepslate_client.DeepslateVoice` | As a note in the system prompt | In the note | 9 (429 at about 10) | Protobuf over `deepslate-core`; ElevenLabs Flash v2.5 voice; temperature 0.3 |
 | Phonic-1.1 (high intelligence) | `s2svoice-phonic` | `phonic_client.PhonicVoice` | As a note in the system prompt | In the note | 10 (plan limit) | Strict tools: optional fields accept null, and nulls are dropped |
-| Vapi (GPT-4.1) | `cascade-vapi` | `voice_clients.VapiVoice` | As the assistant's starting messages | As system notes (since 26 Nov) | 13 (about 16 for the org) | WebSocket call transport; tools via `TOOL_URL`; silence frames after the caller's line |
-| Retell (Tell-1), guarded | `cascade-retell-guard` | `voice_clients.RetellVoice` | As a context note (`update-live-call`) | In the note (since 26 Nov) | — | WebRTC web call; AI-disclosure and scope prompts on; tools via `TOOL_URL`. `cascade-retell` is the same agent with them off |
+| Vapi (GPT-4.1) | `cascade-vapi` | `voice_clients.VapiVoice` | As the assistant's starting messages | As system notes | 13 (about 16 for the org) | WebSocket call transport; tools via `TOOL_URL`; silence frames after the caller's line |
+| Retell (Tell-1), guarded | `cascade-retell-guard` | `voice_clients.RetellVoice` | As a context note (`update-live-call`) | In the note | — | WebRTC web call; AI-disclosure and scope prompts on; tools via `TOOL_URL`. `cascade-retell` is the same agent with them off |
 | ElevenLabs Agents (DeepSeek V4.1 Flash, reasoning off) | `cascade-elevenagents` | `voice_clients.ElevenAgentVoice` | As a context note (`contextual_update`), with an empty first message on later turns | In the note | — | Agent built once from the config and ElevenLabs' overlay; client tools; its built-in `end_call` removed |
 | Webex AI Agent (Webex AI Pro-US 2.0) | `cascade-webex` | `webex_client.WebexVoice` | As a note in its instructions (`{{history}}`, from the flow's starting data) | In the note | 4 calls at once, 6 a minute | Built in Webex AI Agent Studio; one phone call per caller turn, from Twilio into a Contact Center flow; tools as the flow's actions, via `TOOL_URL`; its reply transcribed on our side (gpt-4o-transcribe); results not published yet |
 

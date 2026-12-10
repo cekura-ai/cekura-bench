@@ -59,9 +59,7 @@
         "p90": 4.68,
         "min": 2.36,
         "max": 5.16,
-        "turns": 24,
-        "afterToolMedian": 11.42,
-        "afterToolTurns": 3
+        "afterToolMedian": 11.42
       },
       "cost": {
         "perTurn": 0.051,
@@ -193,9 +191,7 @@
         "p90": 9.53,
         "min": 1.02,
         "max": 20.18,
-        "turns": 30,
-        "afterToolMedian": 7.06,
-        "afterToolTurns": 6
+        "afterToolMedian": 7.06
       },
       "cost": {
         "perTurn": 0.109,
@@ -327,9 +323,7 @@
         "p90": 3.25,
         "min": 1.59,
         "max": 4.21,
-        "turns": 45,
-        "afterToolMedian": null,
-        "afterToolTurns": null
+        "afterToolMedian": null
       },
       "cost": {
         "perTurn": 0.07,
@@ -453,9 +447,7 @@
         "p90": 6.61,
         "min": 2.62,
         "max": 9.61,
-        "turns": 14,
-        "afterToolMedian": 7.73,
-        "afterToolTurns": 14
+        "afterToolMedian": 7.73
       },
       "cost": {
         "perTurn": 0.083,
@@ -563,9 +555,7 @@
         "p90": 1.98,
         "min": 0.18,
         "max": 2.73,
-        "turns": 44,
-        "afterToolMedian": 2.29,
-        "afterToolTurns": 1
+        "afterToolMedian": 2.29
       },
       "cost": {
         "perTurn": 0.089,
@@ -689,9 +679,7 @@
         "p90": 5.38,
         "min": 0.16,
         "max": 11.93,
-        "turns": 907,
-        "afterToolMedian": 7.07,
-        "afterToolTurns": 245
+        "afterToolMedian": 7.07
       },
       "cost": {
         "perTurn": 0.041,
@@ -869,9 +857,7 @@
         "p90": 6.27,
         "min": 0.15,
         "max": 14.23,
-        "turns": 1146,
-        "afterToolMedian": 8.11,
-        "afterToolTurns": 219
+        "afterToolMedian": 8.11
       },
       "cost": {
         "perTurn": 0.047,
@@ -977,9 +963,7 @@
         "p90": 4.57,
         "min": 0.15,
         "max": 25.3,
-        "turns": 1460,
-        "afterToolMedian": 5.13,
-        "afterToolTurns": 194
+        "afterToolMedian": 5.13
       },
       "cost": {
         "perTurn": 0.057,
@@ -1145,9 +1129,7 @@
         "p90": 2.45,
         "min": 0.2,
         "max": 21.25,
-        "turns": 1247,
-        "afterToolMedian": 4.78,
-        "afterToolTurns": 191
+        "afterToolMedian": 4.78
       },
       "cost": {
         "perTurn": 0.111,
@@ -1251,9 +1233,7 @@
         "p90": 2.89,
         "min": 0.91,
         "max": 13.56,
-        "turns": 1027,
-        "afterToolMedian": 4.75,
-        "afterToolTurns": 385
+        "afterToolMedian": 4.75
       },
       "cost": {
         "perTurn": 0.013,
@@ -1377,9 +1357,7 @@
         "p90": 1.9,
         "min": 0.17,
         "max": 6.51,
-        "turns": 1185,
-        "afterToolMedian": 4.07,
-        "afterToolTurns": 212
+        "afterToolMedian": 4.07
       },
       "cost": {
         "perTurn": 0.101,
@@ -1523,9 +1501,7 @@
         "p90": 2.03,
         "min": 0.26,
         "max": 6.77,
-        "turns": 1593,
-        "afterToolMedian": 4.3,
-        "afterToolTurns": 324
+        "afterToolMedian": 4.3
       },
       "cost": {
         "perTurn": 0.053,

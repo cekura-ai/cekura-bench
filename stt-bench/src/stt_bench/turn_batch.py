@@ -50,8 +50,8 @@ def prepare(root,models=None,assemblyai_starts_per_minute=5):
             'rime':16,
             # AWS's default Transcribe streaming quota is 25 concurrent streams per Region.
             'amazon':12,
-            # Gnani allows 20 concurrent streams per key; a 21st was refused live.
-            'gnani':16}
+            # Gnani's benchmark org allows 10 concurrent streams; an eleventh was refused live.
+            'gnani':8}
     files=[Path('pyproject.toml'),Path('uv.lock'),*Path('src/stt_bench').glob('*.py'),
            *Path('src/stt_bench').glob('*.html'),*Path('tests').glob('*.py'),
            *[p for p in Path('config/models').glob('*.json') if '3.8' not in p.stem],*paths,

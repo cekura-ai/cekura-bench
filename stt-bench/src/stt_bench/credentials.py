@@ -22,6 +22,7 @@ NAMES = {
     'speechmatics': ('SPEECHMATICS_API_KEY', 'Speechmatics'),
     'cartesia': ('CARTESIA_API_KEY', 'Cartesia'),
     'murf': ('MURF_API_KEY',),
+    'gnani': ('GNANI_API_KEY',),
     'mistral': ('MISTRAL_API_KEY', 'MISTRAL'),
     'amazon': ('AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY', 'AWS_SESSION_TOKEN'),
 }

@@ -42,6 +42,7 @@ replaces the base run's.
 | SpeechifyAI Simba 3.0, voice Harper | `speechify-simba-3.0-20261117` | none |
 | SpeechifyAI Simba 3.5, 3.2 and 3.0 over HTTP streaming, voice Harper | `speechify-http-20261117` | none |
 | Mistral Voxtral TTS 3 (preview), voice Margaret | `mistral-voxtral-margaret-us-20261106` | none |
+| Gnani Timbre 3.0, voice Sohini (Indian English, `en-IN`) | `gnani-timbre-20261211` | `gnani-timbre-amend-20261211` |
 
 `campaign-0928-fix` re-ran the models whose recordings an early stream-end bug
 had cut short, and `campaign-0928-v4` added the two v4 models. Grok's
@@ -85,6 +86,17 @@ whole-text request cannot measure, from the websocket runs
 (`speechify-simba-20261109`, `speechify-simba-3.0-20261117`). Both sets of
 summaries are published; the site row names the HTTP run in `run` and the
 websocket run in `streamedFrom`.
+Gnani's `gnani-timbre-20261211` run measured Timbre 3.0 over its realtime
+websocket with Sohini, one of the five voices Gnani recommends for English, and
+language `en-IN`, the English Timbre speaks, so the voice reads with an Indian
+accent. The endpoint takes each utterance whole and has no cancel, so
+streamed input, continuation and stop are declared exclusions. One repeat cell
+(`units.measure`, first repeat) failed on our side: Gnani closes each request
+with two `complete` messages, and the second one, arriving after the next
+request was sent, ended that request before its audio. The adapter now ignores
+a `complete` that names another request, and `gnani-timbre-amend-20261211`
+re-measured that sentence's six one-shot and repeat cells on the fixed commit.
+Where Deepgram and Whisper split, Zoom Scribe settled them, as for Boson.
 Each summary names its runs in `run` and `amendments`.
 
 On 2026-11-23 every summary except AssemblyAI TTS 1's was rescored from its

@@ -37,6 +37,7 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'zoom-scribe-pro-live',
     'zoom-scribe-pro-v2-1-live',
     'murf-finch-global',
+    'gnani-prisma-v3',
     'mistral-voxtral-realtime-3',
     'rime-stt',
     'amazon-transcribe-turbo',

@@ -84,6 +84,7 @@ A provider may require additional account access for a particular model.
 | Amazon | Transcribe Turbo (preview, us-east-2) | `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (optional `AWS_SESSION_TOKEN`) |
 | AirCaps | Live 1 | `AIRCAPS_API_KEY` |
 | Rime | STT (one utterance per session; private recordings run as pause-aligned sessions) | `RIME_API_KEY` |
+| Gnani | Prisma 3.0 (en-IN, format transcribe; private recordings run as two pause-aligned sessions) | `GNANI_API_KEY` |
 
 Environment variables take precedence over `.env`. Accepted aliases are defined in
 [credentials.py](src/stt_bench/credentials.py). Keep credentials in the environment

@@ -1,5 +1,5 @@
 """Provider registry used by capture, replay and readiness checks."""
-from . import deepgram, provider_protocol, chirp, trial_providers, gradium, reson8, zoom, aircaps, amazon, assemblyai, assemblyai_min_latency, speechmatics_agent, murf, mistral, rime
+from . import deepgram, provider_protocol, chirp, trial_providers, gradium, reson8, zoom, aircaps, amazon, assemblyai, assemblyai_min_latency, speechmatics_agent, murf, mistral, rime, gnani
 from .credentials import credential
 from .streaming import transmitted_silence_frames
 from . import gemini_live
@@ -22,6 +22,7 @@ MODELS = {
     'mistral': {'voxtral-mini-transcribe-realtime-3-0'},
     'google': {'chirp_2', 'chirp_3'},
     'amazon': {'transcribe-turbo'},
+    'gnani': gnani.MODELS,
 }
 ENDPOINTS = {
     'assemblyai': {'wss://streaming.assemblyai.com/v3/ws'},
@@ -41,6 +42,7 @@ ENDPOINTS = {
     'mistral': set(mistral.ENDPOINTS.values()),
     'google': {'https://us-speech.googleapis.com', 'https://us-central1-speech.googleapis.com'},
     'amazon': {amazon.ENDPOINT},
+    'gnani': {gnani.ENDPOINT},
 }
 
 
@@ -80,6 +82,8 @@ def validate(config):
         murf.validate(config)
     if p == 'mistral':
         mistral.validate(config)
+    if p == 'gnani':
+        gnani.validate(config)
     if p in trial_providers.MODELS:
         trial_providers.validate(config)
     if is_nova(config):
@@ -115,6 +119,7 @@ async def transcribe(pcm, speech_frames, config, key, log):
                else amazon if config['provider'] == 'amazon'
                else murf if config['provider'] == 'murf'
                else mistral if config['provider'] == 'mistral'
+               else gnani if config['provider'] == 'gnani'
                else trial_providers if config['provider'] in trial_providers.MODELS else provider_protocol)
     await adapter.transcribe(pcm, speech_frames, config, key, log)
 
@@ -144,6 +149,8 @@ def reduce_events(events, config):
         return murf.replay(events, config)[1]
     if config['provider'] == 'mistral':
         return mistral.replay(events, config)[1]
+    if config['provider'] == 'gnani':
+        return gnani.replay(events, config)[1]
     if config['provider'] == 'gradium':
         return gradium.replay(events, config)[1]
     if config['provider'] in trial_providers.MODELS:
@@ -177,6 +184,8 @@ def transcript_at(events, cutoff, config=None):
         return murf.replay(events, config, cutoff)[0]
     if config['provider'] == 'mistral':
         return mistral.replay(events, config, cutoff)[0]
+    if config['provider'] == 'gnani':
+        return gnani.replay(events, config, cutoff)[0]
     if config['provider'] == 'gradium':
         return gradium.replay(events, config, cutoff)[0]
     if config['provider'] in trial_providers.MODELS:

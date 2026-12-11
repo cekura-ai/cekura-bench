@@ -29,6 +29,7 @@ def transcript_timeline(events, config):
                  adapters.amazon.Protocol if config['provider']=='amazon' else
                  adapters.murf.Protocol if config['provider']=='murf' else
                  adapters.mistral.Protocol if config['provider']=='mistral' else
+                 adapters.gnani.Protocol if config['provider']=='gnani' else
                  adapters.gradium.Protocol if config['provider']=='gradium' else
                  adapters.trial_providers.Protocol if config['provider'] in adapters.trial_providers.MODELS else Protocol)
         protocol=factory(config);snapshots=[]

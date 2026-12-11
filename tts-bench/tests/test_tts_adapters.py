@@ -2403,3 +2403,93 @@ class TestBosonLive:
                     await live.connect()
                 await live.close()
             assert [frame["type"] for frame in seen] == ["start"]                  # no text was ever sent
+
+
+class TestGnani:
+    async def test_the_whole_text_goes_in_one_request_with_voice_model_language_and_raw_pcm(self):
+        from tts_bench.adapters.gnani import GnaniAdapter
+
+        gnani, sent = adapter(GnaniAdapter, "timbre-v3.0", "Sohini")
+        await gnani.open_context("main")
+        await gnani.send("main", "Thanks for calling. ")
+        await gnani.send("main", "How can I help?")
+        assert sent == []
+        await gnani.finish("main")
+        assert sent == [{"text": "Thanks for calling. How can I help?", "voice": "Sohini", "model": "timbre-v3.0",
+                         "language": "en-IN", "audio_config": {"sample_rate": 24000, "num_channels": 1, "sample_width": 2,
+                                                               "encoding": "linear_pcm", "container": "raw"}}]
+
+    async def test_audio_chunks_then_complete_end_the_utterance_and_error_is_a_refusal_when_it_says_so(self):
+        from tts_bench.adapters.gnani import GnaniAdapter
+
+        gnani, _ = adapter(GnaniAdapter, "timbre-v3.0", "Sohini")
+        synthesis = await gnani.open_context("main")
+        gnani._on_message({"type": "start", "request_id": "req_1"})
+        gnani._on_message({"type": "audio", "data": {"chunk_index": 1, "audio": "AAAA", "is_final": False}})
+        assert not synthesis.done.is_set() and synthesis.meta["request_id"] == "req_1"
+        gnani._on_message({"type": "complete", "data": {"chunk_index": 2, "audio": "", "is_final": True}})
+        assert synthesis.done.is_set() and bytes(synthesis.pcm) == b"\x00\x00\x00"
+        assert is_refusal("429 RATE_LIMITED: Too many requests")
+
+    async def test_the_previous_requests_late_summary_does_not_end_the_next_request(self):
+        from tts_bench.adapters.gnani import GnaniAdapter
+
+        gnani, _ = adapter(GnaniAdapter, "timbre-v3.0", "Sohini")
+        first = await gnani.open_context("first")
+        gnani._on_message({"type": "start", "request_id": "req_1"})
+        gnani._on_message({"type": "complete", "data": {"chunk_index": 1, "audio": "", "is_final": True}})
+        assert first.done.is_set()
+        repeat = await gnani.open_context("repeat")
+        gnani._on_message({"type": "complete", "message": "Streaming completed", "request_id": "req_1"})
+        assert not repeat.done.is_set()
+        gnani._on_message({"type": "start", "request_id": "req_2"})
+        gnani._on_message({"type": "audio", "data": {"chunk_index": 1, "audio": "AAAA", "is_final": False}})
+        gnani._on_message({"type": "complete", "data": {"chunk_index": 2, "audio": "", "is_final": True}})
+        assert repeat.done.is_set() and bytes(repeat.pcm) == b"\x00\x00\x00"
+        gnani._on_message({"type": "complete", "message": "Streaming completed", "request_id": "req_2"})
+
+    def test_what_the_protocol_cannot_do_is_declared_and_the_lineup(self):
+        from tts_bench.adapters.gnani import GnaniAdapter
+        from tts_bench.registry import GNANI_SOHINI
+
+        assert GnaniAdapter.unsupported_reason(TTSConfig("timbre-v3.0", "Sohini"), ("streamed_input",)) == "gnani has no streamed input"
+        assert not GnaniAdapter.supports_cancel and not GnaniAdapter.supports_continuation
+        entry = PROVIDERS["gnani"]
+        assert entry.adapter is GnaniAdapter and entry.credential_env == "GNANI_API_KEY"
+        assert [(m.model, m.voice, m.rate) for m in entry.models] == [("timbre-v3.0", GNANI_SOHINI, 24000)]
+        assert urlsplit(GnaniAdapter.url).hostname == "api.vachana.ai"
+
+    async def test_two_utterances_on_one_socket_through_a_local_server(self, tmp_path):
+        from tts_bench.adapters.gnani import GnaniAdapter
+
+        seen: list[dict] = []
+        headers: dict = {}
+        pcm = b"\x01\x00" * 240
+
+        async def serve(ws):
+            headers.update(ws.request.headers)
+            async for raw in ws:
+                request = json.loads(raw)
+                seen.append(request)
+                await ws.send(json.dumps({"type": "start", "request_id": f"req_{len(seen)}"}))
+                for index in (1, 2):
+                    await ws.send(json.dumps({"type": "audio", "data": {
+                        "chunk_index": index, "audio": base64.b64encode(pcm).decode(), "is_final": False}}))
+                await ws.send(json.dumps({"type": "complete", "data": {"chunk_index": 3, "audio": "", "is_final": True}}))
+
+        clock = Clock()
+        log = EventLog(clock, raw_path=tmp_path / "raw.jsonl")
+        gnani = GnaniAdapter(TTSConfig("timbre-v3.0", "Sohini"), "secret-key", log, clock)
+        async with websockets.serve(serve, "127.0.0.1", 0) as server:
+            gnani.url = f"ws://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+            async with gnani:
+                for context_id in ("first", "repeat"):
+                    await gnani.open_context(context_id)
+                    await gnani.send(context_id, "Hello there.")
+                    await gnani.finish(context_id)
+                    done = await gnani.wait(context_id, 5.0)
+                    assert bytes(done.pcm) == pcm * 2 and done.meta["ended_by"] == "provider"
+        assert [r["text"] for r in seen] == ["Hello there."] * 2
+        assert headers["x-api-key-id"] == "secret-key"
+        raw = (tmp_path / "raw.jsonl").read_text()
+        assert "secret-key" not in raw and "<640 b64 chars>" in raw

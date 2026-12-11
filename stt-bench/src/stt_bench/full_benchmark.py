@@ -19,7 +19,7 @@ import tarfile
 import numpy as np
 import soundfile as sf
 
-from . import aircaps, amazon, gradium, mistral, murf, reson8, rime, trial_providers, zoom
+from . import aircaps, amazon, gnani, gradium, mistral, murf, reson8, rime, trial_providers, zoom
 from .audio_formats import derivative, resample_24k
 from .credentials import redact
 from .data import sha256, write_json
@@ -35,7 +35,7 @@ MODELS = ('smallest-pulse', 'gradium-default', 'reson8-realtime', 'inworld-stt-1
 # Version 1 plans must list exactly MODELS, so later additions live separately.
 FULL_MODELS = (*MODELS, 'soniox-stt-rt-v5', 'zoom-scribe-live', 'zoom-scribe-pro-live', 'zoom-scribe-pro-v2-1-live', 'elevenlabs-scribe-v3-live',
                'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'amazon-transcribe-turbo', 'aircaps-live-1',
-               'gemini-transcribe-live-1')
+               'gemini-transcribe-live-1', 'gnani-prisma-v3')
 # Public-only runs stream the 1,000 Pipecat clips without the eight private
 # recordings. Inworld is listed again so it can be re-run on public clips alone.
 PUBLIC_LIVE_MODELS = ('gemini-3.8-live', 'gemini-3.8-live-extended-thinking', 'soniox-stt-rt-v5', 'inworld-stt-1',
@@ -57,6 +57,12 @@ GEMINI_PRIVATE_VARIANT='gemini-pause-sessions-v1'
 GEMINI_SESSION_MAX_FRAMES=10000
 GEMINI_SESSION_MIN_FRAMES=5000
 GEMINI_FINAL_SESSION_MIN_FRAMES=50
+# A Gnani session closes at 15 minutes and each recording is about 15.1, so private
+# recordings run as pause-aligned sessions of 400-800 seconds (two per recording).
+GNANI_PRIVATE_VARIANT='gnani-pause-sessions-v1'
+GNANI_SESSION_MAX_FRAMES=40000
+GNANI_SESSION_MIN_FRAMES=20000
+GNANI_FINAL_SESSION_MIN_FRAMES=50
 RIME_PRIVATE_NOTE=('Rime private uses consecutive sessions of 30 to 60 seconds, each cut mid-pause at reference word '
                    'boundaries, because a Rime stream ends at 120 seconds. All original source frames are sent once in '
                    'order. Context resets and reconnect gaps are explicit; timing gates apply within each session. It is '
@@ -321,6 +327,13 @@ async def gemini_sessions(pcm,speech_frames,config,key,log,*,words):
              context_policy='Reset at each session; cuts mid-pause at reference word boundaries; full recording reference scored once; transition gaps reported separately')
 
 
+async def gnani_sessions(pcm,speech_frames,config,key,log,*,words):
+    windows=pause_windows(words,speech_frames,GNANI_SESSION_MIN_FRAMES,GNANI_SESSION_MAX_FRAMES,GNANI_FINAL_SESSION_MIN_FRAMES)
+    await consecutive_sessions(pcm,windows,config,key,log,transcribe,variant=GNANI_PRIVATE_VARIANT,
+             session_seconds=GNANI_SESSION_MAX_FRAMES/50,additional_tail_seconds=len(windows)-1,
+             context_policy='Reset at each session; cuts mid-pause at reference word boundaries; full recording reference scored once; transition gaps reported separately')
+
+
 def transport_for(assignment,clip,config):
     """One stream per item, or consecutive sessions for a private recording."""
     if clip['cohort']!='private':
@@ -334,6 +347,10 @@ def transport_for(assignment,clip,config):
         if variant not in (None,GEMINI_PRIVATE_VARIANT):
             raise ValueError('Gemini private recordings use only their configured pause sessions')
         return partial(gemini_sessions,words=clip['words']),config
+    if config.get('private_variant')==GNANI_PRIVATE_VARIANT:
+        if variant not in (None,GNANI_PRIVATE_VARIANT):
+            raise ValueError('Gnani private recordings use only their configured pause sessions')
+        return partial(gnani_sessions,words=clip['words']),config
     if variant in GRADIUM_VARIANTS:
         return gradium_sessions,{**config,'private_variant':variant}
     return transcribe,config
@@ -371,7 +388,7 @@ def session_assessment(events,clip,config):
 
 
 def final_snapshots(events, config):
-    factory = {'gradium': gradium.Protocol, 'mistral': mistral.Protocol, 'murf': murf.Protocol, 'reson8': reson8.Protocol, 'rime': rime.Protocol, 'zoom': zoom.Protocol, 'amazon': amazon.Protocol, 'aircaps': aircaps.Protocol}.get(config['provider'], trial_providers.Protocol)
+    factory = {'gradium': gradium.Protocol, 'mistral': mistral.Protocol, 'murf': murf.Protocol, 'reson8': reson8.Protocol, 'rime': rime.Protocol, 'zoom': zoom.Protocol, 'amazon': amazon.Protocol, 'aircaps': aircaps.Protocol, 'gnani': gnani.Protocol}.get(config['provider'], trial_providers.Protocol)
     protocol = factory(config)
     snapshots, previous = [], None
     for e in events:

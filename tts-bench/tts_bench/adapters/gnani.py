@@ -72,4 +72,10 @@ class GnaniAdapter(WebSocketAdapter):
             if audio:
                 self._on_audio(context_id, base64.b64decode(audio))
         elif kind == "complete":
+            # A request ends on two ``complete`` messages: the final chunk (``data.is_final``), then a
+            # summary carrying its ``request_id``. The summary can land after the next request is sent,
+            # so one naming another request (or arriving before the next ``start``) is not this one's end.
+            request_id = message.get("request_id")
+            if request_id is not None and request_id != self.contexts[context_id].meta.get("request_id"):
+                return
             self._on_done(context_id)

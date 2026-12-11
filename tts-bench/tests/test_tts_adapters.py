@@ -2431,6 +2431,23 @@ class TestGnani:
         assert synthesis.done.is_set() and bytes(synthesis.pcm) == b"\x00\x00\x00"
         assert is_refusal("429 RATE_LIMITED: Too many requests")
 
+    async def test_the_previous_requests_late_summary_does_not_end_the_next_request(self):
+        from tts_bench.adapters.gnani import GnaniAdapter
+
+        gnani, _ = adapter(GnaniAdapter, "timbre-v3.0", "Sohini")
+        first = await gnani.open_context("first")
+        gnani._on_message({"type": "start", "request_id": "req_1"})
+        gnani._on_message({"type": "complete", "data": {"chunk_index": 1, "audio": "", "is_final": True}})
+        assert first.done.is_set()
+        repeat = await gnani.open_context("repeat")
+        gnani._on_message({"type": "complete", "message": "Streaming completed", "request_id": "req_1"})
+        assert not repeat.done.is_set()
+        gnani._on_message({"type": "start", "request_id": "req_2"})
+        gnani._on_message({"type": "audio", "data": {"chunk_index": 1, "audio": "AAAA", "is_final": False}})
+        gnani._on_message({"type": "complete", "data": {"chunk_index": 2, "audio": "", "is_final": True}})
+        assert repeat.done.is_set() and bytes(repeat.pcm) == b"\x00\x00\x00"
+        gnani._on_message({"type": "complete", "message": "Streaming completed", "request_id": "req_2"})
+
     def test_what_the_protocol_cannot_do_is_declared_and_the_lineup(self):
         from tts_bench.adapters.gnani import GnaniAdapter
         from tts_bench.registry import GNANI_SOHINI

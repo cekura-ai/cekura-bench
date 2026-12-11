@@ -31,6 +31,7 @@ from tts_bench.adapters.fake import FakeTTSAdapter
 from tts_bench.adapters.fish_audio import FishAudioAdapter
 from tts_bench.adapters.fish_audio_http import FishAudioHTTPAdapter
 from tts_bench.adapters.gemini_tts import GeminiTTSAdapter
+from tts_bench.adapters.gnani import GnaniAdapter
 from tts_bench.adapters.gradium import GradiumAdapter
 from tts_bench.adapters.heygen import HeyGenTTSAdapter
 from tts_bench.adapters.heygen_ws import HeyGenStreamingAdapter
@@ -106,6 +107,7 @@ JUDITH = "en-US-judith"                              # Murf Falcon 2.1, female U
 NADINE = "83548de556df48ba8c09c42a57c51d85"            # HeyGen "Nadine - Calm & Gentle", female English, the public voice HeyGen's docs start with
 MARGARET = "voice_447"                                  # Mistral "Margaret", female US English, the realtime session's default voice
 BOSON_DEFAULT = "default"                               # Boson Higgs TTS's default preset voice, the one Boson asked the bench to run
+GNANI_SOHINI = "Sohini"                                  # Gnani Timbre v3.0, female, on Gnani's recommended English (en-IN) list
 
 PROVIDERS: dict[str, ProviderEntry] = {
     "fake": ProviderEntry("fake", FakeTTSAdapter, "FAKE_KEY_UNUSED", (Model("scripted", "tone"),)),
@@ -284,6 +286,13 @@ PROVIDERS: dict[str, ProviderEntry] = {
               "reply before t0; text appends, flush ends a turn (flushed), cancel is answered by cancelled; one turn at a "
               "time per socket; normalize on and language eng, as Boson asked; the server paces audio at playback "
               "speed once the client holds 1 s of it",
+    ),
+    "gnani": ProviderEntry(
+        "gnani", GnaniAdapter, "GNANI_API_KEY",
+        (Model("timbre-v3.0", GNANI_SOHINI),),
+        notes="Timbre realtime websocket /api/v1/tts; one JSON request per utterance carrying the whole text, voice, "
+              "model, language and raw PCM format; start, audio chunks, complete; one request at a time per socket; "
+              "language en-IN (Timbre has no US English); no streamed input, continuation or cancel",
     ),
 }
 

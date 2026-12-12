@@ -24,6 +24,11 @@ smart-turn = [
   "onnxruntime==1.23.2",
   "transformers==5.17.0",
 ]
+# Kuroko adapter (turn_taking_bench/adapters/kuroko.py): onnxruntime runs Silero VAD
+# and Kuroko's one-step export, nothing else. `uv sync --extra kuroko`.
+kuroko = [
+  "onnxruntime==1.23.2",
+]
 # Amazon Nova 2 Sonic adapter (turn_taking_bench/s2s/nova_sonic.py): AWS's Bedrock
 # runtime SDK, the only client for InvokeModelWithBidirectionalStream (boto3 has
 # no bidirectional event stream). Pinned inside the range the reference agent's

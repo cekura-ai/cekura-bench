@@ -28,3 +28,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ```
+
+## Kuroko
+
+`src/turn_taking_bench/adapters/kuroko.py` runs Kuroko by PatientDesk AI (Spero), https://huggingface.co/cloud0day3/kuroko (revision d60fe92c332ce2171a5774bb1635b33eddfd4d26). Its weights, its one-step ONNX exports (`onnx/kuroko-stream.onnx`, `onnx/kuroko-phone-stream.onnx`), its settings (`policy.json`, `phone/seat.json`, `onnx/tone-openyap.json`) and its streaming reference `kuroko_live.py` are fetched by `turn-taking-bench setup kuroko`, not redistributed here, and are released under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0). The adapter's detector units, interruption rule, agent-seat end-of-turn rule and streaming loop are adapted from `kuroko_live.py` (Copyright PatientDesk AI, Apache-2.0); its two-person end-of-turn rules are implemented from Spero's write-up (https://spero.patientdesk.ai/blog/kuroko), which takes them from p99lab's turn-1-mini (https://github.com/P99Lab/turn-1-mini). Silero VAD 6.2.3 (`onnx/silero_vad.onnx`) is by the Silero Team under the MIT licence.

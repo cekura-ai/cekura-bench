@@ -89,3 +89,6 @@ class TestPolly:
     def test_the_lineup_runs_generative_pcm_at_16khz(self):
         entry = PROVIDERS["polly"]
         assert entry.rate_for("generative") == 16000 and entry.voice_for("generative") == "Danielle"
+
+    def test_the_sandbox_allows_the_regional_polly_host(self):
+        assert polly().base == "https://polly.us-east-1.amazonaws.com"

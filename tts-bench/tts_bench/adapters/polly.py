@@ -77,6 +77,11 @@ class PollyAdapter(TTSAdapter):
         self._streams: dict[str, Any] = {}
         self._readers: dict[str, asyncio.Task] = {}
 
+    @property
+    def base(self) -> str:
+        """The regional endpoint; the sandbox launcher allows exactly this host."""
+        return f"https://polly.{self.region}.amazonaws.com"
+
     def _request(self) -> dict[str, str]:
         return {"engine": self.config.model, "voice_id": self.config.voice, "output_format": "pcm",
                 "sample_rate": str(self.config.sample_rate)}

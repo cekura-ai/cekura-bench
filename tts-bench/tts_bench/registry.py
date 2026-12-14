@@ -39,6 +39,7 @@ from tts_bench.adapters.inworld import InworldAdapter
 from tts_bench.adapters.mistral_realtime import MistralRealtimeAdapter
 from tts_bench.adapters.murf import MurfAdapter
 from tts_bench.adapters.openai_tts import OpenAITTSAdapter
+from tts_bench.adapters.polly import PollyAdapter
 from tts_bench.adapters.rime import RimeAdapter
 from tts_bench.adapters.smallest import SmallestAdapter
 from tts_bench.adapters.soniox import SonioxAdapter
@@ -105,6 +106,7 @@ HARPER = "harper_32"                                  # Speechify, its first sta
 JUDITH = "en-US-judith"                              # Murf Falcon 2.1, female US English, first on Murf's Falcon voice recommendations
 NADINE = "83548de556df48ba8c09c42a57c51d85"            # HeyGen "Nadine - Calm & Gentle", female English, the public voice HeyGen's docs start with
 MARGARET = "voice_447"                                  # Mistral "Margaret", female US English, the realtime session's default voice
+POLLY_DANIELLE = "Danielle"                             # Amazon Polly generative, female US English; a stand-in until AWS names its voice
 BOSON_DEFAULT = "default"                               # Boson Higgs TTS's default preset voice, the one Boson asked the bench to run
 
 PROVIDERS: dict[str, ProviderEntry] = {
@@ -277,6 +279,13 @@ PROVIDERS: dict[str, ProviderEntry] = {
               "float32 PCM converted to int16; streaming_mode=responsive (option); no cancel; "
               "US inference host api.us.mistral.ai (option region, default us; global for api.mistral.ai)",
     ),
+    "polly": ProviderEntry(
+        "polly", PollyAdapter, "POLLY_AWS_CREDENTIALS",
+        (Model("generative", POLLY_DANIELLE, rate=16000),),
+        notes="StartSpeechSynthesisStream, HTTP/2 bidirectional event stream, one stream per utterance; stream open and "
+              "response headers before t0; PCM 16 kHz (Polly's maximum for streamed PCM); no cancel event, so stop is "
+              "excluded; credential is '<access key id>:<secret>'; region us-east-1",
+    ),
     "boson-live": ProviderEntry(
         "boson-live", BosonLiveAdapter, "BOSON_API_KEY",
         (Model("higgs-tts-3", BOSON_DEFAULT), Model("higgs-tts-3.1", BOSON_DEFAULT)),
@@ -289,7 +298,7 @@ PROVIDERS: dict[str, ProviderEntry] = {
 
 # Protocols not yet spoken. Listed so the gap is a fact, not an oversight.
 PENDING = ("qwen-audio", "minimax",
-           "hume", "lmnt", "google-cloud-tts", "polly")
+           "hume", "lmnt", "google-cloud-tts")
 
 
 def lineup() -> list[tuple[str, Model]]:

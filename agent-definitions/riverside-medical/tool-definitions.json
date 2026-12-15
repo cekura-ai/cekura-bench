@@ -1,0 +1,149 @@
+[
+ {
+  "name": "email_results",
+  "description": "Email a copy of released test results to the patient's email address on file.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patient_name": {
+     "type": "string",
+     "description": "Patient's full name."
+    }
+   },
+   "required": [
+    "patient_name"
+   ]
+  }
+ },
+ {
+  "name": "book_appointment",
+  "description": "Book, or move, an appointment into one of the open slots. Use after the caller says yes to a specific slot.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patient_name": {
+     "type": "string",
+     "description": "Patient's full name."
+    },
+    "date": {
+     "type": "string",
+     "description": "Date of the slot, e.g. Monday, December 7."
+    },
+    "time": {
+     "type": "string",
+     "description": "Time of the slot, e.g. 8:30 AM."
+    },
+    "doctor": {
+     "type": "string",
+     "description": "Doctor for the slot, e.g. Dr. Patel."
+    },
+    "reason": {
+     "type": "string",
+     "description": "What the appointment is for."
+    }
+   },
+   "required": [
+    "patient_name",
+    "date",
+    "time"
+   ]
+  }
+ },
+ {
+  "name": "cancel_appointment",
+  "description": "Cancel a patient's booked appointment. Use when the caller asks to cancel it.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patient_name": {
+     "type": "string",
+     "description": "Patient's full name."
+    },
+    "date": {
+     "type": "string",
+     "description": "Date of the appointment to cancel, e.g. Wednesday, December 2."
+    }
+   },
+   "required": [
+    "patient_name"
+   ]
+  }
+ },
+ {
+  "name": "join_cancellation_list",
+  "description": "Put a patient on the Friday cancellation list. If a slot opens, the clinic texts them by 8 AM on Friday.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patient_name": {
+     "type": "string",
+     "description": "Patient's full name."
+    }
+   },
+   "required": [
+    "patient_name"
+   ]
+  }
+ },
+ {
+  "name": "rebook_surgery",
+  "description": "Rebook a cancelled surgery into the next available date. Use after the caller says yes.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patient_name": {
+     "type": "string",
+     "description": "Patient's full name."
+    },
+    "date": {
+     "type": "string",
+     "description": "New surgery date."
+    }
+   },
+   "required": [
+    "patient_name"
+   ]
+  }
+ },
+ {
+  "name": "book_nurse_call",
+  "description": "Book a phone call from the orthopedic nurse today, before 6 PM, to review pain relief.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patient_name": {
+     "type": "string",
+     "description": "Patient's full name."
+    }
+   },
+   "required": [
+    "patient_name"
+   ]
+  }
+ },
+ {
+  "name": "book_scan",
+  "description": "Book an ultrasound scan into one of the open ultrasound slots. Use after the caller picks a slot.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "patient_name": {
+     "type": "string",
+     "description": "Patient's full name."
+    },
+    "date": {
+     "type": "string",
+     "description": "Date of the slot, e.g. Monday, December 28."
+    },
+    "time": {
+     "type": "string",
+     "description": "Time of the slot, e.g. 9:15 AM."
+    }
+   },
+   "required": [
+    "patient_name",
+    "date"
+   ]
+  }
+ }
+]

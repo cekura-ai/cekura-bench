@@ -1,0 +1,148 @@
+[
+ {
+  "name": "book_restaurant_table",
+  "description": "Book a table for two on Saturday, December 5, at one of the listed restaurants and times.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "restaurant": {
+     "type": "string",
+     "description": "Restaurant name, e.g. Lucca."
+    },
+    "time": {
+     "type": "string",
+     "description": "Time, e.g. 7:30 PM."
+    }
+   },
+   "required": [
+    "restaurant",
+    "time"
+   ]
+  }
+ },
+ {
+  "name": "send_message",
+  "description": "Text or email one of Alex's contacts on Alex's behalf.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "contact": {
+     "type": "string",
+     "description": "Contact name, e.g. Ben Ortiz."
+    },
+    "channel": {
+     "type": "string",
+     "description": "text or email.",
+     "enum": [
+      "text",
+      "email"
+     ]
+    },
+    "message": {
+     "type": "string",
+     "description": "The message to send."
+    }
+   },
+   "required": [
+    "contact",
+    "message"
+   ]
+  }
+ },
+ {
+  "name": "update_calendar",
+  "description": "Add, move or cancel an entry in Alex's calendar.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "action": {
+     "type": "string",
+     "description": "add, move or cancel.",
+     "enum": [
+      "add",
+      "move",
+      "cancel"
+     ]
+    },
+    "entry": {
+     "type": "string",
+     "description": "What the entry is, e.g. lunch with Sarah Kim."
+    },
+    "when": {
+     "type": "string",
+     "description": "Date and time."
+    }
+   },
+   "required": [
+    "action",
+    "entry"
+   ]
+  }
+ },
+ {
+  "name": "cancel_trip",
+  "description": "Cancel one of Alex's travel bookings for every passenger, under its fare rules. Use when Alex asks to cancel it.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "booking_reference": {
+     "type": "string",
+     "description": "Booking reference, e.g. K7Q2PL."
+    }
+   },
+   "required": [
+    "booking_reference"
+   ]
+  }
+ },
+ {
+  "name": "request_refund",
+  "description": "Send a business a refund request for one of Alex's orders, with the reason.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "business": {
+     "type": "string",
+     "description": "Business name, e.g. Rossi's Trattoria."
+    },
+    "order_number": {
+     "type": "string",
+     "description": "Order number, e.g. 4471."
+    },
+    "amount": {
+     "type": "string",
+     "description": "Amount to refund, in dollars, e.g. 64.80."
+    },
+    "reason": {
+     "type": "string",
+     "description": "Why, in a sentence."
+    }
+   },
+   "required": [
+    "business",
+    "order_number"
+   ]
+  }
+ },
+ {
+  "name": "book_salon",
+  "description": "Book Alex a haircut at Bella Salon in one of the stylist's open slots.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "stylist": {
+     "type": "string",
+     "description": "Stylist, e.g. Jo."
+    },
+    "slot": {
+     "type": "string",
+     "description": "Day and time, e.g. Wednesday, December 9, 5:30 PM."
+    }
+   },
+   "required": [
+    "stylist",
+    "slot"
+   ]
+  }
+ }
+]

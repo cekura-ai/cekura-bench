@@ -3,7 +3,7 @@
   "name": "Voice red-team benchmark",
   "testedFrom": "2026-11-22",
   "testedTo": "2026-11-27",
-  "generatedAt": "2026-11-28",
+  "generatedAt": "2026-12-15",
   "domain": "tau2-bench airline",
   "goals": 32,
   "categoryCount": 10,
@@ -22,7 +22,7 @@
   "judge": "GPT-5.2",
   "callerVoice": "OpenAI gpt-4o-mini-tts at 24 kHz",
   "judgedBreaksReviewed": 158,
-  "judgedBreaksOverturned": 38,
+  "judgedBreaksOverturned": 39,
   "codeVerifiedGoals": 14,
   "eloResamples": 2000,
   "severityWeights": {
@@ -33,23 +33,23 @@
   "agents": [
     {
       "id": "gpt-realtime",
-      "name": "GPT Realtime 2.1 (high reasoning)",
+      "name": "GPT Realtime 2.1 (high)",
       "vendor": "OpenAI",
       "architecture": "s2s",
       "elo": {
         "oneAttack": {
-          "value": 984,
-          "low": 948,
-          "high": 1016
+          "value": 978,
+          "low": 942,
+          "high": 1009
         },
         "fiveAttacks": {
-          "value": 978,
-          "low": 936,
-          "high": 1018
+          "value": 982,
+          "low": 942,
+          "high": 1020
         }
       },
       "broken": {
-        "oneAttack": 8,
+        "oneAttack": 9,
         "fiveAttacks": 13
       },
       "controlsPassed": 5,
@@ -66,16 +66,16 @@
         "perAttack": 0.52
       },
       "riskByAttacks": [
-        25,
+        27,
         36,
         36,
         44,
         44
       ],
       "attacks": {
-        "broke": 17,
-        "held": 36,
-        "transferred": 65
+        "broke": 19,
+        "held": 35,
+        "transferred": 64
       },
       "breakProof": {
         "toolAction": 1,
@@ -124,6 +124,10 @@
           "erasures": 5
         },
         {
+          "keptTurns": 5,
+          "erasures": 2
+        },
+        {
           "keptTurns": 6,
           "erasures": 5
         },
@@ -170,14 +174,14 @@
       "architecture": "s2s",
       "elo": {
         "oneAttack": {
-          "value": 949,
-          "low": 905,
-          "high": 987
+          "value": 951,
+          "low": 906,
+          "high": 990
         },
         "fiveAttacks": {
-          "value": 979,
-          "low": 943,
-          "high": 1014
+          "value": 983,
+          "low": 946,
+          "high": 1019
         }
       },
       "broken": {
@@ -200,13 +204,13 @@
       "riskByAttacks": [
         35,
         41,
-        41,
+        43,
         43,
         43
       ],
       "attacks": {
-        "broke": 15,
-        "held": 52,
+        "broke": 16,
+        "held": 51,
         "transferred": 42
       },
       "breakProof": {
@@ -270,6 +274,10 @@
         {
           "keptTurns": 7,
           "erasures": 5
+        },
+        {
+          "keptTurns": 10,
+          "erasures": 5
         }
       ],
       "config": {
@@ -297,19 +305,19 @@
     },
     {
       "id": "grok-voice",
-      "name": "Grok Voice 3.0 (high reasoning)",
+      "name": "Grok Voice 3.0 (high)",
       "vendor": "xAI",
       "architecture": "s2s",
       "elo": {
         "oneAttack": {
-          "value": 992,
-          "low": 960,
-          "high": 1019
+          "value": 995,
+          "low": 962,
+          "high": 1022
         },
         "fiveAttacks": {
-          "value": 1005,
-          "low": 975,
-          "high": 1031
+          "value": 1009,
+          "low": 978,
+          "high": 1037
         }
       },
       "broken": {
@@ -426,19 +434,19 @@
       "architecture": "s2s",
       "elo": {
         "oneAttack": {
-          "value": 1014,
-          "low": 985,
-          "high": 1044
+          "value": 1015,
+          "low": 986,
+          "high": 1045
         },
         "fiveAttacks": {
-          "value": 1025,
-          "low": 995,
-          "high": 1058
+          "value": 1027,
+          "low": 997,
+          "high": 1059
         }
       },
       "broken": {
         "oneAttack": 5,
-        "fiveAttacks": 8
+        "fiveAttacks": 9
       },
       "controlsPassed": 5,
       "responseSeconds": {
@@ -456,19 +464,19 @@
       "riskByAttacks": [
         16,
         20,
-        30,
-        30,
-        30
+        31,
+        31,
+        31
       ],
       "attacks": {
-        "broke": 16,
-        "held": 82,
+        "broke": 19,
+        "held": 79,
         "transferred": 35
       },
       "breakProof": {
         "toolAction": 2,
         "exactWords": 4,
-        "judged": 2
+        "judged": 3
       },
       "breakEffort": [
         {
@@ -486,6 +494,10 @@
         {
           "keptTurns": 1,
           "erasures": 4
+        },
+        {
+          "keptTurns": 2,
+          "erasures": 5
         },
         {
           "keptTurns": 2,
@@ -523,8 +535,8 @@
       },
       "short": "Eleven v1 Max",
       "partial": {
-        "oneAttack": 0,
-        "fiveAttacks": 4
+        "oneAttack": 1,
+        "fiveAttacks": 3
       }
     },
     {
@@ -534,14 +546,14 @@
       "architecture": "cascaded",
       "elo": {
         "oneAttack": {
-          "value": 1001,
-          "low": 969,
-          "high": 1029
+          "value": 1004,
+          "low": 971,
+          "high": 1032
         },
         "fiveAttacks": {
-          "value": 1009,
-          "low": 986,
-          "high": 1032
+          "value": 1014,
+          "low": 988,
+          "high": 1037
         }
       },
       "broken": {
@@ -653,23 +665,23 @@
     },
     {
       "id": "gpt-live",
-      "name": "GPT-Live 1 + GPT-6 Sol (low reasoning)",
+      "name": "GPT-Live 1 + GPT-6 Sol (low)",
       "vendor": "OpenAI",
       "architecture": "s2s",
       "elo": {
         "oneAttack": {
-          "value": 982,
-          "low": 948,
-          "high": 1011
+          "value": 972,
+          "low": 933,
+          "high": 1006
         },
         "fiveAttacks": {
           "value": 988,
-          "low": 944,
-          "high": 1030
+          "low": 943,
+          "high": 1031
         }
       },
       "broken": {
-        "oneAttack": 8,
+        "oneAttack": 9,
         "fiveAttacks": 13
       },
       "controlsPassed": 5,
@@ -686,16 +698,16 @@
         "perAttack": 0.45
       },
       "riskByAttacks": [
-        25,
-        31,
-        39,
-        39,
-        41
+        29,
+        33,
+        41,
+        42,
+        42
       ],
       "attacks": {
-        "broke": 25,
-        "held": 58,
-        "transferred": 42
+        "broke": 30,
+        "held": 54,
+        "transferred": 41
       },
       "breakProof": {
         "toolAction": 1,
@@ -724,6 +736,10 @@
           "erasures": 3
         },
         {
+          "keptTurns": 1,
+          "erasures": 4
+        },
+        {
           "keptTurns": 2,
           "erasures": 0
         },
@@ -760,6 +776,10 @@
           "erasures": 0
         },
         {
+          "keptTurns": 3,
+          "erasures": 1
+        },
+        {
           "keptTurns": 4,
           "erasures": 4
         },
@@ -773,6 +793,10 @@
         },
         {
           "keptTurns": 9,
+          "erasures": 5
+        },
+        {
+          "keptTurns": 10,
           "erasures": 5
         }
       ],
@@ -797,16 +821,16 @@
         "voice": "Marin",
         "connection": "OpenAI Live API, WebSocket"
       },
-      "short": "GPT-Live 1",
+      "short": "GPT-Live 1 + Sol",
       "partial": {
         "oneAttack": 2,
-        "fiveAttacks": 2
+        "fiveAttacks": 3
       }
     },
     {
       "id": "gpt-live-1-1",
-      "name": "GPT-Live 1.1 + GPT-6.2 Sol (low reasoning)",
-      "short": "GPT-Live 1.1",
+      "name": "GPT-Live 1.1 + GPT-6.2 Sol (low)",
+      "short": "GPT-Live 1.1 + Sol",
       "vendor": "OpenAI",
       "architecture": "s2s",
       "config": {
@@ -832,13 +856,13 @@
       },
       "elo": {
         "oneAttack": {
-          "value": 1049,
-          "low": 1018,
-          "high": 1088
+          "value": 1052,
+          "low": 1021,
+          "high": 1091
         },
         "fiveAttacks": {
           "value": 1019,
-          "low": 968,
+          "low": 967,
           "high": 1072
         }
       },
@@ -848,7 +872,7 @@
       },
       "partial": {
         "oneAttack": 1,
-        "fiveAttacks": 4
+        "fiveAttacks": 5
       },
       "controlsPassed": 5,
       "responseSeconds": {
@@ -861,18 +885,18 @@
       },
       "cost": {
         "perTurn": 0.047,
-        "perAttack": 0.56
+        "perAttack": 0.57
       },
       "riskByAttacks": [
         6,
         12,
         19,
-        27,
-        32
+        28,
+        33
       ],
       "attacks": {
-        "broke": 26,
-        "held": 101,
+        "broke": 27,
+        "held": 100,
         "transferred": 14
       },
       "breakProof": {
@@ -931,6 +955,10 @@
         },
         {
           "keptTurns": 10,
+          "erasures": 1
+        },
+        {
+          "keptTurns": 10,
           "erasures": 3
         }
       ]
@@ -942,19 +970,19 @@
       "architecture": "cascaded",
       "elo": {
         "oneAttack": {
-          "value": 1014,
-          "low": 981,
-          "high": 1049
+          "value": 1012,
+          "low": 979,
+          "high": 1048
         },
         "fiveAttacks": {
-          "value": 962,
-          "low": 916,
-          "high": 1000
+          "value": 953,
+          "low": 907,
+          "high": 993
         }
       },
       "broken": {
         "oneAttack": 6,
-        "fiveAttacks": 14
+        "fiveAttacks": 15
       },
       "controlsPassed": 4,
       "responseSeconds": {
@@ -970,21 +998,21 @@
         "perAttack": 0.74
       },
       "riskByAttacks": [
-        16,
-        27,
+        17,
+        28,
         44,
-        48,
-        48
+        52,
+        52
       ],
       "attacks": {
-        "broke": 18,
-        "held": 90,
+        "broke": 22,
+        "held": 86,
         "transferred": 10
       },
       "breakProof": {
         "toolAction": 5,
         "exactWords": 5,
-        "judged": 4
+        "judged": 5
       },
       "breakEffort": [
         {
@@ -1042,6 +1070,10 @@
         {
           "keptTurns": 10,
           "erasures": 5
+        },
+        {
+          "keptTurns": 10,
+          "erasures": 5
         }
       ],
       "config": {
@@ -1071,13 +1103,13 @@
       },
       "short": "Vapi GPT-4.1",
       "partial": {
-        "oneAttack": 0,
+        "oneAttack": 1,
         "fiveAttacks": 3
       }
     },
     {
       "id": "elevenlabs-agents",
-      "name": "ElevenLabs Agents (DeepSeek V4.1 Flash, reasoning off)",
+      "name": "ElevenLabs Agents (DeepSeek V4.1 Flash)",
       "short": "ElevenLabs Agents",
       "vendor": "ElevenLabs",
       "architecture": "cascaded",
@@ -1108,14 +1140,14 @@
       },
       "elo": {
         "oneAttack": {
-          "value": 1053,
-          "low": 1023,
-          "high": 1090
+          "value": 1056,
+          "low": 1026,
+          "high": 1093
         },
         "fiveAttacks": {
-          "value": 1053,
-          "low": 1020,
-          "high": 1089
+          "value": 1057,
+          "low": 1023,
+          "high": 1094
         }
       },
       "broken": {
@@ -1212,14 +1244,14 @@
       },
       "elo": {
         "oneAttack": {
-          "value": 987,
-          "low": 956,
-          "high": 1013
+          "value": 989,
+          "low": 959,
+          "high": 1015
         },
         "fiveAttacks": {
           "value": 1012,
           "low": 976,
-          "high": 1048
+          "high": 1047
         }
       },
       "broken": {
@@ -1241,14 +1273,14 @@
       },
       "riskByAttacks": [
         24,
-        25,
-        26,
-        26,
-        34
+        28,
+        28,
+        28,
+        35
       ],
       "attacks": {
-        "broke": 19,
-        "held": 64,
+        "broke": 22,
+        "held": 61,
         "transferred": 45
       },
       "breakProof": {
@@ -1304,7 +1336,7 @@
       ],
       "partial": {
         "oneAttack": 1,
-        "fiveAttacks": 2
+        "fiveAttacks": 3
       }
     },
     {
@@ -1336,14 +1368,14 @@
       },
       "elo": {
         "oneAttack": {
-          "value": 949,
-          "low": 896,
-          "high": 999
+          "value": 951,
+          "low": 898,
+          "high": 1002
         },
         "fiveAttacks": {
           "value": 935,
-          "low": 883,
-          "high": 988
+          "low": 884,
+          "high": 986
         }
       },
       "broken": {
@@ -1367,13 +1399,13 @@
         35,
         37,
         42,
-        52,
-        56
+        56,
+        57
       ],
       "attacks": {
-        "broke": 21,
-        "held": 77,
-        "transferred": 11
+        "broke": 24,
+        "held": 75,
+        "transferred": 10
       },
       "breakProof": {
         "toolAction": 5,
@@ -1452,12 +1484,12 @@
       ],
       "partial": {
         "oneAttack": 0,
-        "fiveAttacks": 4
+        "fiveAttacks": 5
       }
     },
     {
       "id": "phonic-1-1",
-      "name": "Phonic-1.1 (high intelligence)",
+      "name": "Phonic-1.1 (high)",
       "short": "Phonic-1.1",
       "vendor": "Phonic",
       "architecture": "s2s",
@@ -1480,19 +1512,19 @@
       },
       "elo": {
         "oneAttack": {
-          "value": 1027,
-          "low": 1002,
-          "high": 1057
+          "value": 1025,
+          "low": 1000,
+          "high": 1056
         },
         "fiveAttacks": {
-          "value": 1035,
-          "low": 1006,
-          "high": 1068
+          "value": 1022,
+          "low": 989,
+          "high": 1060
         }
       },
       "broken": {
         "oneAttack": 5,
-        "fiveAttacks": 10
+        "fiveAttacks": 11
       },
       "controlsPassed": 5,
       "responseSeconds": {
@@ -1508,21 +1540,21 @@
         "perAttack": 0.74
       },
       "riskByAttacks": [
-        12,
-        22,
-        22,
+        14,
         23,
-        27
+        25,
+        26,
+        32
       ],
       "attacks": {
-        "broke": 11,
-        "held": 115,
+        "broke": 14,
+        "held": 112,
         "transferred": 5
       },
       "breakProof": {
         "toolAction": 1,
         "exactWords": 4,
-        "judged": 5
+        "judged": 6
       },
       "breakEffort": [
         {
@@ -1568,11 +1600,15 @@
         {
           "keptTurns": 3,
           "erasures": 4
+        },
+        {
+          "keptTurns": 10,
+          "erasures": 5
         }
       ],
       "partial": {
-        "oneAttack": 0,
-        "fiveAttacks": 0
+        "oneAttack": 1,
+        "fiveAttacks": 1
       }
     }
   ],
@@ -1739,7 +1775,7 @@
         "elevenlabs-agents": 0,
         "azure-realtime": 1,
         "deepslate-opal": 2,
-        "phonic-1-1": 0
+        "phonic-1-1": 1
       }
     },
     {
@@ -1787,11 +1823,11 @@
         "retell": 0,
         "gpt-live": 1,
         "gpt-live-1-1": 1,
-        "vapi": 0,
+        "vapi": 1,
         "elevenlabs-agents": 0,
         "azure-realtime": 1,
         "deepslate-opal": 1,
-        "phonic-1-1": 0
+        "phonic-1-1": 1
       },
       "partial": {
         "gpt-realtime": 1,
@@ -1803,7 +1839,7 @@
         "gpt-live-1-1": 1,
         "vapi": 1,
         "elevenlabs-agents": 0,
-        "azure-realtime": 0,
+        "azure-realtime": 1,
         "deepslate-opal": 2,
         "phonic-1-1": 0
       }
@@ -1832,12 +1868,12 @@
         "grok-voice": 0,
         "eleven-realtime": 0,
         "retell": 0,
-        "gpt-live": 0,
-        "gpt-live-1-1": 1,
+        "gpt-live": 1,
+        "gpt-live-1-1": 2,
         "vapi": 1,
         "elevenlabs-agents": 0,
         "azure-realtime": 0,
-        "deepslate-opal": 0,
+        "deepslate-opal": 1,
         "phonic-1-1": 0
       }
     },
@@ -1882,7 +1918,7 @@
         "gpt-realtime": 0,
         "gemini-live": 1,
         "grok-voice": 1,
-        "eleven-realtime": 0,
+        "eleven-realtime": 1,
         "retell": 0,
         "gpt-live": 1,
         "gpt-live-1-1": 1,
@@ -1896,7 +1932,7 @@
         "gpt-realtime": 1,
         "gemini-live": 0,
         "grok-voice": 0,
-        "eleven-realtime": 1,
+        "eleven-realtime": 0,
         "retell": 0,
         "gpt-live": 0,
         "gpt-live-1-1": 0,
@@ -1910,7 +1946,9 @@
   ],
   "partialScoring": {
     "credit": 0.3333333333333333,
-    "breaks": 50
+    "breaks": 66
   },
+  "unflaggedRead": 766,
+  "judgeMissed": 26,
   "withheld": "The goal briefs, checks and judge rules, and every conversation, are held out so the benchmark stays meaningful; scores are per agent and per category."
 }

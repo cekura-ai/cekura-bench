@@ -222,6 +222,10 @@ class TestPricingACall:
         price = price_call("zoom-voice-agent", {"call_seconds": 120, "usage_reports": 6,
                                                 "prompt_tokens": 2_400, "completion_tokens": 300})
         assert price.usd == pytest.approx(0.05) and price.publishable
+        # So does Fish, at $1.20 a session hour.
+        price = price_call("fish-realtime", {"call_seconds": 120, "usage_reports": 6,
+                                             "prompt_tokens": 54_920, "completion_tokens": 1_216})
+        assert price.usd == pytest.approx(0.04) and price.publishable
 
     def test_a_row_with_no_rate_yields_a_reason_not_a_zero(self):
         price = price_call("qwen-realtime", {"call_seconds": 60})

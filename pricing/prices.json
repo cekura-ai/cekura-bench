@@ -304,6 +304,25 @@
         "The Flex plan's rate, with no monthly fee; the Scale plan lists $0.064 a minute for $100 a month."
       ]
     },
+    "fish-realtime": {
+      "read_on": "2026-12-17",
+      "verified": true,
+      "source": "https://docs.fish.audio/developer-guide/models-pricing/pricing-and-rate-limits",
+      "components": [
+        {
+          "name": "realtime-1-mini",
+          "basis": "per_minute",
+          "measure": "call_seconds",
+          "rates": {
+            "minute": 0.02
+          }
+        }
+      ],
+      "unmetered": [
+        "Fish lists $1.20 per session hour, billed per second from the session's start to its close.",
+        "The service reports tokens on every reply, but Fish bills by session time, not tokens."
+      ]
+    },
     "azure-realtime": {
       "read_on": "2026-10-07",
       "verified": true,

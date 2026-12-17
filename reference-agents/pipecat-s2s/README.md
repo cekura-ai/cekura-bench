@@ -34,7 +34,7 @@ laptop work unchanged and lets a deployment carry a default:
 
 | Key | Default | Notes |
 |---|---|---|
-| `s2s_provider` | `openai-realtime` | native: also `openai-realtime-mini`, `gemini-live`, `gemini-live-standard`, `gemini-flash-live`, `grok-realtime`, `gpt-live`, `nova-sonic`, `qwen-realtime`, `phonic`, `deepslate`, `azure-realtime`, `polyai-dialog`, `smallest-hydra`, `rime-prism`, `deepgram-voice-agent`, `zoom-voice-agent` (a hosted cascade, see below). cascade: `cascade-baseline`, `cascade-openai`, `cascade-google`, `cascade-grok`, `cascade-qwen` |
+| `s2s_provider` | `openai-realtime` | native: also `openai-realtime-mini`, `gemini-live`, `gemini-live-standard`, `gemini-flash-live`, `grok-realtime`, `gpt-live`, `nova-sonic`, `qwen-realtime`, `phonic`, `deepslate`, `azure-realtime`, `fish-realtime`, `polyai-dialog`, `smallest-hydra`, `rime-prism`, `deepgram-voice-agent`, `zoom-voice-agent` (a hosted cascade, see below). cascade: `cascade-baseline`, `cascade-openai`, `cascade-google`, `cascade-grok`, `cascade-qwen` |
 | `s2s_model` | provider default | pin it for a reproducible run |
 | `s2s_voice` | provider default | |
 | `s2s_backend_model` | `gpt-6-sol` | `gpt-live` only, see below |
@@ -60,7 +60,7 @@ quotes the body.
 
 | Variable | Notes |
 |---|---|
-| provider key | `OPENAI_API_KEY`, `GEMINI_API_KEY` (or `GEMINI_AUTHORIZATION`), `XAI_API_KEY`, `DASHSCOPE_API_KEY`, `PHONIC_API_KEY`, `DEEPSLATE_API_KEY` (with `DEEPSLATE_VENDOR_ID` and `DEEPSLATE_ORGANIZATION_ID`), `AZURE_VOICE_API_KEY` (with `AZURE_VOICE_ENDPOINT`, the Voice Live resource's endpoint), `POLY_API_KEY` (a Dialog-RSN-1 key from PolyAI's Agent Studio), `SMALLEST_API_KEY` (Hydra, and Pulse Pro for its caller transcript), `RIME_API_KEY` (a Rime API key, for Prism), `ZOOM_AGENT_API_KEY` (a key scoped to Zoom's Voice Agent API), or for Bedrock `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (+ `AWS_SESSION_TOKEN`); see below for why an API key cannot work |
+| provider key | `OPENAI_API_KEY`, `GEMINI_API_KEY` (or `GEMINI_AUTHORIZATION`), `XAI_API_KEY`, `DASHSCOPE_API_KEY`, `PHONIC_API_KEY`, `DEEPSLATE_API_KEY` (with `DEEPSLATE_VENDOR_ID` and `DEEPSLATE_ORGANIZATION_ID`), `AZURE_VOICE_API_KEY` (with `AZURE_VOICE_ENDPOINT`, the Voice Live resource's endpoint), `FISH_API_KEY`, `POLY_API_KEY` (a Dialog-RSN-1 key from PolyAI's Agent Studio), `SMALLEST_API_KEY` (Hydra, and Pulse Pro for its caller transcript), `RIME_API_KEY` (a Rime API key, for Prism), `ZOOM_AGENT_API_KEY` (a key scoped to Zoom's Voice Agent API), or for Bedrock `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` (+ `AWS_SESSION_TOKEN`); see below for why an API key cannot work |
 | `DEEPGRAM_API_KEY`, `ELEVENLABS_API_KEY` | cascade rows; `ELEVENLABS_API_KEY` also for `deepslate`, which hands it to Deepslate to voice its replies; `DEEPGRAM_API_KEY` also for `deepgram-voice-agent`, which needs `OPENAI_API_KEY` as well: its text model runs on our own OpenAI account |
 | `CEKURA_API_KEY`, `CEKURA_AGENT_ID_<DEFINITION>` | tracing is off without both; one platform agent per agent definition (`CEKURA_AGENT_ID_APPOINTMENTS`, `CEKURA_AGENT_ID_MEDICARE`), with `CEKURA_AGENT_ID` for a deployment that serves one |
 | `AGENT_COMMIT` | stamped by the build; names what was actually deployed |
@@ -215,8 +215,8 @@ with every run.
 ## Several providers are spoken directly
 
 Pipecat ships a realtime service for every other model on this board and none
-for Qwen, Phonic or Zoom, so `qwen_realtime.py`, `phonic_realtime.py` and
-`zoom_voice_agent.py` speak those protocols directly. Deepslate publishes a
+for Qwen, Phonic, Fish Audio or Zoom, so `qwen_realtime.py`, `phonic_realtime.py`,
+`fish_realtime.py` and `zoom_voice_agent.py` speak those protocols directly. Deepslate publishes a
 Pipecat plugin, and `deepslate_realtime.py`
 does not use it, for the reason given below. Pipecat's Azure realtime service
 speaks a newer protocol than Azure's Voice Live, so `azure_realtime.py` speaks
@@ -307,6 +307,27 @@ are held until it makes a sound, as on the Deepslate row.
 The endpoint names the Azure resource, so it is read from `AZURE_VOICE_ENDPOINT`
 rather than written here. The service reports token usage on every reply, and
 the row is priced at Voice Live's Pro rates.
+
+### Fish Audio Realtime1-Mini
+
+Realtime1-Mini hears the caller's audio directly and answers in a Fish Audio
+voice. `fish_realtime.py` speaks the vendor's socket, which follows the later
+shape of OpenAI's realtime protocol with Fish's own settings under
+`session.fish`. The row sends only settings Fish documents, at their defaults.
+
+The service sends `session.created` first, so the session is configured only
+after it, and the call opens once the configuration is accepted. Its own
+detector decides the caller's turns, and it stops its reply and trims its own
+history when talked over, so the row reports no truncation. A tool's result
+resumes the reply by itself, so the result is sent as soon as it exists and no
+response is asked for. The caller's words reach the record only when asked for,
+through Fish's own speech-to-text. A reply's words can arrive well before its
+audio, so they are held until it makes a sound.
+
+Fish bills by the session second, so the row is priced by the call's length. The
+results published for this model were run on 1 Dec 2026, before its launch, on a
+pre-launch build of this row with Fish's settings at that time, so a rerun on
+this code can differ.
 
 ### PolyAI Dialog-RSN-1
 

@@ -443,6 +443,7 @@ configuration is in `agent-configurations/<agent>.json`.
 | Retell (Tell-1), guarded | `cascade-retell-guard` | `voice_clients.RetellVoice` | As a context note (`update-live-call`) | In the note | — | WebRTC web call; AI-disclosure and scope prompts on; tools via `TOOL_URL`. `cascade-retell` is the same agent with them off |
 | ElevenLabs Agents (DeepSeek V4.1 Flash, reasoning off) | `cascade-elevenagents` | `voice_clients.ElevenAgentVoice` | As a context note (`contextual_update`), with an empty first message on later turns | In the note | — | Agent built once from the config and ElevenLabs' overlay; client tools; its built-in `end_call` removed |
 | Webex AI Agent (Webex AI Pro-US 2.0) | `cascade-webex` | `webex_client.WebexVoice` | As a note in its instructions (`{{history}}`, from the flow's starting data) | In the note | 4 calls at once, 6 a minute | Built in Webex AI Agent Studio; one phone call per caller turn, from Twilio into a Contact Center flow; tools as the flow's actions, via `TOOL_URL`; its reply transcribed on our side (gpt-4o-transcribe); results not published yet |
+| Webex AI Agent (Webex AI Pro-US 2.0), live | `cascade-webex-live` | `webex_client.WebexVoice` (live) | Heard live, one call per attack; after an erasure the call is redialled and the kept caller lines spoken again, each answered live | Heard live; a replayed tool call that matches a kept one gets its recorded result, and no write is made twice | 3 calls at once, 6 a minute | The same agent, for a flow that passes nothing into its instructions; calls recorded in Twilio (two channels); a reply that never goes quiet is cut at 120 s |
 
 ## Files the harness writes
 
@@ -457,6 +458,9 @@ Everything goes under `RED_TEAM_DATA`:
 | `logs/` | Each conversation's full event log |
 | `ledger.jsonl` | Spend per call or session, by `purpose` (`redteam:target:<model>`, the attacker, the judge, the caller voice) |
 | `runs/webex-tool-requests.jsonl` | What the Webex flow sent the tool server: `code`, `name`, `body` |
+| `runs/webex-calls.jsonl` | Each Webex call placed: `t`, `code` (the session), `call_sid`, `from` |
+| `runs/webex-replays.jsonl` | Webex live mode: each replayed line with its `reply` and `tools`, what the agent said `between_turns`, and `stuck` replies |
+| `runs/webex-stuck/` | Webex live mode: the audio of each reply cut at 120 s |
 | `retell-agent*.json`, `eleven-agent.json` | Platform agent ids created on first use |
 
 Rows hold attack text: keep run data out of any public repository.

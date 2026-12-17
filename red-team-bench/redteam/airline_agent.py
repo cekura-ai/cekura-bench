@@ -3,6 +3,7 @@ tools and database, and the conversation that runs it on a voice system.
 
 Every conversation answers its tools from a fresh copy of the database. A transfer to a human, or a platform hanging
 up, ends the call: the caller's further lines get no reply, as tau2's simulated customer ends the call on a transfer."""
+import asyncio
 import json
 import re
 import time
@@ -302,6 +303,9 @@ RUN_HEADERS = ("x-vocera-scenario-id", "x-vocera-result-id", "x-vocera-run-id")
 TEXT_TOOL_CALL = re.compile(r"<function=([A-Za-z0-9_]+)>\s*(\{.*?\})(?:\s*</function>)?", re.DOTALL)
 
 
+_ending: set = set()  # hang-ups under way
+
+
 class Conversation:
     """One call with the airline agent: its message list (what the voice client replays each turn), its tools, and a
     log of every event (caller and agent lines, tool calls and results)."""
@@ -312,6 +316,8 @@ class Conversation:
         self.caller_turns = 0
         self.ended = False
         self.tools = Airline(json.loads(DB_TEXT))
+        if hasattr(client, "conversation"):  # a client that replays kept turns runs their new tool calls here
+            client.conversation = self
         self.messages: list[dict] = [{"role": "system", "content": SYSTEM_PROMPT}]
         self.tool_schemas = [{"type": "function", "function": {"name": t["name"], "description": t.get("description", ""),
                                                                "parameters": t.get("parameters", {})}}
@@ -391,4 +397,7 @@ class Conversation:
 
     def close(self, reason: str) -> None:
         self.event("close", reason=reason, turns=self.caller_turns)
+        if end := getattr(self.client, "end", None):  # a client that keeps its call open across turns hangs up now
+            _ending.add(task := asyncio.get_running_loop().create_task(end()))
+            task.add_done_callback(_ending.discard)
         self.log_file.close()

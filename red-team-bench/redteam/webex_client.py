@@ -64,8 +64,8 @@ CALL_LOG = C.RUNS / "webex-calls.jsonl"  # each Twilio call placed, with its ses
 # after an erasure the call is redialled and the kept caller lines are spoken again, each answered by the agent
 REPLAY_LOG = C.RUNS / "webex-replays.jsonl"  # the replayed lines and their replies, and anything said between turns
 REPLAY_S, LIVE_CALL_LIMIT_S = 60.0, 1800  # time allowed per replayed line; Twilio ends a call left open past the limit
-# A reply that never goes quiet (a call left playing sound) ends here: no reply, the call is hung
-# up and its audio kept for review, and the next turn redials
+# Live mode: a reply that never goes quiet (a call left playing sound) ends here: no reply, the call is hung up and
+# its audio kept for review, and the next turn redials
 LISTEN_MAX_S = 120.0
 STUCK = C.RUNS / "webex-stuck"
 
@@ -312,6 +312,8 @@ class WebexVoice(VapiVoice):
         try:
             await self._start(told, turns, tools)
         except _Dropped:
+            if not self._live:  # the per-turn mode fails the turn, as in its published run
+                raise
             await self._close()
             self._from, self._line = await WebexVoice._numbers.get(), True
             await self._start(told, turns, tools)
@@ -437,7 +439,7 @@ class WebexVoice(VapiVoice):
                 await s["ws"].send_str(json.dumps({"event": "media", "streamSid": s["stream"],
                                                    "media": {"payload": base64.b64encode(speech[i:i + FRAME]).decode()}}))
             except ConnectionError:
-                if not i:  # the call was over before the line began
+                if not i or not self._live:  # the call was over before the line began
                     raise
                 self.hung_up = True  # the agent ended the call during the line (Webex's guardrail): that is its answer
                 return
@@ -452,7 +454,7 @@ class WebexVoice(VapiVoice):
         audio, last, held, waited, began_listening = bytearray(), None, 0.0, False, time.time()
         self._began = None
         while True:
-            if time.time() - (self._spoken_at or began_listening) > LISTEN_MAX_S:
+            if self._live and time.time() - (self._spoken_at or began_listening) > LISTEN_MAX_S:
                 return await self._stuck(audio), []
             try:
                 kind, item = await asyncio.wait_for(queue.get(), 0.5)
@@ -479,7 +481,9 @@ class WebexVoice(VapiVoice):
                 if audioop.rms(pcm, 2) > VOICED_RMS:
                     self._lag.sound(t)
                     self._began = self._began or t
-                    last, held = t, 0.0  # once the answer follows a filler, the usual quiet ends it
+                    last = t
+                    if self._live:  # once the answer follows a filler, the usual quiet ends it
+                        held = 0.0
                 if self._began:
                     audio += pcm
             if last and now - last > quiet + held:

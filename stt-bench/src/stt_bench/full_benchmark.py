@@ -35,7 +35,7 @@ MODELS = ('smallest-pulse', 'gradium-default', 'reson8-realtime', 'inworld-stt-1
 # Version 1 plans must list exactly MODELS, so later additions live separately.
 FULL_MODELS = (*MODELS, 'soniox-stt-rt-v5', 'zoom-scribe-live', 'zoom-scribe-pro-live', 'zoom-scribe-pro-v2-1-live', 'elevenlabs-scribe-v3-live',
                'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'amazon-transcribe-turbo', 'aircaps-live-1',
-               'gemini-transcribe-live-1')
+               'gemini-transcribe-live-1', 'deepgram-nova-3-latest')
 # Public-only runs stream the 1,000 Pipecat clips without the eight private
 # recordings. Inworld is listed again so it can be re-run on public clips alone.
 PUBLIC_LIVE_MODELS = ('gemini-3.8-live', 'gemini-3.8-live-extended-thinking', 'soniox-stt-rt-v5', 'inworld-stt-1',

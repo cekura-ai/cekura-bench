@@ -1,0 +1,19 @@
+{
+  "provider": "deepgram",
+  "interface": "batch",
+  "model_id": "deepgram-nova-3-latest-batch",
+  "endpoint": "https://api.deepgram.com/v1/listen",
+  "token_env": "DEEPGRAM_API_KEY",
+  "model": "nova-3",
+  "requested_version": "latest",
+  "version": "2026-12-10.24791",
+  "expected_model_uuid": "058450e4-8111-486c-9a37-2fa6fd7b145a",
+  "model_catalog_source": "https://api.deepgram.com/v1/models",
+  "resolved_on": "2026-12-12",
+  "language": "en-US",
+  "query": {"punctuate": true, "smart_format": false},
+  "request_timeout_seconds": 600,
+  "retry_wait_seconds": 5,
+  "workers": 8,
+  "segmentation": "whole"
+}

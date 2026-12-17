@@ -19,7 +19,7 @@ from .full_benchmark import classify
 
 MANIFEST=os.environ.get('STT_TURN_MANIFEST','datasets/private-turns-v1/automatic-v1/manifest.json')  # STT_TURN_MANIFEST selects a frozen noise-condition turn set
 # Profiles added after the original 23 run only when a plan names them.
-OPT_IN=frozenset({'assemblyai-universal-3-6-pro-min-latency','assemblyai-stt-3-7-realtime-agent-min-latency','zoom-scribe-live','zoom-scribe-pro-live','zoom-scribe-pro-v2-1-live','elevenlabs-scribe-v3-live','murf-finch-global','mistral-voxtral-realtime-3','rime-stt','amazon-transcribe-turbo','aircaps-live-1','gemini-transcribe-live-1'})
+OPT_IN=frozenset({'assemblyai-universal-3-6-pro-min-latency','assemblyai-stt-3-7-realtime-agent-min-latency','zoom-scribe-live','zoom-scribe-pro-live','zoom-scribe-pro-v2-1-live','elevenlabs-scribe-v3-live','murf-finch-global','mistral-voxtral-realtime-3','rime-stt','amazon-transcribe-turbo','aircaps-live-1','gemini-transcribe-live-1','deepgram-nova-3-latest'})
 
 
 def prepare(root,models=None,assemblyai_starts_per_minute=5):
@@ -71,6 +71,13 @@ def prepare(root,models=None,assemblyai_starts_per_minute=5):
         authorization=('User explicitly authorized all remaining models on the automatic turn dataset in Vercel; Gemini 3.8 excluded.' if not models
             else 'User explicitly authorized '+', '.join(models)+' on the automatic turn dataset in Vercel.'),
         counts=m['counts'],hashes={str(p):sha256(p) for p in files})
+    only=[c for c in os.environ.get('STT_TURN_ONLY_CLIPS','').split(',') if c]  # repeat named turns only (a new root, same frozen manifest)
+    if only:
+        require(all(c in plan['clip_ids'] for c in only),'Unknown clip id')
+        # the runner refuses non-smoke turns before the model's frozen smoke turns pass: keep them as the gate
+        keep=list(dict.fromkeys([*plan['smoke_ids'],*only]));plan['clip_ids']=keep;plan['planned_sessions']=len(configs)*len(keep)
+        plan['durations']={c:plan['durations'][c] for c in keep};plan['audio_seconds_per_model']=sum(plan['durations'].values())
+        plan['authorization']='User explicitly authorized a repeat of named turns on Vercel.'
     if os.environ.get('STT_TURN_SMOKE_POLICY'): plan['smoke_policy']=os.environ['STT_TURN_SMOKE_POLICY']  # optional smoke policy override for condition runs
     write_json(root/'plan.json',plan)
     with tarfile.open(root/'input.tar.gz','w:gz',compresslevel=1) as archive:

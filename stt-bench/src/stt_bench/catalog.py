@@ -11,6 +11,7 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'reson8-realtime',
     'gradium-default',
     'deepgram-nova-3',
+    'deepgram-nova-3-latest',
     'deepgram-nova-2',
     'deepgram-flux-en',
     'deepgram-flux-multilingual',

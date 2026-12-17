@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {parseArgs} from 'node:util';
 import {setTimeout as delay} from 'node:timers/promises';
 import {codeFiles} from './setup_vercel_chirp.mjs';
-import {upload,digestFile,dispatchOnce} from './vercel_models.mjs';
+import {upload,digestFile,dispatchOnce, SNAPSHOT_RETENTION} from './vercel_models.mjs';
 import {waitForCompletion} from './vercel_command_wait.mjs';
 
 async function main(){
@@ -100,7 +100,7 @@ async function main(){
    if(sb.status!=='stopped')throw new Error('Recovery target is not stopped');
    await sb.update({networkPolicy:'deny-all'});await sb.resume();
    state.recoveryFrom=baseRoot;
-  }else sb=await Sandbox.create({...account,name,source:{type:'snapshot',snapshotId:prepared.snapshotId},region:'iad1',resources:{vcpus:2},timeout:28800000,persistent:true,ports:[],env:{},networkPolicy:'deny-all'});
+  }else sb=await Sandbox.create({...account,name,source:{type:'snapshot',snapshotId:prepared.snapshotId},region:'iad1',resources:{vcpus:2},timeout:28800000,persistent:true,keepLastSnapshots:SNAPSHOT_RETENTION,ports:[],env:{},networkPolicy:'deny-all'});
   state.sandboxId=sb.sandboxId;state.status='uploading';await save();
   if(sb.region!=='iad1'||sb.vcpus!==2||sb.memory!==4096)throw new Error('Unexpected sandbox resources');
   for(let i=0;i<payload.length;i+=30)await sb.writeFiles(payload.slice(i,i+30));

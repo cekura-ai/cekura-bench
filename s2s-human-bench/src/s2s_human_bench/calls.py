@@ -10,6 +10,11 @@ decided from its tool calls (``tasks.py``). The verdict comes from the task file
 given, else from the platform's task metric (``metrics.task`` in the config, ``task_metric.py``)
 when the run carries it. Runs with neither use the share of the scenario's expected-outcome
 lines met (✅ against ❌; 🟡, not reached, is left out).
+
+A platform-only row (``platformOnly`` in the config) is scored only from the verdicts the platform saved: ``bench.py``
+loads it without the task file, entity file and agent logs, and with ``platform_only`` a call with a verdict from the
+override script, a configured metric without a result or no task verdict stops the export instead of being filled in
+locally.
 """
 
 from __future__ import annotations
@@ -24,6 +29,11 @@ from s2s_human_bench.entities import EntityFileError, agent_text, agent_text_fro
 from s2s_human_bench.tasks import TaskFileError, task_verdict
 
 MET, MISSED = "✅", "❌"
+OVERRIDE_MARK = "rescored"  # set on a metric result by the private override script when it replaces the platform's verdict
+
+
+class PlatformOnlyError(SystemExit):
+    """A platform-only row has a call that the platform's saved verdicts cannot score; nothing was written."""
 
 
 @dataclass
@@ -56,6 +66,12 @@ def _read(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _passed(result: dict[str, Any]) -> bool | None:
+    """A binary metric's verdict, or None without one. Exports store it as true/false or, from newer exports, 5/0."""
+    score = result.get("score")
+    return None if score is None else bool(score)
+
+
 def verdict(skill: Skill, result: dict[str, Any]) -> bool | None:
     """True / False, or None when the skill was not reached or does not apply."""
     score = result.get("score")
@@ -68,7 +84,7 @@ def verdict(skill: Skill, result: dict[str, Any]) -> bool | None:
         return False
     if skill.verdict == "count":
         return None if score is None else score == 0
-    return None if score is None else bool(score)
+    return _passed(result)
 
 
 def outcome_share(lines: list[str]) -> float | None:
@@ -115,9 +131,24 @@ def _went_quiet(agent: list[dict[str, Any]], caller: list[dict[str, Any]], limit
     return False
 
 
-def load_call(cfg: Config, call_json: Path) -> Call:
+def _platform_only_problem(cfg: Config, results: dict[int, dict[str, Any]]) -> str | None:
+    """Why the platform's saved verdicts alone cannot score this call, or None when they can."""
+    overridden = sorted(i for i, r in results.items() if OVERRIDE_MARK in r)
+    if overridden:
+        return f"the override script replaced the verdicts of metrics {overridden}"
+    missing = sorted(({s.metric for s in cfg.skills} | set(cfg["metrics"].values())) - set(results))
+    if missing:
+        return f"metrics {missing} have no result; rescore the run with the locked metrics"
+    if "task" in cfg["metrics"] and _passed(results[cfg["metrics"]["task"]]) is None:
+        return "the task metric gave no verdict; rescore the call"
+    return None
+
+
+def load_call(cfg: Config, call_json: Path, *, platform_only: bool = False) -> Call:
     meta = _read(call_json)
     results = {r["id"]: r for r in _read(call_json.with_name("metrics.json"))["results"]}
+    if platform_only and (problem := _platform_only_problem(cfg, results)):
+        raise PlatformOnlyError(f"{call_json.parent}: platform-only row, but {problem}")
     transcript = _read(call_json.with_name("transcript.json"))
     lines = _read(call_json.with_name("expected_outcome.json")).get("explanation") or []
     inputs, metric_ids = cfg["inputs"], cfg["metrics"]
@@ -137,14 +168,14 @@ def load_call(cfg: Config, call_json: Path) -> Call:
             raise EntityFileError(f"entity file has no detail for {meta['code']}, which the platform scored for skill {skill}")
         else:
             explanations.pop(skill, None)
-    platform_task = results.get(metric_ids["task"], {}).get("score") if "task" in metric_ids else None
+    platform_task = _passed(results.get(metric_ids["task"], {})) if "task" in metric_ids else None
     if cfg.tasks is not None:
         if meta["code"] not in cfg.tasks:
             raise TaskFileError(f"task file has no task for {meta['code']}")
         task_done, _ = task_verdict(cfg.tasks[meta["code"]], transcript)
         outcome: float | None = 100.0 if task_done else 0.0
         outcome_from = "tasks"
-    elif isinstance(platform_task, bool):  # the same checker, run on the platform as a metric (task_metric.py)
+    elif platform_task is not None:  # the same checker, run on the platform as a metric (task_metric.py)
         task_done = platform_task
         outcome = 100.0 if task_done else 0.0
         outcome_from = "metric"
@@ -178,7 +209,7 @@ def load_call(cfg: Config, call_json: Path) -> Call:
         spoke=bool(agent),
         replies=len(agent),
         words=sum(len((a.get("content") or "").split()) for a in agent),
-        unhealthy=any(health in (r.get("name") or "") and r.get("score") is False for r in results.values()),
+        unhealthy=any(health in (r.get("name") or "") and _passed(r) is False for r in results.values()),
         tested=[s.id for s in site if verdicts[s.id] is not None],
         misses=[s.id for s in site if verdicts[s.id] is False],
     )
@@ -188,12 +219,14 @@ def call_files(run: Path) -> list[Path]:
     return sorted(run.glob("calls/*/*/call.json"))
 
 
-def load_run(cfg: Config, run: Path, exclude_unhealthy: bool = False) -> dict[str, Call]:
-    """A run's calls by scenario code, in code order. With ``exclude_unhealthy``, calls whose
-    simulation-health check failed (our setup broke, not the model) are left out."""
+def load_run(cfg: Config, run: Path, exclude_unhealthy: bool = False, *, platform_only: bool = False, codes: tuple[str, ...] | None = None) -> dict[str, Call]:
+    """A run's calls by scenario code, in code order; with ``codes``, only those scenarios. With ``exclude_unhealthy``,
+    calls whose simulation-health check failed (our setup broke, not the model) are left out."""
     calls = {}
     for path in call_files(run):
-        call = load_call(cfg, path)
+        if codes is not None and path.parent.parent.name not in codes:  # calls/<code>/<call id>/call.json
+            continue
+        call = load_call(cfg, path, platform_only=platform_only)
         if exclude_unhealthy and call.unhealthy:
             continue
         calls[call.code] = call

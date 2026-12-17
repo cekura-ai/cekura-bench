@@ -82,6 +82,10 @@ def build(
     entries = load_bench(cfg, runs, exclude_unhealthy)
     if not entries:
         raise ExportError(f"{runs}: no model has {cfg['inputs']['minRuns']} usable runs")
+    if platform := [e.model.key for e in entries if e.model.platform_only]:
+        if exclude_unhealthy:
+            raise ExportError(f"--exclude-unhealthy leaves out unhealthy calls, but platform-only rows re-run them instead: {', '.join(platform)}")
+        print(f"platform-only rows: {', '.join(platform)}", file=sys.stderr)
     if gap := task_metric_gap(cfg, entries):
         print(gap, file=sys.stderr)
     if summary := entity_summary(cfg, entries):
@@ -121,7 +125,7 @@ def entity_summary(cfg: Config, entries: list[Entry]) -> str | None:
     if cfg.entities is None:
         return None
     skill = cfg.entities.skill
-    hows = [c.explanations.get(skill, "") for e in entries for c in e.calls if cfg.entities.details.get(c.code)]
+    hows = [c.explanations.get(skill, "") for e in entries if not e.model.platform_only for c in e.calls if cfg.entities.details.get(c.code)]
     ways = Counter(h.split(":", 1)[0].split(";", 1)[0] for h in hows)
     return (
         f"skill {skill} from the entity file: {len(hows)} calls, "
@@ -171,8 +175,10 @@ def run_site_export(args: Any) -> int:
     models = docs["skills"]["models"]
     print(f"{len(models)} models, {docs['skills']['callSummary']['total']} scenarios -> {args.out}")
     if cfg.tasks is not None:
-        overall = [r for r in docs["benchmark"]["results"] if r["suite"] == "all"]
-        print(f"  main task done on {sum(r['taskPass'] for r in overall)} of {sum(r['runs'] for r in overall)} calls (task file {args.tasks})")
+        platform = {m.site_id for m in cfg.models if m.platform_only}  # scored from the task metric, not the file
+        overall = [r for r in docs["benchmark"]["results"] if r["suite"] == "all" and r["model"] not in platform]
+        left_out = "; platform-only rows not counted" if platform else ""
+        print(f"  main task done on {sum(r['taskPass'] for r in overall)} of {sum(r['runs'] for r in overall)} calls (task file {args.tasks}{left_out})")
     for row in docs["skills"]["elo"]:
         print(f"  {row['model']:<24} elo {row['elo']}  score {row['score']}")
     return 0

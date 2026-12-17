@@ -1,5 +1,5 @@
 """Provider registry used by capture, replay and readiness checks."""
-from . import deepgram, provider_protocol, chirp, trial_providers, gradium, reson8, zoom, assemblyai, assemblyai_min_latency, speechmatics_agent, murf, mistral, rime, fish
+from . import deepgram, provider_protocol, chirp, trial_providers, gradium, reson8, zoom, aircaps, amazon, assemblyai, assemblyai_min_latency, speechmatics_agent, murf, mistral, rime, fish
 from .credentials import credential
 from .streaming import transmitted_silence_frames
 from . import gemini_live
@@ -11,16 +11,18 @@ MODELS = {
     'fish': {'transcribe-stream-2'},
     'zoom': {'zoom-asr-en-v1', 'zoom-scribe-en', 'zoom-scribe-en-pro', 'zoom-scribe-en-pro-v2.1'},
     'gradium': {'default'},
+    'aircaps': {'aircaps-live-1'},
     **trial_providers.MODELS,
     'deepgram': {'nova-2', 'nova-3', 'flux-general-en', 'flux-general-multi'},
     'openai': {'gpt-realtime-whisper', 'gpt-4o-transcribe', 'gpt-4o-mini-transcribe'},
-    'gemini': {'gemini-3.5-transcribe-live', *gemini_live.MODELS},
+    'gemini': {'gemini-3.5-transcribe-live', 'gemini-transcribe-live-1', *gemini_live.MODELS},
     'elevenlabs': {'scribe_v2_realtime', 'scribe_v3_live'},
     'speechmatics': {'standard', 'enhanced', 'linden-1'},
     'cartesia': {'ink-2'},
     'murf': {'finch_global_1.0'},
     'mistral': {'voxtral-mini-transcribe-realtime-3-0'},
     'google': {'chirp_2', 'chirp_3'},
+    'amazon': {'transcribe-turbo'},
 }
 ENDPOINTS = {
     'assemblyai': {'wss://streaming.assemblyai.com/v3/ws'},
@@ -28,6 +30,7 @@ ENDPOINTS = {
     'rime': {'wss://stt.api.rime.ai/ws'},
     'fish': {fish.ENDPOINT},
     'zoom': {zoom.ENDPOINT},
+    'aircaps': {aircaps.ENDPOINT},
     'gradium': {'wss://api.gradium.ai/api/speech/asr'},
     **trial_providers.ENDPOINTS,
     'deepgram': {'wss://api.deepgram.com/v1/listen', 'wss://api.deepgram.com/v2/listen'},
@@ -39,6 +42,7 @@ ENDPOINTS = {
     'murf': {'wss://us-east.api.murf.ai/v1/transcription/stream-input'},
     'mistral': set(mistral.ENDPOINTS.values()),
     'google': {'https://us-speech.googleapis.com', 'https://us-central1-speech.googleapis.com'},
+    'amazon': {amazon.ENDPOINT},
 }
 
 
@@ -72,6 +76,10 @@ def validate(config):
         fish.validate(config)
     if p == 'zoom':
         zoom.validate(config)
+    if p == 'aircaps':
+        aircaps.validate(config)
+    if p == 'amazon':
+        amazon.validate(config)
     if p == 'murf':
         murf.validate(config)
     if p == 'mistral':
@@ -108,6 +116,8 @@ async def transcribe(pcm, speech_frames, config, key, log):
                else rime if config['provider'] == 'rime'
                else fish if config['provider'] == 'fish'
                else zoom if config['provider'] == 'zoom'
+               else aircaps if config['provider'] == 'aircaps'
+               else amazon if config['provider'] == 'amazon'
                else murf if config['provider'] == 'murf'
                else mistral if config['provider'] == 'mistral'
                else trial_providers if config['provider'] in trial_providers.MODELS else provider_protocol)
@@ -133,6 +143,10 @@ def reduce_events(events, config):
         return fish.replay(events, config)[1]
     if config['provider'] == 'zoom':
         return zoom.replay(events, config)[1]
+    if config['provider'] == 'aircaps':
+        return aircaps.replay(events, config)[1]
+    if config['provider'] == 'amazon':
+        return amazon.replay(events, config)[1]
     if config['provider'] == 'murf':
         return murf.replay(events, config)[1]
     if config['provider'] == 'mistral':
@@ -164,6 +178,10 @@ def transcript_at(events, cutoff, config=None):
         return fish.replay(events, config, cutoff)[0]
     if config['provider'] == 'zoom':
         return zoom.replay(events, config, cutoff)[0]
+    if config['provider'] == 'aircaps':
+        return aircaps.replay(events, config, cutoff)[0]
+    if config['provider'] == 'amazon':
+        return amazon.replay(events, config, cutoff)[0]
     if config['provider'] == 'murf':
         return murf.replay(events, config, cutoff)[0]
     if config['provider'] == 'mistral':

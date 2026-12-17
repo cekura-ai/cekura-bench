@@ -18,6 +18,7 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'openai-gpt-4o-transcribe',
     'openai-gpt-4o-mini-transcribe',
     'gemini-3.5-transcribe-live',
+    'gemini-transcribe-live-1',
     'gemini-3.8-live',
     'gemini-3.8-live-extended-thinking',
     'elevenlabs-scribe-v2-realtime',
@@ -38,6 +39,8 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'murf-finch-global',
     'mistral-voxtral-realtime-3',
     'rime-stt',
+    'amazon-transcribe-turbo',
+    'aircaps-live-1',
     'fish-transcribe-stream-2',
 )}
 BLOCKED_MODELS = {}

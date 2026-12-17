@@ -5,13 +5,15 @@ from dataclasses import replace
 
 import pytest
 
-from conftest import BAD, config_dict, write_call, write_run
+from conftest import BAD, GOOD, config_dict, write_call, write_run
 from s2s_human_bench import rating
 from s2s_human_bench.bench import family_means, load_bench, pass_all, scenario_scores
-from s2s_human_bench.calls import Call, call_score, family_scores, load_call, model_runs, swap_runs, usable_run, verdict
+from s2s_human_bench.calls import Call, PlatformOnlyError, call_score, family_scores, load_call, model_runs, swap_runs, usable_run, verdict
 from s2s_human_bench.config import ConfigError, load_config, site_order
+from s2s_human_bench.entities import EntityFile
 from s2s_human_bench.languages import group_scenarios
 from s2s_human_bench.s2s import suite_runs
+from s2s_human_bench.tasks import TaskFileError
 
 # ---- call score ------------------------------------------------------------------
 
@@ -72,6 +74,16 @@ def test_load_call(cfg, tmp_path):
     assert call.score == pytest.approx((100 + 25) / 2)
     assert call.tested == ["1.1", "2.2"] and call.misses == ["2.2"]
     assert call.seconds == 90 and call.latency_ms == 1200 and call.spoke
+
+
+@pytest.mark.parametrize(("score", "done"), [(5, True), (0, False), (True, True), (False, False)])  # newer exports store 5/0
+def test_task_and_health_verdicts_read_both_export_shapes(cfg, tmp_path, score, done):
+    cfg.raw["metrics"]["task"] = 950
+    cfg.raw["inputs"]["healthCheckName"] = "m960"  # write_call names each result m<id>
+    write_call(tmp_path / "r", "B01", {**GOOD, 950: score, 960: score}, ["❌ missed"])
+    call = load_call(cfg, tmp_path / "r" / "calls" / "B01" / "1" / "call.json")
+    assert call.outcome_from == "metric" and call.task_done is done and call.outcome == (100.0 if done else 0.0)
+    assert call.unhealthy is not done
 
 
 # ---- ratings ---------------------------------------------------------------------
@@ -177,6 +189,66 @@ def test_scenario_swap_config_takes_one_or_several_agents(tmp_path):
     path.write_text(json.dumps(raw))
     with pytest.raises(ConfigError):
         load_config(path)
+
+
+# ---- platform-only rows ----------------------------------------------------------
+
+
+def mark_rescored(call_dir, metric):
+    """Mark a verdict the way the private override script does when it replaces it."""
+    path = call_dir / "metrics.json"
+    doc = json.loads(path.read_text())
+    next(r for r in doc["results"] if r["id"] == metric)["rescored"] = "2026-11-25"
+    path.write_text(json.dumps(doc))
+
+
+def test_platform_only_row_ignores_the_local_scoring_files(tmp_path):
+    raw = config_dict()
+    raw["models"][0]["platformOnly"] = True
+    (tmp_path / "c.json").write_text(json.dumps(raw))
+    cfg = load_config(tmp_path / "c.json")
+    assert cfg.models[0].platform_only and not cfg.models[1].platform_only
+    for name in ("run_a1_r1", "run_a1_r2"):
+        write_run(tmp_path / name, {})
+    cfg.tasks = {}  # a task file without these scenarios: a row that reads it stops the export
+    cfg.entities = EntityFile("1.1", dict.fromkeys(("B01", "B02", "C01", "C02"), {"kind": "digits", "true": "1234", "keys": "account", "cue": "account"}))
+    (alpha,) = load_bench(cfg, tmp_path)
+    assert all(c.verdicts["1.1"] is True for c in alpha.calls)  # the platform's saved verdicts
+    cfg.models[0] = replace(cfg.models[0], platform_only=False)
+    with pytest.raises(TaskFileError):
+        load_bench(cfg, tmp_path)
+    cfg.tasks = None
+    assert all(c.verdicts["1.1"] is None for c in load_bench(cfg, tmp_path)[0].calls)  # the entity file decides: the detail never came up
+
+
+def test_platform_only_row_refuses_verdicts_the_platform_did_not_save(cfg, tmp_path):
+    cfg.raw["metrics"]["task"] = 903
+    run, scores = tmp_path / "r", {**GOOD, 903: 5}
+    path = run / "calls" / "B01" / "1" / "call.json"
+    write_call(run, "B01", scores, ["✅ done"])
+    call = load_call(cfg, path, platform_only=True)
+    assert call.task_done and call.outcome_from == "metric"
+    mark_rescored(path.parent, 102)
+    with pytest.raises(PlatformOnlyError, match=r"override script replaced the verdicts of metrics \[102\]"):
+        load_call(cfg, path, platform_only=True)
+    assert load_call(cfg, path).verdicts["1.2"] is True  # the frozen board's rows keep their overrides
+    write_call(run, "B01", {k: v for k, v in scores.items() if k != 202}, ["✅ done"])  # a metric left out of the rescore
+    with pytest.raises(PlatformOnlyError, match=r"metrics \[202\] have no result"):
+        load_call(cfg, path, platform_only=True)
+    write_call(run, "B01", {**scores, 903: None}, ["✅ done"])
+    with pytest.raises(PlatformOnlyError, match="task metric gave no verdict"):
+        load_call(cfg, path, platform_only=True)
+
+
+def test_platform_only_row_checks_only_the_calls_it_uses(cfg, tmp_path):
+    for name in ("run_a1_r1", "run_a1_r2", "run_a2_r1", "run_a2_r2"):
+        write_run(tmp_path / name, {})
+    cfg.models[0] = replace(cfg.models[0], platform_only=True, swaps=((2, ("C02",)),))
+    mark_rescored(tmp_path / "run_a2_r1" / "calls" / "B01" / "1", 101)  # a scenario alpha does not take from agent 2
+    assert [e.model.key for e in load_bench(cfg, tmp_path)] == ["alpha", "beta"]
+    mark_rescored(tmp_path / "run_a2_r1" / "calls" / "C02" / "1", 101)  # the scenario it takes
+    with pytest.raises(PlatformOnlyError, match="run_a2_r1/calls/C02"):
+        load_bench(cfg, tmp_path)
 
 
 # ---- splits ----------------------------------------------------------------------

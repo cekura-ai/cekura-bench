@@ -14,12 +14,13 @@ from .providers import reduce_events
 from .streaming import pacing_metrics, read_events
 
 NORMALIZER = EnglishTextNormalizer()
-SCORING_VERSION = 'english-wer-v3-backchannels'
+SCORING_VERSION = 'english-wer-v4-ok-miles'
 NORMALIZATION = {'package': 'whisper-normalizer==0.1.12', 'class': 'EnglishTextNormalizer',
                  'scorer': 'jiwer==4.0.0', 'version': SCORING_VERSION,
                  'preprocess': 'Drop every spelling of a backchannel (uh-huh, mm-hmm, mhm, mm-hm, hm, ...) on both '
                                'sides; keep uh-uh (no) as one word',
-                 'postprocess': 'Remove Unicode punctuation-only whitespace tokens on both sides'}
+                 'postprocess': 'Remove Unicode punctuation-only whitespace tokens on both sides; read "ok" as "okay", '
+                                'and "mi" as "miles" right after a number'}
 
 # The normalizer deletes the tokens hmm, mm, mhm, mmm, uh and um, so "mm-hmm" vanishes but "uh-huh" leaves "huh",
 # "mm-hm" leaves "hm", and "mhmm" or "hm" stay whole: the same backchannel was an error or not depending on how it
@@ -44,8 +45,18 @@ def drop_backchannels(text: str) -> str:
     return BACKCHANNEL.sub(' ', NO_WORD.sub('uhuh', text))
 
 
+NUMBER = re.compile(r'\d+(?:\.\d+)?')
+
+
+def spell_out(text: str) -> str:
+    tokens = text.split()
+    return ' '.join('okay' if token == 'ok' else
+                    'miles' if token == 'mi' and i and NUMBER.fullmatch(tokens[i - 1]) else token
+                    for i, token in enumerate(tokens))
+
+
 def normalize_words(text: str) -> str:
-    return strip_punctuation_tokens(NORMALIZER(drop_backchannels(text)))
+    return spell_out(strip_punctuation_tokens(NORMALIZER(drop_backchannels(text))))
 
 
 def aligned_word_errors(ref: str, hyp: str) -> dict:

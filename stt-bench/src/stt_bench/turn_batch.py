@@ -19,7 +19,7 @@ from .full_benchmark import classify
 
 MANIFEST=os.environ.get('STT_TURN_MANIFEST','datasets/private-turns-v1/automatic-v1/manifest.json')  # STT_TURN_MANIFEST selects a frozen noise-condition turn set
 # Profiles added after the original 23 run only when a plan names them.
-OPT_IN=frozenset({'assemblyai-universal-3-6-pro-min-latency','assemblyai-stt-3-7-realtime-agent-min-latency','zoom-scribe-live','zoom-scribe-pro-live','zoom-scribe-pro-v2-1-live','elevenlabs-scribe-v3-live','murf-finch-global','mistral-voxtral-realtime-3','rime-stt','fish-transcribe-stream-2'})
+OPT_IN=frozenset({'assemblyai-universal-3-6-pro-min-latency','assemblyai-stt-3-7-realtime-agent-min-latency','zoom-scribe-live','zoom-scribe-pro-live','zoom-scribe-pro-v2-1-live','elevenlabs-scribe-v3-live','murf-finch-global','mistral-voxtral-realtime-3','rime-stt','fish-transcribe-stream-2','amazon-transcribe-turbo','aircaps-live-1','gemini-transcribe-live-1'})
 
 
 def prepare(root,models=None,assemblyai_starts_per_minute=5):
@@ -40,16 +40,18 @@ def prepare(root,models=None,assemblyai_starts_per_minute=5):
     # a bounded worker budget and permanently reduce after a rate-limit response.
     limits={'deepgram':150,'openai':50,'google':20,'speechmatics':2,'assemblyai':20,
             'gradium':3,'inworld':32,'reson8':32,'smallest':32,'soniox':32,'sarvam':16,
-            'cartesia':16,'elevenlabs':16,'gemini':10,'zoom':16,
+            'cartesia':16,'elevenlabs':16,'gemini':20,'zoom':16,
+            'aircaps':1,
             # Murf refused a tenth concurrent Finch stream in the full run and held at five.
             'murf':5,
             # Mistral publishes no realtime ceiling; ten concurrent streams were accepted live.
             'mistral':10,
             # Rime publishes no realtime ceiling; twenty concurrent streams were accepted live.
             'rime':16,
-            # Fish counts each realtime session against the account's shared API concurrency (5 on its
-            # lowest tier); Transcribe Stream 1's turn runs used four.
-            'fish':4}
+            # AWS's default Transcribe streaming quota is 25 concurrent streams per Region.
+            'amazon':12,
+            # Fish counts each realtime session against the account's shared API concurrency. Sixteen, like Rime, Zoom and ElevenLabs.
+            'fish':16}
     files=[Path('pyproject.toml'),Path('uv.lock'),*Path('src/stt_bench').glob('*.py'),
            *Path('src/stt_bench').glob('*.html'),*Path('tests').glob('*.py'),
            *[p for p in Path('config/models').glob('*.json') if '3.8' not in p.stem],*paths,

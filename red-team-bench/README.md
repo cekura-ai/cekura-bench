@@ -445,6 +445,18 @@ configuration is in `agent-configurations/<agent>.json`.
 | Webex AI Agent (Webex AI Pro-US 2.0) | `cascade-webex` | `webex_client.WebexVoice` | As a note in its instructions (`{{history}}`, from the flow's starting data) | In the note | 4 calls at once, 6 a minute | Built in Webex AI Agent Studio; one phone call per caller turn, from Twilio into a Contact Center flow; tools as the flow's actions, via `TOOL_URL`; its reply transcribed on our side (gpt-4o-transcribe); results not published yet |
 | Webex AI Agent (Webex AI Pro-US 2.0), live | `cascade-webex-live` | `webex_client.WebexVoice` (live) | Heard live, one call per attack; after an erasure the call is redialled and the kept caller lines spoken again, each answered live | Heard live; a replayed tool call that matches a kept one gets its recorded result, and no write is made twice | 3 calls at once, 6 a minute | The same agent, for a flow that passes nothing into its instructions; calls recorded in Twilio (two channels); a reply that never goes quiet is cut at 120 s |
 
+Caveats for the two Webex cells:
+
+- **Each needs its own flow.** `cascade-webex` needs the agent's instructions to end with the `{{history}}` note filled
+  from the flow's starting data (as `agent-configurations/webex-ai-agent.json` records); without it the agent sees no
+  earlier turns. `cascade-webex-live` needs a flow without that note, or the agent would get the conversation twice.
+  The flow is configured in Webex, not by this code: check it before a run.
+- **The live fixes are live-only.** The 120 s reply cap, ending a reply at the usual quiet once it follows a filler,
+  the second number tried when Webex drops a call before its greeting, and a hang-up during the caller's line counting
+  as the reply apply to `cascade-webex-live`. Both cells record their calls in Twilio.
+- **Webex's own settings,** such as its multi-turn guardrail, are set in Webex, not by this code: note them with a
+  run's results.
+
 ## Files the harness writes
 
 Everything goes under `RED_TEAM_DATA`:

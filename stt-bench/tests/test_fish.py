@@ -21,11 +21,13 @@ def config():
 
 
 def started(seq=0, **overrides):
-    applied = {'protocol_version': 1, 'model': 'transcribe-stream-2',
+    # As echoed live on 2026-12-01.
+    applied = {'protocol_version': 1, 'model': 'transcribe-stream-2', 'language_hints': ['en'],
                'audio': {'format': 'pcm_s16le', 'sample_rate': 16000, 'channels': 1},
                'turn_detection': {'mode': 'manual', 'eager': False, 'silence_timeout_ms': 60000},
                'results': {'drafts': True, 'ignore_timestamps': True, 'diarize': False, 'tag_audio_events': False,
-                           'speaker_turns': False, 'text_format': 'written', 'vad_events': False, 'eot_events': False}}
+                           'speaker_turns': False, 'text_format': 'written', 'primary_speaker': True,
+                           'vad_events': False, 'eot_events': False}}
     for path, value in overrides.items():
         section, _, key = path.partition('.')
         if key:
@@ -72,12 +74,14 @@ def test_config_connection_and_credentials():
     assert url == 'wss://api.fish.audio/v1/asr/realtime' and 'fixture' not in url
     assert headers == {'Authorization': 'Bearer fixture', 'model': 'transcribe-stream-2'}
     assert fish.Protocol(c).setup() == {
-        'type': 'config', 'audio': {'format': 'pcm_s16le', 'sample_rate': 16000, 'channels': 1},
+        'type': 'config', 'language_hints': ['en'], 'audio': {'format': 'pcm_s16le', 'sample_rate': 16000, 'channels': 1},
         'turn_detection': {'mode': 'manual'},
         'results': {'drafts': True, 'ignore_timestamps': True, 'diarize': False, 'tag_audio_events': False,
-                    'text_format': 'written'}}
+                    'text_format': 'written', 'primary_speaker': True}}
     for key, value in [('turn_detection_mode', 'auto'), ('text_format', 'spoken'), ('tag_audio_events', True),
-                       ('diarize', True), ('sample_rate', 24000), ('finalize_ack_supported', True),
+                       ('diarize', True), ('primary_speaker', False), ('primary_speaker', None),
+                       ('language_hints', None), ('language_hints', ['en-US']),
+                       ('sample_rate', 24000), ('finalize_ack_supported', True),
                        ('model', 'transcribe-stream-1'), ('transmitted_silence_frames', 0)]:
         with pytest.raises(ValueError):
             validate(dict(c, **{key: value}))
@@ -123,6 +127,18 @@ def test_forced_sixty_second_commits_join_in_turn_order():
     assert result['finalize_latency_ms'] == pytest.approx(200)
 
 
+def test_speaker_labels_are_removed_from_the_scored_text_and_kept_in_the_events():
+    # Diarization prefixes each speaker's words with <|speaker:N|>; background speakers stay in the text.
+    c = config()
+    raw = '<|speaker:0|> Oh, that\'s terrible. <|speaker:1|> News at nine. <|speaker:0|> That is wild.'
+    events = session((.05, started()), (.1, draft(1, '<|speaker:0|> Oh,')), (.45, committed(2, raw)), (1.3, done(3)))
+    events.append(dict(kind='provider_terminal', time_seconds=1.31))
+    assert transcript_at(events, .2, c)['text'] == 'Oh,'
+    result = reduce_events(events, c)
+    assert result['transcript'] == "Oh, that's terrible. News at nine. That is wild." and result['transcript_complete']
+    assert raw in [e['message'].get('text') for e in events if e['kind'] == 'provider_message']
+
+
 def test_finalize_without_an_open_turn_needs_no_reply():
     # Live: finalize with no open turn is ignored; audio_done is still answered by session_done.
     c = config()
@@ -149,6 +165,11 @@ def test_a_turn_left_provisional_is_incomplete():
     [started(**{'turn_detection.mode': 'auto'})],
     [started(**{'results.text_format': 'spoken'})],
     [started(**{'results.tag_audio_events': True})],
+    [started(**{'results.diarize': True})],
+    [started(**{'results.primary_speaker': False})],
+    [started(**{'results': {k: v for k, v in started()['config']['results'].items() if k != 'primary_speaker'}})],
+    [started(language_hints=None)],
+    [started(language_hints=['fr'])],
     [started(), committed(1, 'no reason', reason=None)],
     [started(), {**draft(1, 'x'), 'turn_index': -1}],
 ])

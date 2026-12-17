@@ -1,7 +1,7 @@
 """Fish Audio realtime ASR: binary MessagePack frames and explicit (manual) turns.
 
-Wire contract, from Fish's transcribe-stream-2 test client and guidance and
-probed live on 2026-11-27 (docs: https://docs.fish.audio/api-reference/endpoint/websocket/asr-realtime):
+Wire contract, from Fish's docs and probed live on 2026-12-01
+(https://docs.fish.audio/api-reference/endpoint/websocket/asr-realtime):
 
 - Every frame in both directions is a binary WebSocket frame holding one
   MessagePack map. Audio is raw pcm_s16le bytes in `data` (MessagePack bin),
@@ -10,12 +10,17 @@ probed live on 2026-11-27 (docs: https://docs.fish.audio/api-reference/endpoint/
   `config`; `session_started` echoes the applied config, including the model
   name. Fish exposes no build or version, so that echo is the identity check,
   and every requested setting must be echoed before audio is sent.
-- Fish's benchmark guidance for transcribe-stream-2 is manual turn detection
-  with `finalize` right after the last audio frame, written text, and no
-  diarization or audio-event tags. In manual mode a turn opens when Fish
-  detects speech (`speech_start`) and ends on `finalize`, on `audio_done`, or
-  after 60 seconds (reason `max_turn_duration`), when the next turn starts
-  where it ended.
+- Fish's guidance for benchmarks is manual turn detection with `finalize`
+  right after the last audio frame, written text, no audio-event tags,
+  diarization off, `primary_speaker: true` (the model transcribes only the
+  speaker it picks as the primary one and leaves out background voices), and
+  `language_hints: ["en"]` at the top of `config`.
+- Diarization, when on, only labels speakers (`<|speaker:N|>` before each
+  speaker's words). Any labels are removed from the scored transcript and kept
+  in the logged provider events.
+- In manual mode a turn opens when Fish detects speech (`speech_start`) and
+  ends on `finalize`, on `audio_done`, or after 60 seconds (reason
+  `max_turn_duration`), when the next turn starts where it ended.
 - `draft` carries the open turn's provisional text and `committed` its final
   text, keyed by `turn_index`. Every server message carries `seq`, counting up
   from 0.
@@ -27,6 +32,7 @@ probed live on 2026-11-27 (docs: https://docs.fish.audio/api-reference/endpoint/
 """
 import asyncio
 import contextlib
+import re
 
 import msgpack
 from websockets.asyncio.client import connect
@@ -37,12 +43,14 @@ from .streaming import stream_audio
 
 ENDPOINT = 'wss://api.fish.audio/v1/asr/realtime'
 INFORMATIONAL = ('speech_start', 'user_turn_taken')
+SPEAKER_LABEL = re.compile(r'<\|speaker:[^|>]*\|>')
 
 
 def validate(config):
     expected = dict(model='transcribe-stream-2', endpoint=ENDPOINT, language='en', sample_rate=16000,
                     encoding='pcm_s16le', channels=1, frame_ms=20, turn_detection_mode='manual',
-                    text_format='written', diarize=False, tag_audio_events=False,
+                    text_format='written', diarize=False, primary_speaker=True, tag_audio_events=False,
+                    language_hints=['en'],
                     finalization='manual_at_speech_end', completion_basis='session_done_after_audio_done',
                     finalize_ack_supported=False, requires_final_only_completion=True)
     for key, value in expected.items():
@@ -57,11 +65,13 @@ def connection(config, key):
 
 def session(config):
     """The settings sent in `config`, which `session_started` must echo."""
-    return {'audio': {'format': config['encoding'], 'sample_rate': config['sample_rate'],
+    return {'language_hints': config['language_hints'],
+            'audio': {'format': config['encoding'], 'sample_rate': config['sample_rate'],
                       'channels': config['channels']},
             'turn_detection': {'mode': config['turn_detection_mode']},
             'results': {'drafts': True, 'ignore_timestamps': True, 'diarize': config['diarize'],
-                        'tag_audio_events': config['tag_audio_events'], 'text_format': config['text_format']}}
+                        'tag_audio_events': config['tag_audio_events'], 'text_format': config['text_format'],
+                        'primary_speaker': config['primary_speaker']}}
 
 
 def pack(value):
@@ -90,10 +100,11 @@ def unpack(raw):
 
 
 def turn_text(message):
+    """A turn's text with the diarization speaker labels removed."""
     turn, text = message.get('turn_index'), message.get('text')
     if type(turn) is not int or turn < 0 or not isinstance(text, str):
         raise shared.ProviderError('Invalid Fish transcript event')
-    return turn, text
+    return turn, ' '.join(SPEAKER_LABEL.sub(' ', text).split())
 
 
 class Protocol(shared.Protocol):
@@ -128,8 +139,9 @@ class Protocol(shared.Protocol):
                 raise shared.ProviderError('Invalid Fish session start')
             self.model_mismatch |= applied.get('model') != self.config['model']
             # Audio is sent only after Fish confirms every setting, so a silently
-            # ignored turn mode or text format cannot be measured.
-            if any(not isinstance(applied.get(section), dict)
+            # ignored turn mode, text format or language hint cannot be measured.
+            if any(applied.get(section) != settings if not isinstance(settings, dict)
+                   else not isinstance(applied.get(section), dict)
                    or any(applied[section].get(k) != v for k, v in settings.items())
                    for section, settings in session(self.config).items()):
                 raise shared.ProviderError('Fish did not apply the requested session settings')

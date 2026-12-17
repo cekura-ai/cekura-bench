@@ -1678,7 +1678,7 @@ def client(spec: dict):
     if spec["provider"] == "phonic":
         from .phonic_client import PhonicVoice
         return PhonicVoice(spec["model"], purpose, speech)
-    if spec["provider"] == "webex":
+    if spec["provider"] in ("webex", "webex-live"):
         from .webex_client import WebexVoice
-        return WebexVoice(spec["model"], purpose, speech)
+        return WebexVoice(spec["model"], purpose, speech, live=spec["provider"] == "webex-live")
     return RealtimeText(spec["model"], purpose, spec["provider"], speech)

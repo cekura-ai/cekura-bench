@@ -1,0 +1,29 @@
+{
+  "_comment": "Fish Agent Platform on Real Calls (s2s-human-bench row fish-agent-platform): the settings that define the Finance and Healthcare agents used for the 210 calls. The two agents are identical apart from the prompt and tools, which are the Real Calls agent prompt and fixture tools shared by every row and are not published (as for the scenarios). Other settings (turn handling, interruption, guardrails, timeouts) are not listed. Ids, URLs and credentials are removed.",
+  "prompt": "<Real Calls agent prompt (not published)>",
+  "tools": "<Real Calls fixture tools as Fish webhook tools (not published)>",
+  "llm": {
+    "model": "anthropic/claude-fable-5.1",
+    "fallback": {
+      "mode": "manual",
+      "models": [
+        {
+          "model": "openai/gpt-6.1-terra-fast",
+          "parallel": {
+            "kick_in_ms": 1700
+          }
+        }
+      ]
+    }
+  },
+  "voice": {
+    "engine": "live3",
+    "live3_voice": "Milo"
+  },
+  "asr": {
+    "model": "fish_audio:transcribe-stream-1"
+  },
+  "harness": {
+    "transport": "Fish web call"
+  }
+}

@@ -19,7 +19,7 @@ import tarfile
 import numpy as np
 import soundfile as sf
 
-from . import aircaps, amazon, gradium, mistral, murf, reson8, rime, trial_providers, zoom
+from . import aircaps, amazon, gradium, mistral, murf, reson8, rime, trial_providers, zoom, fish
 from .audio_formats import derivative, resample_24k
 from .credentials import redact
 from .data import sha256, write_json
@@ -34,7 +34,7 @@ from .streaming import EventLog, read_events
 MODELS = ('smallest-pulse', 'gradium-default', 'reson8-realtime', 'inworld-stt-1')
 # Version 1 plans must list exactly MODELS, so later additions live separately.
 FULL_MODELS = (*MODELS, 'soniox-stt-rt-v5', 'zoom-scribe-live', 'zoom-scribe-pro-live', 'zoom-scribe-pro-v2-1-live', 'elevenlabs-scribe-v3-live',
-               'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'amazon-transcribe-turbo', 'aircaps-live-1',
+               'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'fish-transcribe-stream-2', 'amazon-transcribe-turbo', 'aircaps-live-1',
                'gemini-transcribe-live-1')
 # Public-only runs stream the 1,000 Pipecat clips without the eight private
 # recordings. Inworld is listed again so it can be re-run on public clips alone.
@@ -371,7 +371,7 @@ def session_assessment(events,clip,config):
 
 
 def final_snapshots(events, config):
-    factory = {'gradium': gradium.Protocol, 'mistral': mistral.Protocol, 'murf': murf.Protocol, 'reson8': reson8.Protocol, 'rime': rime.Protocol, 'zoom': zoom.Protocol, 'amazon': amazon.Protocol, 'aircaps': aircaps.Protocol}.get(config['provider'], trial_providers.Protocol)
+    factory = {'fish': fish.Protocol, 'gradium': gradium.Protocol, 'mistral': mistral.Protocol, 'murf': murf.Protocol, 'reson8': reson8.Protocol, 'rime': rime.Protocol, 'zoom': zoom.Protocol, 'amazon': amazon.Protocol, 'aircaps': aircaps.Protocol}.get(config['provider'], trial_providers.Protocol)
     protocol = factory(config)
     snapshots, previous = [], None
     for e in events:

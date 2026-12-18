@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12, <3.14"
 
 [[package]]
@@ -90,6 +90,58 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz", hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32", size = 952055, upload-time = "2026-03-19T14:22:25.026Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl", hash = "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309", size = 67548, upload-time = "2026-03-19T14:22:23.645Z" },
+]
+
+[[package]]
+name = "aws-sdk-polly"
+version = "0.14.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "smithy-aws-core", extra = ["eventstream", "json"] },
+    { name = "smithy-core" },
+    { name = "smithy-http", extra = ["aiohttp", "urllib3"] },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/43/ff/27f8727f5a69979eab5de3dfb69dea4b05a7a36b50846120b6a2ef5a4245/aws_sdk_polly-0.14.0.tar.gz", hash = "sha256:ed802b2f296e3269b6e5818216082a99259eb5cc5c59e265b10c545f365ccd78", size = 63718, upload-time = "2026-12-07T23:17:56.066Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/57/05/f1c9064f1e588f456b3ad5d88511fdc3c2d0850031be4dee7c6041c86054/aws_sdk_polly-0.14.0-py3-none-any.whl", hash = "sha256:2b50b9a603e0de0ff72c2fa8b8b0629727d8bb0ba877455a7a615535a233cd92", size = 57669, upload-time = "2026-12-07T23:17:55.033Z" },
+]
+
+[[package]]
+name = "aws-sdk-signers"
+version = "0.6.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/70/ea/667d3da38d4054e9c93cb407876eec3f6e88ee5a782adb3a3f1a707d8816/aws_sdk_signers-0.6.1.tar.gz", hash = "sha256:0677df0772233697dc550fa041808e1228efe7b8da32d6223c2f63e356219f22", size = 21681, upload-time = "2026-12-07T20:42:59.954Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/06/25/53b66f7ca60e20064a47917be67e187d406c9e625589289e002751f64550/aws_sdk_signers-0.6.1-py3-none-any.whl", hash = "sha256:dc41315d55a6063b018a72a16964a57e2fa6a0b9263ed68c524d5221a84ee059", size = 27582, upload-time = "2026-12-07T20:42:58.866Z" },
+]
+
+[[package]]
+name = "awscrt"
+version = "0.32.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/92/cb/980fe60c4209af71d036276217f8b9f372f958e290c15d2849a3de4dcd23/awscrt-0.32.2.tar.gz", hash = "sha256:a4f48805e8a66237923f03b7b692d213994cff42d1ff08125d1d60c74fcaf872", size = 36862073, upload-time = "2026-04-24T22:59:55.835Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/03/99/a6c712a2f638c766b0879da0eacd9fe5695c64deb89c0357bcc4f1f4df9b/awscrt-0.32.2-cp311-abi3-macosx_10_15_universal2.whl", hash = "sha256:32785f54d0786e07b6491b51f9c2f75ea9e17decd39bb6b66fdc60cd871a49ef", size = 3406247, upload-time = "2026-04-24T22:58:46.268Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/03/665c81f3b9d3c56fcdfb8f353c22501bc538d192c431cfaaf307f867d404/awscrt-0.32.2-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:f8a586c52f41ff14c2f1b8afeb764e231ad3d66acfd42a6b9fb6c8afd8da8fe2", size = 3906890, upload-time = "2026-04-24T22:58:47.96Z" },
+    { url = "https://files.pythonhosted.org/packages/31/ad/5db0691a0c72d55a17c03c47149cf15d4602b83b470355c322c9a7f115e8/awscrt-0.32.2-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:3ef1664588d35dcad2115377120667e689cd7a517da52a481373c9536811ed96", size = 4196631, upload-time = "2026-04-24T22:58:49.244Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/66/63a4654b2996158f33e88d74d79178a5812d94a7e0d6c94ec475115dff18/awscrt-0.32.2-cp311-abi3-musllinux_1_1_aarch64.whl", hash = "sha256:7ed7c209136650fe25659436bb4150e5af6eb43d71a0bf294f0bf414428736ee", size = 3818090, upload-time = "2026-04-24T22:58:50.657Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/26/b8fee227918465830a0bbba48f54ebf0a5029c3a7d11d4fa973838a79262/awscrt-0.32.2-cp311-abi3-musllinux_1_1_x86_64.whl", hash = "sha256:cfd437122d5a2ec7eb9fffaf2cd8b96543d4a0d7e906b9515b79672005a1607a", size = 4056453, upload-time = "2026-04-24T22:58:52.373Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/26/f5b9e9677bf90d1840d4db1513ba92e73601ef82e61a16e747a83493d35c/awscrt-0.32.2-cp311-abi3-win32.whl", hash = "sha256:5197d1e4e780d755632f79f8d32a09a30a9101cccb51ca1694fe25c711b2e801", size = 4066027, upload-time = "2026-04-24T22:58:53.752Z" },
+    { url = "https://files.pythonhosted.org/packages/57/0b/fd1798551ecdc8a28d61ecdeda248f99faa3457f83aefa10ab797f466889/awscrt-0.32.2-cp311-abi3-win_amd64.whl", hash = "sha256:80420aa19c074a4c0335f2bd0e4aee3381fa452328d937795a1e0c779f0c052d", size = 4221984, upload-time = "2026-04-24T22:58:55.115Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/a3/075e29b39945f398adfb5d5ee4d533e00d37c0f5c68d79b250a1bdb087ba/awscrt-0.32.2-cp313-abi3-macosx_10_15_universal2.whl", hash = "sha256:d2f7aee3bce261ab1ceba1fac404de4d496aa866237161d4257cef92bff9d828", size = 3404901, upload-time = "2026-04-24T22:58:56.492Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/41/1c4783b32bf4ec7383156787570ea1221c95c037c2c0f11cbc9e9529ba48/awscrt-0.32.2-cp313-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:ff0fff9c2b613d7fabc298b0fd81f0d7056353f3d20271a852a719c5b2f7ccf4", size = 3897627, upload-time = "2026-04-24T22:58:58.144Z" },
+    { url = "https://files.pythonhosted.org/packages/af/2d/5736128847ff4a877d50720ea7a48d7e50a56b78741919e4b6ffabffb1ad/awscrt-0.32.2-cp313-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:79bb11d5d1dfdcfd867aac4a026bee11afbd2154279e12b66588442d8c14bdf7", size = 4189579, upload-time = "2026-04-24T22:58:59.56Z" },
+    { url = "https://files.pythonhosted.org/packages/90/f5/064b23d4c927e9b63725ee60c88edb75a1e8f5fd1e97d56d4d6a63fe954b/awscrt-0.32.2-cp313-abi3-musllinux_1_1_aarch64.whl", hash = "sha256:47330f421948207a122092042f235cf82d48fa145c446ff4db12cc8cd3a418b6", size = 3809647, upload-time = "2026-04-24T22:59:00.884Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/36/f14ea531cccb6ff85c4d50c9e79e61030675520a393b4af23685d24ea018/awscrt-0.32.2-cp313-abi3-musllinux_1_1_x86_64.whl", hash = "sha256:5ec4d8200eb0158b60e35fbb65faa96ef1eb7763f6ce1192827886ee24c6df99", size = 4051532, upload-time = "2026-04-24T22:59:02.593Z" },
+    { url = "https://files.pythonhosted.org/packages/64/aa/b12e721c8148a1bbc58a22cbd204d88d0a6263331049d40c057f9dcd3e11/awscrt-0.32.2-cp313-abi3-win32.whl", hash = "sha256:a81f30a501d2eb6ba52c769cd6ecb3f7005512fba4a533211dc717e1115b0d94", size = 4062484, upload-time = "2026-04-24T22:59:04.251Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/26/9f5f23647465a4fe1b28afce334e54a4264e23b69365024c28955f0c4119/awscrt-0.32.2-cp313-abi3-win_amd64.whl", hash = "sha256:8d731edda20dce5afc15a04731d91136a31779a244672d1f0a292a8b04aa0fd3", size = 4220425, upload-time = "2026-04-24T22:59:05.627Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/76/18077410c1d7b524a7a7486550bc969218f6575288f66e285157dc78e143/awscrt-0.32.2-cp313-cp313t-macosx_10_15_universal2.whl", hash = "sha256:f2a085d0dd4eef974f2ae5467ae3717d2fc08dd8cd508c4fd7a5acb658c68616", size = 3414715, upload-time = "2026-04-24T22:59:07.01Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/12/465d72ea6afffc7829f7f48f408a707d4dab9e3f2b694f4e0e63e011478a/awscrt-0.32.2-cp313-cp313t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d8a4e52f7312e5e435461119aa903f6424e9996d93a040101fb1eb7b9c4e58dc", size = 4028634, upload-time = "2026-04-24T22:59:08.303Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/ee/2e9d3716cf6a24f30b85af24691d473c913c119dc996bcd8c9b2b3fe2c17/awscrt-0.32.2-cp313-cp313t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:6cb3c858e96ba023de691a3b6478bed9fb59085433042dff78c42e59eed19cf2", size = 4311846, upload-time = "2026-04-24T22:59:10.02Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/ce/aa08aad92e48929cfe243ed7da5cf039fbb137c391e84af79e88c848a37a/awscrt-0.32.2-cp313-cp313t-musllinux_1_1_aarch64.whl", hash = "sha256:7f92b8f40a104a2a87ea5f428b3799220666ec1450b3a90665867d3715749e91", size = 3952242, upload-time = "2026-04-24T22:59:11.632Z" },
+    { url = "https://files.pythonhosted.org/packages/42/e3/09ad98aa7dae9cd3ad578c7721b64e9da03f9a5ed444e518c63e82db05a9/awscrt-0.32.2-cp313-cp313t-musllinux_1_1_x86_64.whl", hash = "sha256:9fd2dbca02f4e22fb5c02d1505327e6e6e9320dbe8ca80fc033cbbb29ed8631a", size = 4187982, upload-time = "2026-04-24T22:59:14.477Z" },
+    { url = "https://files.pythonhosted.org/packages/26/be/897b1ad519d83a837d721f4e8a87d98e6f36e5b985fa697f3ffed512a8eb/awscrt-0.32.2-cp313-cp313t-win32.whl", hash = "sha256:023a2f4595804a0f1d61ab49b64dda5612be9bfbe9b13759331e8e31658dda3f", size = 4111958, upload-time = "2026-04-24T22:59:15.857Z" },
+    { url = "https://files.pythonhosted.org/packages/71/54/6cca298e8acb6769c8078b39bedbc507f17a3f7fe6ea768d8256d584d4ed/awscrt-0.32.2-cp313-cp313t-win_amd64.whl", hash = "sha256:a2f513f0fb3aafdf7cdf29d7f6f0c46bf4cc7880380c86e88635b7818565e76d", size = 4271679, upload-time = "2026-04-24T22:59:17.425Z" },
 ]
 
 [[package]]
@@ -557,6 +609,85 @@ wheels = [
 ]
 
 [[package]]
+name = "smithy-aws-core"
+version = "0.17.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "aws-sdk-signers" },
+    { name = "smithy-core" },
+    { name = "smithy-http" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7a/ed/a7f9a4688264454b918410901e03f27d3a15c1c5aa297941e206a4300866/smithy_aws_core-0.17.0.tar.gz", hash = "sha256:230faee5bc07dd8e05d21b48512b38f11837c735db28a772840f82bba1822e21", size = 81954, upload-time = "2026-12-07T20:43:16.698Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/00/8c/2500d3ad74b11d5101b2c3e4214a7d98003206a7f8e01021faffaf17a328/smithy_aws_core-0.17.0-py3-none-any.whl", hash = "sha256:cdf3175929a896cdbbd42a2fca3a094f82cf93137dfe3a2bcb502a481afcb5b6", size = 112241, upload-time = "2026-12-07T20:43:15.617Z" },
+]
+
+[package.optional-dependencies]
+eventstream = [
+    { name = "smithy-aws-event-stream" },
+]
+json = [
+    { name = "smithy-json" },
+]
+
+[[package]]
+name = "smithy-aws-event-stream"
+version = "0.8.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "smithy-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/68/a6/c5c792c923d65c911d0d893f6338300be39ccf6ab3616a799a76774890f7/smithy_aws_event_stream-0.8.0.tar.gz", hash = "sha256:fd4c91b4b5f441be796a26cb9b2139a81d5a35d4c2d0d0aee4593e890767b207", size = 15263, upload-time = "2026-12-07T20:43:08.606Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/91/c7/9c61781111388d718f01e1c2c7ca56dea5473061cf9827f9282c1ed08334/smithy_aws_event_stream-0.8.0-py3-none-any.whl", hash = "sha256:c0e2e2f8fa7138fdd05b18a1fb47ef7ff07f296a528e8a89c76c42ea88707f7d", size = 17751, upload-time = "2026-12-07T20:43:07.684Z" },
+]
+
+[[package]]
+name = "smithy-core"
+version = "0.14.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/2a/fb/dd5f4e203d2abe6f85b11ac427bcfbbaa2d9f5cb8ed076938f277f4715e3/smithy_core-0.14.0.tar.gz", hash = "sha256:2f5415b3467468401a2d283ff48bb3607b1f434473886677c2b805a4be01eb55", size = 131091, upload-time = "2026-12-07T20:43:02.412Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/aa/85/a19fb986906e9d5c7103e91a05006d32bf7255aa0d46a5c2a16cc409ff65/smithy_core-0.14.0-py3-none-any.whl", hash = "sha256:5a358a5333e7f21959570b46e6ac0c2d3d1d2a87a5e2fdbb10b78aa930e20cb5", size = 149788, upload-time = "2026-12-07T20:43:01.259Z" },
+]
+
+[[package]]
+name = "smithy-http"
+version = "0.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "smithy-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/80/72/12181f36b7991178e846f4011a6f8c3fc87fae4b8cca8094ecb1dba9003c/smithy_http-0.11.0.tar.gz", hash = "sha256:efeeacd3e85ecb0f68b6042d535efd80951e35e77d4d2854d0b4a6478c073f64", size = 61414, upload-time = "2026-12-07T20:43:14.576Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c6/df/1a231f01ec7b1c2184ff30a3954a668f158631f46de83b35105958599200/smithy_http-0.11.0-py3-none-any.whl", hash = "sha256:85e07b3f0d9da2727b5b409f84ab4d049ffc1dd862883a7778e910e320f9ba00", size = 78063, upload-time = "2026-12-07T20:43:13.506Z" },
+]
+
+[package.optional-dependencies]
+aiohttp = [
+    { name = "aiohttp" },
+    { name = "yarl" },
+]
+awscrt = [
+    { name = "awscrt" },
+]
+urllib3 = [
+    { name = "urllib3" },
+]
+
+[[package]]
+name = "smithy-json"
+version = "0.8.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "smithy-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/66/f8/530f8805811d59f39e96e2593b19d64954a145fce94b4a3d48fb70703a28/smithy_json-0.8.0.tar.gz", hash = "sha256:f0f9123fa0e3d166b7b11c57bfef9491a586057aaa1189e20082ed810affa34f", size = 8983, upload-time = "2026-12-07T20:43:10.444Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/11/92/08333dfc8a0b5628fcc1c6316c793e1c85989f540d70f16428a9c8bd9b4a/smithy_json-0.8.0-py3-none-any.whl", hash = "sha256:404a1f04fe56389b0d3bd6589dfdf009e928cc088875b2b954d30cc7e28877ac", size = 10646, upload-time = "2026-12-07T20:43:09.394Z" },
+]
+
+[[package]]
 name = "soundfile"
 version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
@@ -615,10 +746,12 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "aiohttp" },
+    { name = "aws-sdk-polly" },
     { name = "jiwer" },
     { name = "msgpack" },
     { name = "numpy" },
     { name = "python-dotenv" },
+    { name = "smithy-http", extra = ["awscrt"] },
     { name = "soundfile" },
     { name = "websockets" },
     { name = "whisper-normalizer" },
@@ -633,10 +766,12 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "aiohttp", specifier = "==3.14.3" },
+    { name = "aws-sdk-polly", specifier = "==0.14.0" },
     { name = "jiwer", specifier = "==4.0.0" },
     { name = "msgpack", specifier = "==1.1.2" },
     { name = "numpy", specifier = "==2.5.3" },
     { name = "python-dotenv", specifier = "==1.2.3" },
+    { name = "smithy-http", extras = ["awscrt"], specifier = "==0.11.0" },
     { name = "soundfile", specifier = "==0.14.0" },
     { name = "websockets", specifier = "==17.1" },
     { name = "whisper-normalizer", specifier = "==0.1.15" },
@@ -655,6 +790,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
+]
+
+[[package]]
+name = "urllib3"
+version = "2.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e3/05/b17359e1cefb4f909b5e40b1b90a496d987258916dbbf88e842c729f510e/urllib3-2.8.0.tar.gz", hash = "sha256:63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63", size = 458972, upload-time = "2026-09-15T19:29:36.253Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl", hash = "sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3", size = 135717, upload-time = "2026-09-15T19:29:34.577Z" },
 ]
 
 [[package]]

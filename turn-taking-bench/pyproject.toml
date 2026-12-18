@@ -24,6 +24,10 @@ smart-turn = [
   "onnxruntime==1.23.2",
   "transformers==5.17.0",
 ]
+livekit-turn = [
+  "livekit-agents==1.8.13",
+  "livekit-local-inference==0.3.2",
+]
 # Amazon Nova 2 Sonic adapter (turn_taking_bench/s2s/nova_sonic.py): AWS's Bedrock
 # runtime SDK, the only client for InvokeModelWithBidirectionalStream (boto3 has
 # no bidirectional event stream). Pinned inside the range the reference agent's

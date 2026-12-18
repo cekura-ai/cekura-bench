@@ -38,6 +38,7 @@ COPY reference-agents/pipecat-s2s/qwen_realtime.py ./qwen_realtime.py
 COPY reference-agents/pipecat-s2s/phonic_realtime.py ./phonic_realtime.py
 COPY reference-agents/pipecat-s2s/deepslate_realtime.py ./deepslate_realtime.py
 COPY reference-agents/pipecat-s2s/azure_realtime.py ./azure_realtime.py
+COPY reference-agents/pipecat-s2s/fish_realtime.py ./fish_realtime.py
 COPY reference-agents/pipecat-s2s/polyai_realtime.py ./polyai_realtime.py
 COPY reference-agents/pipecat-s2s/deepgram_voice_agent.py ./deepgram_voice_agent.py
 COPY reference-agents/pipecat-s2s/smallest_hydra.py ./smallest_hydra.py

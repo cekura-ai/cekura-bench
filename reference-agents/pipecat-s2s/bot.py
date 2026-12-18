@@ -827,6 +827,28 @@ def hydra_disclosures(settings: Settings) -> dict[str, str]:
     }
 
 
+def _fish_realtime(credential: str, model: str, voice: str, instructions: str, settings: Settings) -> LLMService:
+    """Fish Audio's speech-to-speech model, through the service in ``fish_realtime``.
+
+    The service's own turn detection, and Fish's documented defaults, as that module sends them.
+    """
+    from fish_realtime import FishRealtimeLLMService
+
+    return FishRealtimeLLMService(api_key=credential, model=model, voice=voice, instructions=instructions)
+
+
+def fish_disclosures(settings: Settings) -> dict[str, str]:
+    from fish_realtime import DEFAULT_ENDPOINT, FISH_SETTINGS, TURN_DETECTION
+
+    return {
+        "fish_endpoint": DEFAULT_ENDPOINT,
+        "fish_turn_detection": ", ".join(f"{k} {v}" for k, v in TURN_DETECTION.items()) + " (provider defaults)",
+        "fish_settings": ", ".join(f"{k} {v}" for k, v in FISH_SETTINGS.items()) + " (provider defaults)",
+        "fish_caller_transcription": "Fish's own speech-to-text, language detected",
+        "fish_tool_results": "sent as soon as they exist; the service resumes the reply itself (no response.create)",
+    }
+
+
 def _rime_prism(credential: str, model: str, voice: str, instructions: str, settings: Settings) -> LLMService:
     """Rime's Prism, through the service in ``rime_prism``.
 
@@ -1228,7 +1250,7 @@ class Provider:
 
 # Whether the caller's own words reach the record is a per-provider decision,
 # and it is not a detail: a scored run needs both halves of the conversation, and
-# a transcript holding only the agent reads as a caller who never spoke. Three of
+# a transcript holding only the agent reads as a caller who never spoke. Four of
 # these services transcribe the caller only when asked, and each asks
 # differently; ten do it themselves; one cannot, and its vendor's separate
 # speech-to-text is run on each caller turn. Nothing warns about the difference,
@@ -1237,6 +1259,7 @@ class Provider:
 #   openai-realtime   asked for  -- an input transcription config, default model
 #   grok-realtime     asked for  -- same shape, but only under its own ASR model
 #   azure-realtime    asked for  -- same shape, Azure's own speech-to-text
+#   fish-realtime     asked for  -- same shape, Fish's own speech-to-text
 #   qwen-realtime     automatic  -- documented for the audio model
 #   gemini-live       automatic  -- the service configures both directions itself
 #   gpt-live          automatic  -- the protocol is transcript-driven throughout
@@ -1466,6 +1489,16 @@ PROVIDERS: dict[str, Provider] = {
         _azure_realtime, 24000, "azure-realtime", "ava", ("AZURE_VOICE_API_KEY",),
         "azure_realtime",
         discloses=azure_disclosures,
+    ),
+    # Fish Audio's Realtime1-Mini at 24 kHz both ways, on its OpenAI-style socket
+    # -- see ``fish_realtime``. The service announces the caller's turns as
+    # OpenAI's does, and resumes its own reply once a tool's result arrives, so
+    # the result is sent as soon as it exists.
+    "fish-realtime": Provider(
+        _fish_realtime, 24000, "realtime-1-mini", "default", ("FISH_API_KEY",),
+        "fish_realtime",
+        discloses=fish_disclosures,
+        results="immediate",
     ),
     # PolyAI's audio-native dialog model hears the caller at its native 16 kHz
     # and speaks at 24 kHz in its own voice, which the output transport

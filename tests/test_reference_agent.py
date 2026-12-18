@@ -1791,6 +1791,225 @@ class TestAzureRealtime:
         assert seen["pushed"] == []
 
 
+class TestFishRealtime:
+    """Realtime1-Mini: OpenAI's GA realtime shape, with a server that resumes its own reply after a tool."""
+
+    @staticmethod
+    def _service(voice=None, **overrides):
+        from fish_realtime import FishRealtimeLLMService
+
+        provider = bot.PROVIDERS["fish-realtime"]
+        service = provider.build("k", provider.default_model, voice or provider.default_voice, "prompt", asked())
+        for key, value in overrides.items():
+            setattr(service, key, value)
+        seen = {"pushed": [], "broadcast": [], "sent": [], "calls": [], "errors": []}
+
+        async def push(frame, direction=None):
+            seen["pushed"].append((type(frame).__name__, direction, frame))
+
+        async def broadcast(frame_cls, **_kwargs):
+            seen["broadcast"].append(frame_cls.__name__)
+
+        async def send(event):
+            seen["sent"].append(event)
+
+        async def run(function_calls):
+            seen["calls"].extend(function_calls)
+
+        async def push_error(error_msg, **_kwargs):
+            seen["errors"].append(error_msg)
+
+        async def noop(*_args, **_kwargs):
+            return None
+
+        service.push_frame = push
+        service.broadcast_frame = broadcast
+        service._send = send
+        service.run_function_calls = run
+        service.push_error = push_error
+        for name in ("start_ttfb_metrics", "stop_ttfb_metrics", "start_processing_metrics",
+                     "stop_processing_metrics", "stop_all_metrics", "start_llm_usage_metrics"):
+            setattr(service, name, noop)
+        assert isinstance(service, FishRealtimeLLMService)
+        return service, seen
+
+    @staticmethod
+    def _audio(response="r1", size=4800):
+        import base64
+
+        return {"type": "response.output_audio.delta", "response_id": response, "item_id": "i1", "content_index": 0,
+                "delta": base64.b64encode(b"\1\0" * (size // 2)).decode()}
+
+    @staticmethod
+    def _words(delta, response="r1"):
+        return {"type": "response.output_audio_transcript.delta", "response_id": response, "delta": delta}
+
+    def test_the_session_names_every_setting_the_row_depends_on(self):
+        import fish_realtime
+
+        provider = bot.PROVIDERS["fish-realtime"]
+        service, _ = self._service()
+        assert service._url == "wss://api.fish.audio/v1/realtime?model=realtime-1-mini"
+        session = service.session()
+        assert session["type"] == "realtime" and session["instructions"] == "prompt"
+        audio = session["audio"]
+        assert audio["input"]["format"] == audio["output"]["format"] == {"type": "audio/pcm", "rate": provider.input_rate}
+        assert fish_realtime.SAMPLE_RATE == provider.input_rate == 24000
+        assert audio["input"]["turn_detection"] == fish_realtime.TURN_DETECTION
+        assert audio["input"]["transcription"] == {} and provider.caller_transcription == "asked"
+        assert session["fish"] == {"clock": "wall", "language": "auto"}
+        record = record_for("fish-realtime")
+        for key in ("fish_endpoint", "fish_turn_detection", "fish_settings", "fish_caller_transcription",
+                    "fish_tool_results"):
+            assert record[key], key
+        assert provider.turns == "provider" and provider.interruptions and provider.results == "immediate"
+
+    def test_only_a_fish_voice_id_is_sent_as_the_voice(self):
+        """The service ignores any other value, so sending one would put a voice on the record nobody heard."""
+        for voice, sent in (("default", None), ("alloy", None), ("0" * 32, "0" * 32)):
+            service, _ = self._service(voice=voice)
+            assert service.session()["audio"]["output"].get("voice") == sent
+
+    def test_every_tool_is_declared_flat_with_its_published_schema(self):
+        server = bot.MockToolServer(suite="medicare")
+        service, _ = self._service(_tools=bot.build_tools(server))
+        declared = {tool["name"]: tool for tool in service.session()["tools"]}
+        specs = {spec.name: spec for spec in server.tool_specs()}
+        assert set(specs) | {"end_call", "transfer_call"} == set(declared)
+        for name, spec in specs.items():
+            assert declared[name]["type"] == "function" and "function" not in declared[name]
+            assert declared[name]["parameters"]["properties"] == spec.parameters["properties"], name
+
+    async def test_the_call_opens_after_the_servers_hello_then_speaks_first(self):
+        """Nothing is sent before ``session.created``, and the opening reply waits for the tools to be accepted."""
+        from pipecat.processors.aggregators.llm_context import LLMContext
+
+        server = bot.MockToolServer(suite="appointments")
+        service, seen = self._service(runtime_record={})
+        service.create_task = asyncio.ensure_future
+        opening = bot.opening_messages("Thank you for calling.")
+        await service._handle_context(LLMContext(opening, tools=bot.build_tools(server)))
+        await asyncio.sleep(0)
+        assert seen["sent"] == []
+        await service._dispatch({"type": "session.created", "session": {"id": "sess_1"}})
+        assert service.runtime_record == {"fish_session_id": "sess_1"}
+        await asyncio.sleep(0.01)
+        assert [event["type"] for event in seen["sent"]] == ["session.update"]
+        assert seen["sent"][0]["session"]["tools"]
+        await service._dispatch({"type": "session.updated", "session": {}})
+        await service._open_task
+        assert [event["type"] for event in seen["sent"]] == [
+            "session.update", "conversation.item.create", "response.create"]
+        item = seen["sent"][1]["item"]
+        assert item["role"] == "user" and item["content"][0]["text"] == opening[0]["content"]
+
+    async def test_audio_before_the_session_has_its_tools_is_dropped(self):
+        from pipecat.frames.frames import InputAudioRawFrame
+
+        service, seen = self._service()
+        frame = InputAudioRawFrame(audio=b"\0\0" * 240, sample_rate=24000, num_channels=1)
+        await service._send_audio(frame)
+        assert seen["sent"] == []
+        service._open_task = asyncio.get_running_loop().create_future()
+        service._open_task.set_result(None)
+        await service._send_audio(frame)
+        assert [event["type"] for event in seen["sent"]] == ["input_audio_buffer.append"]
+
+    async def test_a_tool_result_is_sent_once_and_asks_for_no_reply(self):
+        """The service continues by itself, so a ``response.create`` here would be a second request."""
+        from pipecat.processors.aggregators.llm_context import LLMContext
+
+        service, seen = self._service()
+        service._context = LLMContext([])
+        for call_id, name in (("c1", "lookup_patient"), ("c2", "check_availability")):
+            await service._dispatch({"type": "response.output_item.added", "response_id": "r1",
+                                     "item": {"type": "function_call", "call_id": call_id, "name": name}})
+            await service._dispatch({"type": "response.function_call_arguments.done", "call_id": call_id,
+                                     "name": name, "arguments": '{"patient_id": "p_1"}'})
+        assert [(c.tool_call_id, c.function_name, c.arguments) for c in seen["calls"]] == [
+            ("c1", "lookup_patient", {"patient_id": "p_1"}), ("c2", "check_availability", {"patient_id": "p_1"})]
+        one = LLMContext([{"role": "tool", "tool_call_id": "c1", "content": '{"ok": true}'},
+                          {"role": "tool", "tool_call_id": "c2", "content": "IN_PROGRESS"}])
+        await service._handle_context(one)
+        await service._handle_context(one)
+        both = LLMContext([{"role": "tool", "tool_call_id": "c1", "content": '{"ok": true}'},
+                           {"role": "tool", "tool_call_id": "c2", "content": {"slots": []}}])
+        await service._handle_context(both)
+        await service._dispatch({"type": "response.done", "response": {"id": "r1", "status": "completed"}})
+        assert [event["type"] for event in seen["sent"]] == ["conversation.item.create"] * 2
+        assert [event["item"] for event in seen["sent"]] == [
+            {"type": "function_call_output", "call_id": "c1", "output": '{"ok": true}'},
+            {"type": "function_call_output", "call_id": "c2", "output": '{"slots": []}'}]
+
+    async def test_the_services_detector_decides_the_callers_turn(self):
+        service, seen = self._service()
+        await service._dispatch({"type": "input_audio_buffer.speech_started"})
+        await service._dispatch({"type": "input_audio_buffer.speech_stopped"})
+        assert seen["broadcast"] == ["ProposedUserStartedSpeakingFrame", "ProposedUserStoppedSpeakingFrame"]
+
+    async def test_a_cut_reply_stays_cut_and_the_next_one_plays(self):
+        """The server trims its own history, so nothing is sent back about what was heard."""
+        from pipecat.frames.frames import InterruptionFrame
+        from pipecat.processors.frame_processor import FrameDirection
+
+        service, seen = self._service()
+        await service._dispatch({"type": "response.created", "response": {"id": "r1"}})
+        await service._dispatch(self._audio())
+        await service._dispatch({"type": "input_audio_buffer.speech_started"})
+        await service.process_frame(InterruptionFrame(), FrameDirection.DOWNSTREAM)
+        before = len(seen["pushed"])
+        await service._dispatch(self._audio())
+        await service._dispatch(self._words("late"))
+        assert seen["pushed"][before:] == [] and seen["sent"] == []
+        await service._dispatch({"type": "response.done", "response": {"id": "r1", "status": "cancelled"}})
+        await service._dispatch({"type": "response.created", "response": {"id": "r2"}})
+        await service._dispatch(self._audio("r2"))
+        assert [name for name, _, _ in seen["pushed"]][-3:] == [
+            "LLMFullResponseStartFrame", "TTSStartedFrame", "TTSAudioRawFrame"]
+
+    async def test_words_reach_the_record_only_once_their_reply_makes_a_sound(self):
+        service, seen = self._service()
+        await service._dispatch(self._words("Goodbye."))
+        await service._dispatch({"type": "response.done", "response": {"id": "r1", "status": "completed"}})
+        await service._dispatch({"type": "response.created", "response": {"id": "r2"}})
+        await service._dispatch(self._words("Sure, ", "r2"))
+        assert not [name for name, _, _ in seen["pushed"] if name == "TTSTextFrame"]
+        await service._dispatch(self._audio("r2"))
+        await service._dispatch(self._words("one moment.", "r2"))
+        assert [frame.text for name, _, frame in seen["pushed"] if name == "TTSTextFrame"] == ["Sure, ", "one moment."]
+
+    async def test_the_callers_words_travel_upstream_to_the_context(self):
+        from pipecat.processors.frame_processor import FrameDirection
+
+        service, seen = self._service()
+        await service._dispatch({"type": "conversation.item.input_audio_transcription.failed",
+                                 "item_id": "u0", "error": {"code": "transcription_failed"}})
+        await service._dispatch({"type": "conversation.item.input_audio_transcription.completed",
+                                 "item_id": "u1", "transcript": "I need to reschedule."})
+        [(name, direction, frame)] = seen["pushed"]
+        assert name == "TranscriptionFrame" and direction is FrameDirection.UPSTREAM
+        assert frame.text == "I need to reschedule." and seen["errors"] == []
+
+    async def test_service_failures_are_errors(self):
+        service, seen = self._service()
+        await service._dispatch({"type": "error", "error": {"code": "no_free_session"}})
+        await service._dispatch({"type": "response.done", "response": {
+            "id": "r1", "status": "failed", "status_details": {"error": {"code": "response_failed"}}}})
+        assert ["no_free_session" in seen["errors"][0], "response_failed" in seen["errors"][1]] == [True, True]
+
+        class Closed:
+            def __aiter__(self):
+                return self
+
+            async def __anext__(self):
+                raise StopAsyncIteration
+
+        for closing, expected in ((True, 0), (False, 1)):
+            service, seen = self._service(_websocket=Closed(), _closing=closing)
+            await service._receive()
+            assert len(seen["errors"]) == expected, closing
+
+
 class TestPolyAIRealtime:
     """Dialog-RSN-1: OpenAI's GA realtime shape, speaking in the vendor's own server-side voice."""
 
@@ -3290,9 +3509,9 @@ class TestCascadeCounterparts:
     def test_every_native_provider_has_a_counterpart(self):
         """A native row with nothing to compare against cannot answer the question.
 
-        Nova Sonic, GPT-Live, Phonic, Deepslate, Azure Realtime and Zoom have no
+        Nova Sonic, GPT-Live, Phonic, Deepslate, Azure Realtime, Fish and Zoom have no
         vendor-default counterpart: GPT-Live delegates to a backend, so its fair
-        pairing is a cascade on that backend; Phonic, Deepslate, PolyAI and Rime offer no
+        pairing is a cascade on that backend; Phonic, Deepslate, Fish, PolyAI and Rime offer no
         text model of their own on an API; the text models Voice Live serves next to Azure
         Realtime are OpenAI's, which the OpenAI cascade already covers; and Deepgram's
         Voice Agent is itself a cascade (Flux, GPT-4.1, Aura) behind one socket, as is Zoom's
@@ -3303,7 +3522,7 @@ class TestCascadeCounterparts:
         """
         paired = {c.counterpart_to for c in bot.TEXT_MODELS.values() if c.counterpart_to}
         tiers = {"openai-realtime-mini", "gemini-live-standard", "gemini-flash-live"}
-        unpaired = set(bot.PROVIDERS) - paired - {"nova-sonic", "gpt-live", "phonic", "deepslate", "azure-realtime", "polyai-dialog",
+        unpaired = set(bot.PROVIDERS) - paired - {"nova-sonic", "gpt-live", "phonic", "deepslate", "azure-realtime", "fish-realtime", "polyai-dialog",
                                          "smallest-hydra", "rime-prism", "deepgram-voice-agent", "zoom-voice-agent"} - tiers
         assert not unpaired, f"native providers with no cascade counterpart: {sorted(unpaired)}"
 
@@ -5371,7 +5590,7 @@ class TestAResultIsDeliveredWhileTheAgentIsStillSpeaking:
     def test_the_rows_that_only_forward_a_result_are_the_immediate_ones(self):
         assert {k for k, p in bot.PROVIDERS.items() if p.results == "immediate"} == {
             "gemini-live", "gemini-live-standard", "gemini-flash-live", "nova-sonic", "phonic", "deepslate",
-            "polyai-dialog", "rime-prism", "deepgram-voice-agent",
+            "fish-realtime", "polyai-dialog", "rime-prism", "deepgram-voice-agent",
         }
         for key in ("openai-realtime", "openai-realtime-mini", "grok-realtime"):
             assert bot.PROVIDERS[key].results == "after_speech", key

@@ -468,6 +468,23 @@
       }
     },
     {
+      "key": "fish-realtime",
+      "name": "Fish Audio Realtime1-Mini",
+      "vendor": "Fish Audio",
+      "siteId": "fish-realtime-v1-mini",
+      "runs": [
+        "fishrt_r1",
+        "fishrt_r2",
+        "fishrt_r3"
+      ],
+      "details": {
+        "modelId": "realtime-1-mini",
+        "voice": "Fish default",
+        "setting": "Fish's own turn detection",
+        "sampleRateHz": 24000
+      }
+    },
+    {
       "key": "polyai-agent-studio",
       "name": "PolyAI Agent Studio",
       "vendor": "PolyAI",

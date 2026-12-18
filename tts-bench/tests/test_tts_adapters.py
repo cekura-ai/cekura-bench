@@ -2403,3 +2403,231 @@ class TestBosonLive:
                     await live.connect()
                 await live.close()
             assert [frame["type"] for frame in seen] == ["start"]                  # no text was ever sent
+
+
+# -- Spero -------------------------------------------------------------------
+
+SPERO_VOICES = {"object": "list", "data": [{"id": "spero-f1", "object": "voice"}, {"id": "spero-m1", "object": "voice"}]}
+
+
+async def _spero_server(speak_reply):
+    """A local stand-in for api.spero.audio: ``GET /v1/voices`` (no key) and ``POST /v1/audio/speech``."""
+    requests: list[dict] = []
+
+    async def voices(request):
+        requests.append({"path": request.path, "auth": request.headers.get("Authorization")})
+        return web.json_response(SPERO_VOICES)
+
+    async def speak(request):
+        body = await request.json()
+        requests.append({"path": request.path, "auth": request.headers.get("Authorization"), "body": body})
+        return await speak_reply(request, body)
+
+    app = web.Application()
+    app.router.add_get("/v1/voices", voices)
+    app.router.add_post("/v1/audio/speech", speak)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    return runner, f"http://127.0.0.1:{site._server.sockets[0].getsockname()[1]}", requests
+
+
+async def _spero_pcm(request, pcm: bytes, rate: int = 24000, pieces: tuple[int, ...] = (7, 333, 1, 4096)):
+    """Stream ``pcm`` as Spero's chunked ``audio/pcm`` body, in pieces that cut through samples."""
+    response = web.StreamResponse(headers={
+        "Content-Type": f"audio/pcm;rate={rate};channels=1", "X-Request-Id": "req-1", "X-Queue-Wait-Ms": "3",
+        "X-Model": "spero-v1", "X-Voice": "spero-f1"})
+    await response.prepare(request)
+    at, turn = 0, 0
+    while at < len(pcm):
+        size = pieces[turn % len(pieces)]
+        await response.write(pcm[at:at + size])
+        await asyncio.sleep(0)
+        at, turn = at + size, turn + 1
+    await response.write_eof()
+    return response
+
+
+class TestSpero:
+    def test_a_stream_by_default_a_whole_file_when_asked_and_the_host_the_sandbox_allows(self):
+        from tts_bench.adapters.spero import SperoAdapter
+        from tts_bench.registry import SPERO_F1
+
+        spero, _ = adapter(SperoAdapter, "spero-v1", SPERO_F1)
+        assert f"{spero.base}{spero.speech_path}" == "https://api.spero.audio/v1/audio/speech"
+        assert spero._prewarm_url() == "https://api.spero.audio/v1/voices"
+        assert spero._headers() == {"Authorization": "Bearer unused"}
+        assert spero._request_args("Your order ships on Tuesday.")["json"] == {
+            "model": "spero-v1", "voice": SPERO_F1, "input": "Your order ships on Tuesday.", "response_format": "pcm",
+            "stream": True}
+        spero.config = TTSConfig("spero-v1", "spero-m1", sample_rate=16000, options=(("stream", "false"),))
+        assert spero._request_args("Hello.")["json"] == {
+            "model": "spero-v1", "voice": "spero-m1", "input": "Hello.", "response_format": "pcm", "sample_rate": 16000}
+        assert not (spero.supports_streamed_input or spero.supports_cancel or spero.supports_continuation)
+
+        entry = PROVIDERS["spero"]
+        assert entry.adapter is SperoAdapter and entry.credential_env == "SPERO_API_KEY"
+        assert [(m.model, m.voice, m.rate, m.options) for m in entry.models] == [
+            ("spero-v1", SPERO_F1, 24000, (("normalize", "true"),))]
+        assert urlsplit(SperoAdapter.base).hostname == "api.spero.audio"
+
+    def test_normalize_is_sent_only_when_the_run_names_it_in_spero_s_order(self):
+        from tts_bench.adapters.spero import SperoAdapter
+        from tts_bench.registry import SPERO_F1
+
+        spero, _ = adapter(SperoAdapter, "spero-v1", SPERO_F1)
+        spero.config = TTSConfig("spero-v1", SPERO_F1, options=(("normalize", "true"),))
+        body = spero._request_args("Your balance is $12.50.")["json"]
+        assert list(body.items()) == [("model", "spero-v1"), ("voice", SPERO_F1), ("input", "Your balance is $12.50."),
+                                      ("stream", True), ("normalize", True), ("response_format", "pcm")]
+        spero.config = TTSConfig("spero-v1", SPERO_F1, options=(("normalize", "false"),))
+        assert spero._request_args("Hi.")["json"]["normalize"] is False
+        spero.config = TTSConfig("spero-v1", SPERO_F1)
+        assert "normalize" not in spero._request_args("Hi.")["json"]
+        with pytest.raises(AdapterError, match="normalize must be true or false"):
+            SperoAdapter.unsupported_reason(TTSConfig("spero-v1", SPERO_F1, options=(("normalize", "on"),)))
+
+    async def test_a_stream_too_long_once_normalized_is_void_with_spero_s_reason(self, tmp_path, monkeypatch):
+        from tts_bench.adapters.spero import SperoAdapter
+
+        items = corpus.by_id()
+        greet, prep = items["prose.greet"], items["long.prep"]
+        tone = (8000).to_bytes(2, "little", signed=True) + (-8000).to_bytes(2, "little", signed=True)
+
+        async def speak(request, body):
+            if body["input"] == prep.text:
+                return web.json_response({"error": {"code": "invalid_request", "type": "invalid_request_error",
+                                                    "message": "This text is too long once its numbers are written out. "
+                                                               "Send it in smaller parts."}}, status=400)
+            return await _spero_pcm(request, tone * 12 * len(body["input"]))
+
+        server, base, requests = await _spero_server(speak)
+        try:
+            monkeypatch.setattr(SperoAdapter, "base", base)
+            spec = RunSpec(provider="spero", items=[greet, prep], repeats=1, sentinel=False, probes=[OneShot()],
+                           store=str(tmp_path))
+            runner = Runner(spec, api_key="secret-key")
+            await runner.run()
+        finally:
+            await server.cleanup()
+        cells = {c.item: c for c in runner.cells}
+        assert cells["prose.greet"].verdict == "pass"
+        void = cells["long.prep"].void
+        assert void.startswith("provider refused: HTTP 400") and "too long once its numbers are written out" in void
+        assert "over the provider's input limit" in void and cells["long.prep"].verdict is None
+        speech = [r for r in requests if r["path"] == "/v1/audio/speech"]
+        assert speech and all(list(r["body"]) == ["model", "voice", "input", "stream", "normalize", "response_format"]
+                              and r["body"]["normalize"] is True for r in speech)
+        # Any other 400 is still the service's error, not a refusal.
+        assert not is_refusal('HTTP 400: {"error":{"code":"invalid_request","message":"Bad."}}')
+
+    def test_what_spero_refuses_with_400_is_an_exclusion_not_a_request(self):
+        from tts_bench.adapters.spero import SperoAdapter
+
+        reason = SperoAdapter.unsupported_reason
+        assert reason(TTSConfig("spero-v1", "spero-f1")) is None
+        assert reason(TTSConfig("spero-v1", "spero-m1")) == \
+            "spero does not stream spero-m1 (files only; run it with option stream=false)"
+        assert reason(TTSConfig("spero-v1", "spero-m1", options=(("stream", "false"),))) is None
+        assert reason(TTSConfig("spero-v1", "spero-f1", sample_rate=16000)) == "spero streams only 24000 Hz PCM"
+        assert reason(TTSConfig("spero-v1", "spero-f1", sample_rate=8000, options=(("stream", "false"),))) is None
+        assert reason(TTSConfig("spero-v1", "spero-f1", speed=1.05)) == "spero takes no speed on a stream"
+        assert reason(TTSConfig("spero-v1", "spero-f1", sample_rate=44100, options=(("stream", "false"),))) == \
+            "spero does not emit 44100 Hz PCM"
+        assert reason(TTSConfig("spero-v1", "spero-f1"), needs=("cancel",)) == "spero has no cancel"
+        with pytest.raises(AdapterError, match="stream must be true or false"):
+            reason(TTSConfig("spero-v1", "spero-f1", options=(("stream", "yes"),)))
+
+    async def test_a_run_measures_one_shot_and_repeat_excludes_the_rest_and_retries_refusals(self, tmp_path,
+                                                                                             monkeypatch):
+        from tts_bench.adapters.spero import SperoAdapter
+        from tts_bench.probes import Cancel, Continuation
+
+        items = corpus.by_id()
+        greet, hold, prep = items["prose.greet"], items["prose.hold"], items["long.prep"]
+        tone = (8000).to_bytes(2, "little", signed=True) + (-8000).to_bytes(2, "little", signed=True)
+
+        async def speak(request, body):
+            if body["input"] == hold.text:
+                return web.json_response({"error": {"code": "insufficient_balance", "type": "billing_error",
+                                                    "message": "Your balance does not cover this request."}}, status=402)
+            return await _spero_pcm(request, tone * 12 * len(body["input"]))   # 1 ms of audio per character
+
+        server, base, requests = await _spero_server(speak)
+        try:
+            monkeypatch.setattr(SperoAdapter, "base", base)
+            spec = RunSpec(provider="spero", items=[greet, hold, prep], repeats=1, sentinel=False,
+                           probes=[OneShot(), Repeat(), StreamedInput(words_per_s=100), Continuation(frame_gap_ms=10),
+                                   Cancel()], store=str(tmp_path))
+            runner = Runner(spec, api_key="secret-key")
+            await runner.run()
+        finally:
+            await server.cleanup()
+        cells = {(c.probe, c.item): c for c in runner.cells}
+
+        shot = cells[("one_shot", "prose.greet")]
+        assert shot.verdict == "pass" and shot.values["ttfa_ms"] is not None
+        assert shot.values["audio_ms"] == pytest.approx(len(greet.text), abs=1)
+        assert cells[("repeat", "prose.greet")].verdict == "pass"
+        for probe in ("streamed_input", "continuation", "cancel"):
+            excluded = [c for c in runner.cells if c.probe == probe]
+            assert excluded and all(c.void.startswith("configuration not supported") for c in excluded), probe
+        for probe in ("one_shot", "repeat"):
+            assert cells[(probe, "prose.hold")].void.startswith("provider refused: HTTP 402"), probe
+
+        speech = [r for r in requests if r["path"] == "/v1/audio/speech"]
+        assert speech and all(r["auth"] == "Bearer secret-key" for r in speech)
+        assert all({k: v for k, v in r["body"].items() if k != "input"} ==
+                   {"model": "spero-v1", "voice": "spero-f1", "response_format": "pcm", "stream": True, "normalize": True}
+                   for r in speech)
+        syntheses = json.dumps([json.loads(p.read_text()) for p in tmp_path.rglob("syntheses.json")])
+        assert "req-1" in syntheses and "x-queue-wait-ms" in syntheses   # Spero's request id and queue wait kept
+        assert not [p for p in tmp_path.rglob("*.json*") if "secret-key" in p.read_text()]
+
+    async def test_an_unoffered_voice_stops_before_t0_and_a_refused_cut_odd_or_mislabelled_stream_is_an_error(self):
+        from tts_bench.adapters.spero import SperoAdapter
+
+        async def speak_reply(request, body):
+            text = body["input"]
+            if text == "busy":
+                return web.json_response({"error": {"code": "rate_limited", "message": "Too many requests."}},
+                                         status=429, headers={"Retry-After": "1"})
+            if text == "odd":
+                return await _spero_pcm(request, b"\x01\x00" * 100 + b"\x01")
+            if text == "rate":
+                return await _spero_pcm(request, b"\x01\x00" * 100, rate=16000)
+            # Spero drops the connection when a stream fails after audio starts.
+            response = web.StreamResponse(headers={"Content-Type": "audio/pcm;rate=24000;channels=1"})
+            await response.prepare(request)
+            await response.write(b"\x01\x00" * 100)
+            await asyncio.sleep(0.05)
+            request.transport.close()
+            return response
+
+        async def speak(base: str, text: str, voice: str = "spero-f1"):
+            clock = Clock()
+            spero = SperoAdapter(TTSConfig(model="spero-v1", voice=voice), "secret-key", EventLog(clock), clock)
+            spero.base = base
+            async with spero:
+                await spero.open_context("main")
+                await spero.send("main", text)
+                await spero.finish("main")
+                return await spero.wait("main", 5.0)
+
+        server, base, requests = await _spero_server(speak_reply)
+        try:
+            with pytest.raises(AdapterError, match="voice spero-x9 is not offered"):
+                await speak(base, "never sent", voice="spero-x9")
+            busy = await speak(base, "busy")
+            odd = await speak(base, "odd")
+            rate = await speak(base, "rate")
+            cut = await speak(base, "cut short")
+        finally:
+            await server.cleanup()
+        assert busy.error.startswith("HTTP 429") and is_refusal(busy.error)
+        assert odd.error == "stream ended inside a sample (1 trailing byte)" and len(odd.pcm) == 200
+        assert rate.error == "asked for 24000 Hz, got 16000 Hz" and not rate.pcm
+        assert cut.error is not None and cut.error.startswith("http: ") and not is_refusal(cut.error)
+        assert [r["path"] for r in requests].count("/v1/audio/speech") == 4
+        assert all(r["auth"] is None or r["auth"] == "Bearer secret-key" for r in requests)

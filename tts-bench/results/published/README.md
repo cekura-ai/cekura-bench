@@ -35,6 +35,7 @@ replaces the base run's.
 | Inworld TTS-2 Flash and TTS-2 (creative delivery) | `campaign-1019-inworld` | none |
 | Boson AI Higgs TTS 3, voice default, over the speech websocket | `boson-higgs-tts-3-live-20261126` | none |
 | Boson AI Higgs TTS 3.1, voice default, over the speech websocket | `boson-higgs-tts-3-1-live-20261202` | none |
+| Spero v1, voice Spero F1, over its HTTP stream (normalize on) | `campaign-1207-spero-normalize` | `campaign-1207-spero-normalize-load` |
 | Murf Falcon 2.1, voice Judith | `murf-falcon-judith-20261113` | none |
 | HeyGen Voice 1 Turbo, voice Nadine, over the streaming websocket | `heygen-voice-ws-20261119` | none |
 | HeyGen Voice 1, voice Nadine, over the streaming websocket | `heygen-voice-ws-20261119` | named in its summary's `amendments` |
@@ -78,6 +79,20 @@ published runs. Its `boson-higgs-tts-3-1-live-20261202` run measured Higgs TTS
 3.1 the same way, at Boson's request, settled the same way; from that run's
 commit the adapter waits for Boson's `started` reply before t0, which moved
 first audio by about 17 ms on 3.1 and not at all on 3.
+Spero's `campaign-1207-spero-normalize` run measured Spero v1 with the voice
+`spero-f1` over `POST /v1/audio/speech` with `stream: true` and Spero's opt-in
+`normalize: true`, as Spero suggested. The request body is exactly
+`{"model": "spero-v1", "voice": "spero-f1", "input": ..., "stream": true,
+"normalize": true, "response_format": "pcm"}`, with no other field and no
+change to the text on our side. The whole text goes in one request and 24 kHz
+PCM comes back as it is synthesised, so streaming, stopping and continuation
+are declared exclusions, as for every whole-text HTTP row. `spero-f1` is the
+one of Spero's two voices that streams. Its load figures (8 streams at once)
+come from `campaign-1207-spero-normalize-load`, run alongside on the same
+commit; that run's three sentinel reads replace the base run's in the summary.
+Where Deepgram and Whisper split on its hard parts or words, Zoom Scribe
+settled them (57 recordings; none unresolved). An earlier run without
+normalize (`campaign-1207-spero`) is not published.
 
 SpeechifyAI's site rows come from two endpoints of the same model and voice, as
 `config/site-models.json` says with `streamedFrom`: every one-shot figure from

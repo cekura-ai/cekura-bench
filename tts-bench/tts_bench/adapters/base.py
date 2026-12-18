@@ -40,8 +40,13 @@ class AdapterError(RuntimeError):
 # a balance, a quota or a rate limit. Such a cell measured nothing about the
 # voice, so it is void and a resume runs it again; any other provider error on
 # a request the account was allowed to make is a failure of the service.
+# An adapter may also mark an input the provider declines as over its own
+# documented length limit (``OVER_INPUT_LIMIT``): that cell measured nothing
+# about the voice either, so it is void with the provider's reason, never a pass.
+OVER_INPUT_LIMIT = "over the provider's input limit"
 _REFUSAL = re.compile(
     r"\b(?:HTTP )?(?:401|402|403|429)\b|unauthori[sz]ed|forbidden|invalid.{0,12}(?:api.?key|token|credential)"
+    r"|over the provider's input limit"
     r"|quota|rate.?limit|too many (?:requests|concurrent)|concurren\w* (?:limit|requests? exceeded)"
     r"|balance|credits?\b|insufficient|billing|payment|exhausted|permission denied",
     re.IGNORECASE,

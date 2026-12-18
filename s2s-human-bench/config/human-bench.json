@@ -500,6 +500,25 @@
         "setting": "Over a Vapi web call (WebRTC); Soniox stt-rt-v5 in English with Deepgram Nova-3 as fallback; background-speech denoising off",
         "turns": "Vapi start and stop speaking plans (0.4 s wait, stop after 2 words)"
       }
+    },
+    {
+      "key": "fish-agent-platform",
+      "name": "Fish Agent Platform",
+      "vendor": "Fish Audio",
+      "siteId": "fish-agent-platform",
+      "platformOnly": true,
+      "runs": [
+        "fish_r1",
+        "fish_r2",
+        "fish_r3"
+      ],
+      "details": {
+        "modelId": "Live 3 on Fish Agent Platform",
+        "voice": "Milo (Live 3)",
+        "setting": "Over a Fish web call; Claude Fable 5.1, with GPT-6.1 Terra Fast as backup after 1.7 s",
+        "turns": "Fish turn handling, Fish Transcribe Stream 1 speech-to-text",
+        "sampleRateHz": 24000
+      }
     }
   ],
   "suites": [

@@ -1490,6 +1490,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+kuroko = [
+    { name = "onnxruntime" },
+]
 s2s = [
     { name = "aws-sdk-bedrock-runtime" },
     { name = "deepslate-core" },
@@ -1519,6 +1522,7 @@ requires-dist = [
     { name = "deepslate-core", marker = "extra == 's2s'", specifier = "==0.1.20" },
     { name = "huggingface-hub", specifier = "==1.17.0" },
     { name = "numpy", specifier = "==2.4.6" },
+    { name = "onnxruntime", marker = "extra == 'kuroko'", specifier = "==1.23.2" },
     { name = "onnxruntime", marker = "extra == 'smart-turn'", specifier = "==1.23.2" },
     { name = "pyarrow", specifier = "==24.0.0" },
     { name = "soundfile", specifier = "==0.13.1" },
@@ -1528,7 +1532,7 @@ requires-dist = [
     { name = "turnbench", git = "https://github.com/SesameAILabs/turnbench?rev=38a6f874322430cb3ca71d8a52aa1e636e88bad8" },
     { name = "websockets", marker = "extra == 's2s'", specifier = "==17.2" },
 ]
-provides-extras = ["smart-turn", "s2s-nova", "s2s"]
+provides-extras = ["smart-turn", "kuroko", "s2s-nova", "s2s"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = "==9.0.3" }]

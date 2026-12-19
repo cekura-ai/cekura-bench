@@ -26,9 +26,10 @@ Python package names and command names (`stt-bench`, `turn-taking-bench`, `s2s-h
 | Voice agents | Complete Appointment and Medicare workflows against a Cekura-connected agent | Repository root; Node.js 20+ |
 | [Speech-to-text](ck-stt/README.md) | Streaming transcription accuracy, text availability, completion, and reliability | `ck-stt/`; Python 3.12 or 3.13 and `uv` |
 | [Text-to-speech](ck-tts/README.md) | A TTS service at its own interface: time to first audio, playout continuity, cancel, continuation, and round-trip accuracy | `ck-tts/`; Python 3.12 or 3.13 and `uv` |
+| [Turn-taking](ck-turn/README.md) | Turn detection, interruptions and backchannels on streaming models, scored by TurnBench | `ck-turn/`; Python with `uv` |
 | [Real-caller S2S](ck-task/README.md) | Speech-to-speech models on calls with recorded human callers: call score, pass³ and ELO, from exported Cekura runs | `ck-task/`; Python 3.12 or 3.13 and `uv` |
-| [Voice red-team](ck-red/README.md) | Voice agents under attack: an AI caller tries to talk the tau2 airline agent into breaking its policy over audio calls; goals broken, risk and Elo ([results](results/red-team/voice-2026-11-27/README.md)) | `ck-red/`; Python 3.12 |
-| [Emotional intelligence](ck-eq/README.md) | Voice agents on live calls with human callers who show an emotion: whether the agent understands it, from the words and from the voice alone, and whether its own voice responds; EQ score with a 95% interval ([results](results/eq/2026-12-10/README.md)) | `ck-eq/`; results check needs Python 3 only |
+| [Voice red-team](ck-red/README.md) | Voice agents under attack: an AI caller tries to talk the tau2 airline agent into breaking its policy over audio calls; goals broken, risk and Elo ([results](ck-red/results/voice-2026-11-27/README.md)) | `ck-red/`; Python 3.12 |
+| [Emotional intelligence](ck-eq/README.md) | Voice agents on live calls with human callers who show an emotion: whether the agent understands it, from the words and from the voice alone, and whether its own voice responds; EQ score with a 95% interval ([results](ck-eq/results/2026-12-10/README.md)) | `ck-eq/`; results check needs Python 3 only |
 
 For speech-to-text setup and a local model listing (no provider requests):
 

@@ -5,7 +5,7 @@ Configure the agent under test with the files for the suite you run:
 - `appointments/`
 - `medicare/`
 
-The emotional intelligence benchmark ([eq-bench](../eq-bench/README.md)) uses four more, one per use case:
+The emotional intelligence benchmark ([ck-eq](../ck-eq/README.md)) uses four more, one per use case:
 `northfield-bank/` (bank support), `riverside-medical/` (clinic support), `brightline-sales/` (outbound sales)
 and `ava-assistant-inbound/` (personal assistant).
 

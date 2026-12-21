@@ -21,6 +21,7 @@ import soundfile as sf
 
 from . import aircaps, amazon, gradium, mistral, murf, reson8, rime, trial_providers, zoom, fish
 from .audio_formats import derivative, resample_24k
+from .catalog import compute_region
 from .credentials import redact
 from .data import sha256, write_json
 from .diagnostics import local_probe, validate_preflight
@@ -35,7 +36,7 @@ MODELS = ('smallest-pulse', 'gradium-default', 'reson8-realtime', 'inworld-stt-1
 # Version 1 plans must list exactly MODELS, so later additions live separately.
 FULL_MODELS = (*MODELS, 'soniox-stt-rt-v5', 'zoom-scribe-live', 'zoom-scribe-pro-live', 'zoom-scribe-pro-v2-1-live', 'elevenlabs-scribe-v3-live',
                'murf-finch-global', 'mistral-voxtral-realtime-3', 'rime-stt', 'fish-transcribe-stream-2', 'amazon-transcribe-turbo', 'aircaps-live-1',
-               'gemini-transcribe-live-1')
+               'gemini-transcribe-live-1', 'sarvam-saaras-v4-fast')
 # Public-only runs stream the 1,000 Pipecat clips without the eight private
 # recordings. Inworld is listed again so it can be re-run on public clips alone.
 PUBLIC_LIVE_MODELS = ('gemini-3.8-live', 'gemini-3.8-live-extended-thinking', 'soniox-stt-rt-v5', 'inworld-stt-1',
@@ -145,6 +146,7 @@ def prepare(root, models=MODELS, workers=10, fast_inworld=False, public_only=Fal
                 private_pilot=None if fast_inworld or public_only else private['clips'][0]['clip_id'],
                 ramp_after_public_pilot=fast_inworld, items=items, code_hashes=hashes,
                 configs={m: json.loads(Path(f'config/models/{m}.json').read_text()) for m in models})
+    plan['compute_region'] = compute_region(plan['configs'])
     if public_only:
         plan['public_only'] = True
     write_json(root/'plan.json', plan)
@@ -429,7 +431,7 @@ async def worker(args):
         if sha256(Path(name)) != digest:
             raise ValueError('Worker code changed')
     key = require_credential(config)
-    os.environ.update(STT_BENCH_COMPUTE_PROVIDER='vercel-sandbox', STT_BENCH_COMPUTE_REGION='iad1', STT_BENCH_COMPUTE_INSTANCE=args.session_id)
+    os.environ.update(STT_BENCH_COMPUTE_PROVIDER='vercel-sandbox', STT_BENCH_COMPUTE_REGION=plan.get('compute_region', 'iad1'), STT_BENCH_COMPUTE_INSTANCE=args.session_id)
     state = dict(status='qualifying', assignment=assignment, started_at=now(), rows=[])
     def save():
         state['updated_at'] = now()

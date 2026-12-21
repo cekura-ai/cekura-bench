@@ -16,7 +16,7 @@ from stt_bench.credentials import command_environment, redact
 from stt_bench.providers import validate, transcript_at, reduce_events
 from stt_bench.streaming import EventLog, read_events, transmitted_silence_frames
 
-NAMES = ['soniox-stt-rt-v5', 'smallest-pulse', 'sarvam-saaras-v3-realtime', 'inworld-stt-1']
+NAMES = ['soniox-stt-rt-v5', 'smallest-pulse', 'sarvam-saaras-v3-realtime', 'sarvam-saaras-v4-fast', 'inworld-stt-1']
 
 
 def config(name):
@@ -209,3 +209,53 @@ def test_loopback_exchange_completion_and_failures(tmp_path, name, failure):
             assert received[-1] == wire.Protocol(c).finish(60)
             assert not any(e['kind'] == 'model_accepted' for e in events[:1])
     asyncio.run(check())
+
+
+V4 = ['sarvam-saaras-v4-fast']
+
+
+@pytest.mark.parametrize('name', V4)
+def test_saaras_v4_settings_and_run_lists(name):
+    from stt_bench import full_benchmark, turn_batch
+    from stt_bench.turn_runner import validate_profile
+    c = config(name)
+    q = parse_qs(urlsplit(wire.connection(c, 'fixture')[0]).query)
+    assert q['model'] == ['saaras:v4'] and q['mode'] == ['verbatim'] and q['stream_type'] == [name.rsplit('-', 1)[1]]
+    for key, value in (('stream_type', 'simulated'), ('mode', 'transcribe'), ('endpointing', 'vad')):
+        with pytest.raises(ValueError):
+            validate(dict(c, **{key: value}))
+    assert name in full_benchmark.FULL_MODELS and name in turn_batch.OPT_IN
+    profile = validate_profile(json.loads(Path(f'config/profiles/private-turns-v1/{name}.json').read_text()))
+    assert {k: profile[k] for k in c} == c
+
+
+def test_saaras_v4_joins_utterances_in_order_and_counts_empty_partials():
+    protocol = wire.Protocol(config(V4[0]))
+    for kind, idx, text in (('partial', 0, 'one'), ('partial', 1, 'three'), ('partial', 1, ''), ('final', 1, 'three four'),
+                            ('final', 0, 'one two'), ('partial', 0, 'late')):
+        protocol.feed({'event': f'transcript.{kind}', 'utterance_idx': idx, 'text': text})
+    snap = protocol.snapshot()
+    assert snap['final_text'] == 'one two three four' and not snap['partial_text']
+    assert snap['provider_metadata']['empty_partials'] == 1
+
+
+def test_saaras_v4_rejects_a_session_with_other_settings():
+    c = config(V4[0])
+    good = dict(model='saaras:v4', language_code='en-IN', stream_type='fast', mode='verbatim', turn_detection='manual',
+                sample_rate=16000)
+    protocol = wire.Protocol(c)
+    protocol.feed({'event': 'session.begin', 'config': good})
+    assert protocol.ready and not protocol.model_mismatch
+    protocol = wire.Protocol(c)
+    protocol.feed({'event': 'session.begin', 'config': {**good, 'model': 'saaras:v3-realtime'}})
+    assert protocol.model_mismatch
+    with pytest.raises(wire.shared.ProviderError, match='stream_type'):
+        wire.Protocol(c).feed({'event': 'session.begin', 'config': {**good, 'stream_type': 'balanced'}})
+
+
+def test_a_plan_measures_one_region():
+    from stt_bench.catalog import compute_region
+    assert compute_region({n: config(n) for n in V4}) == 'bom1'
+    assert compute_region({'soniox-stt-rt-v5': config('soniox-stt-rt-v5')}) == 'iad1'
+    with pytest.raises(ValueError):
+        compute_region({n: config(n) for n in (V4[0], 'soniox-stt-rt-v5')})

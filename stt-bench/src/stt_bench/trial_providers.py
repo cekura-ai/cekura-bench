@@ -16,7 +16,7 @@ from .credentials import redact
 from .streaming import stream_audio, transmitted_silence_frames
 
 MODELS = {'soniox': {'stt-rt-v5'}, 'smallest': {'pulse'},
-          'sarvam': {'saaras:v3-realtime'}, 'inworld': {'inworld/inworld-stt-1'}}
+          'sarvam': {'saaras:v3-realtime', 'saaras:v4'}, 'inworld': {'inworld/inworld-stt-1'}}
 ENDPOINTS = {
     'soniox': {'wss://stt-rt.soniox.com/transcribe-websocket'},
     'smallest': {'wss://api.smallest.ai/waves/v1/pulse/get_text'},
@@ -35,7 +35,15 @@ def validate(config):
                     finalize_ack_supported=p == 'soniox', requires_final_only_completion=True)
     expected['language'] = {'soniox': 'en', 'smallest': 'en', 'sarvam': 'en-IN', 'inworld': 'en-US'}[p]
     if p == 'sarvam':
-        expected.update(stream_type='balanced', mode='transcribe', endpointing='manual')
+        expected.update(endpointing='manual')
+        if config['model'] == 'saaras:v4':
+            # fast and balanced differ only in how partials are produced. The references are word
+            # for word, so finals use the word-for-word mode.
+            if config.get('stream_type') not in ('fast', 'balanced'):
+                raise ValueError('Saaras v4 stream_type must be fast or balanced')
+            expected.update(mode='verbatim')
+        else:
+            expected.update(stream_type='balanced', mode='transcribe')
     if p == 'smallest':
         expected.update(word_timestamps=True)
     if p == 'inworld':
@@ -82,6 +90,8 @@ class Protocol(shared.Protocol):
         self.accepted = False
         self.voice_profiles = []
         self.usage = None
+        self.saaras_v4 = config['model'] == 'saaras:v4'
+        self.empty_partials = 0
 
     def setup(self, secret=''):
         c = self.config
@@ -124,6 +134,30 @@ class Protocol(shared.Protocol):
         self.put(self.sequence, text, final)
         if final:
             self.sequence += 1
+
+    def saaras_v4_begin(self, echoed):
+        """session.begin echoes the session's settings; a different one voids the run."""
+        c = self.config
+        self.model_mismatch |= echoed.get('model', c['model']) != c['model']
+        for key, value in dict(language_code=c['language'], stream_type=c['stream_type'], mode=c['mode'],
+                               turn_detection=c['endpointing'], sample_rate=c['sample_rate']).items():
+            if echoed.get(key, value) != value:
+                raise shared.ProviderError(f'Sarvam session uses a different {key}')
+
+    def saaras_v4_segment(self, m, final):
+        """A long manual turn is split into utterances, joined in utterance_idx order.
+
+        Empty partials are counted in provider_metadata.
+        """
+        text, key = m.get('text', ''), m.get('utterance_idx')
+        if not isinstance(text, str):
+            raise shared.ProviderError('Transcript must be a string')
+        text = text.strip()
+        self.empty_partials += not final and not text
+        self.put(self.sequence if key is None else key, text, final)
+        if final:
+            self.sequence += 1
+            self.finals = dict(sorted(self.finals.items()))
 
     def profile(self, value):
         if value is None:
@@ -180,10 +214,15 @@ class Protocol(shared.Protocol):
         elif p == 'sarvam':
             kind = m.get('event')
             if kind == 'session.begin':
+                if self.saaras_v4:
+                    self.saaras_v4_begin(m.get('config') or {})
                 self.ready = self.accepted = True
             elif kind in ('transcript.partial', 'transcript.final'):
                 self.accepted = True
-                self.segment(m.get('text', ''), kind == 'transcript.final')
+                if self.saaras_v4:
+                    self.saaras_v4_segment(m, kind == 'transcript.final')
+                else:
+                    self.segment(m.get('text', ''), kind == 'transcript.final')
             elif kind == 'session.end' and self.closing:
                 self.accepted = self.terminal = True
                 self.usage = {k: m[k] for k in ('audio_duration_s',) if k in m}
@@ -214,6 +253,8 @@ class Protocol(shared.Protocol):
         else:
             result = super().snapshot()
         result['provider_metadata'] = {'voice_profiles': list(self.voice_profiles), 'usage': self.usage}
+        if self.saaras_v4:
+            result['provider_metadata']['empty_partials'] = self.empty_partials
         return result
 
 

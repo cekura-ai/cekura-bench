@@ -13,6 +13,10 @@ import { waitForCompletion } from './vercel_command_wait.mjs';
 // without leaving a full disk copy of every finished sandbox billed for 30 days.
 export const SNAPSHOT_RETENTION = { count: 1, expiration: 5 * 24 * 3600 * 1000 };
 
+// Snapshots cannot leave their region, so every region has its own prepared base.
+export const computeRegion = plan => plan.compute_region ?? 'iad1';
+export const baseReceipt = region => `reports/vercel-models/preparation${region === 'iad1' ? '' : '-' + region}.json`;
+
 export function validatePlan(plan) {
   if (plan.region !== 'iad1' || plan.vcpus !== 2 || plan.timeoutMs !== 86400000)
     throw new Error('Expected iad1, 2 vCPUs and a 24-hour Pro session');

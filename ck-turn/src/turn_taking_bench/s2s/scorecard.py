@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-SCHEMA = "ck-turn/s2s-scorecard/1"
+SCHEMA = "turn-taking-bench/s2s-scorecard/1"
 
 
 # ---- loading ---------------------------------------------------------------------------------

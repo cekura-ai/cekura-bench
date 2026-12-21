@@ -47,8 +47,8 @@ service_bridge._ensure_path()
 from service.caller import BranchingCaller, VOID_SLIP_MS  # noqa: E402
 from service.events import Clock  # noqa: E402
 
-SCHEMA = "ck-turn/track2-live-run/2"
-SUMMARY_SCHEMA = "ck-turn/track2-summary/2"
+SCHEMA = "turn-taking-bench/track2-live-run/2"
+SUMMARY_SCHEMA = "turn-taking-bench/track2-summary/2"
 VAD_MODEL = assets_dir("smart_turn_v3") / "silero_vad.onnx"
 BARGE_OFFSETS_S = (1.0, 2.0, 3.0)
 BACKCHANNEL_FIRST_S, BACKCHANNEL_STEP_S, BACKCHANNEL_MAX = 2.5, 2.5, 4
@@ -752,7 +752,7 @@ def combine(run_dirs: list[Path], out: Path) -> dict:
 
 # ---- offline re-score ------------------------------------------------------------------
 
-RESCORE_SCHEMA = "ck-turn/track2-rescore/1"
+RESCORE_SCHEMA = "turn-taking-bench/track2-rescore/1"
 
 
 def _saved_measurement(conv_dir: Path):

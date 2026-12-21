@@ -33,7 +33,7 @@ from tts_bench.naturalness import rows as naturalness_rows
 from tts_bench.score import ARBITERS
 from tts_bench.store import latest_cells, read_jsonl
 
-SCHEMA = "ck-tts/site-summary/1"
+SCHEMA = "tts-bench/site-summary/1"
 SITE_SCHEMA = 1
 RUNAWAY_FACTOR = 2.0      # a recording this many times the model's typical length for the same text...
 RUNAWAY_EXCESS_MS = 3000  # ...and at least this much longer is a runaway, not a slower reading

@@ -25,7 +25,7 @@ from s2s_human_bench.task_metric import _StripAnnotations
 HEADER = """\
 # Human Bench: entity capture (Cekura custom-code metric, binary, no LLM).
 #
-# Built from ck-task/src/s2s_human_bench/entities.py and tasks.py by `s2s-human-bench entity-metric`,
+# Built from s2s-human-bench/src/s2s_human_bench/entities.py and tasks.py by `s2s-human-bench entity-metric`,
 # with a private entity file embedded (ENTITIES). Change those and rebuild; never edit this copy.
 # TRUE: the agent's first use of the detail the caller gave was right. FALSE: it was wrong.
 # None: the scenario has no detail, the detail was never used, or no verdict.

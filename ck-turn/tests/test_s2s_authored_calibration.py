@@ -103,7 +103,7 @@ def test_sidecar_is_reproducible_and_source_results_are_immutable(tmp_path, monk
     (directory/'timelines.json').write_text(json.dumps({'agent': adapter.agent_timeline.as_json()}))
     original = {**event(), 'verdict': 'pass', 'stop_ms': 200}
     (directory/'result.json').write_text(json.dumps({'events': [original]}))
-    (source/'run.json').write_text(json.dumps({'schema': 'ck-turn/authored-live-run/1',
+    (source/'run.json').write_text(json.dumps({'schema': 'turn-taking-bench/authored-live-run/1',
         'status': 'complete', 'provider': 'fake', 'model': 'scripted',
         'conversations': [{'conversation_id': 'c', 'repeat': 1}]}))
     before = {p.name: p.read_bytes() for p in directory.iterdir()}

@@ -441,7 +441,7 @@ class Runner:
             attempt=attempt, session=self.session,
         )
         prov.write_json(directory / "cell.json", {
-            "schema": "ck-tts/cell/1",
+            "schema": "tts-bench/cell/1",
             "methodology_version": METHODOLOGY_VERSION,
             "run_id": self.root.name,
             "cell_id": slug,

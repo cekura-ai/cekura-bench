@@ -43,7 +43,7 @@ from turn_taking_bench.author import service_bridge
 from turn_taking_bench.s2s import SYSTEM_PROMPT, prompt_sha256
 from turn_taking_bench.s2s.credentials import credential
 
-SCHEMA = "ck-turn/s2s-interaction/1"
+SCHEMA = "turn-taking-bench/s2s-interaction/1"
 BARGE_IN_MS: tuple[float, ...] = (400.0, 900.0, 1500.0)
 BACKCHANNEL_MS: tuple[float, ...] = (400.0, 900.0)
 NEEDED_CLIPS: tuple[str, ...] = ("open.book", "bargein.stop", "token.backchannel")

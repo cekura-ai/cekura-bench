@@ -44,7 +44,7 @@ import numpy as np
 
 from turn_taking_bench.s2s.authored_vad import CHUNK, RATE as VAD_RATE, fresh_probs, local_probs, to_16k
 
-SCHEMA = "ck-turn/track2-speech-cessation/4"
+SCHEMA = "turn-taking-bench/track2-speech-cessation/4"
 FRAME_S = 0.005
 OBSERVATION_S = 1.2
 WINDOW_S = 1.0

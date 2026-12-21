@@ -16,7 +16,7 @@ import numpy as np
 
 from turn_taking_bench.author import service_bridge
 
-SCHEMA = "ck-turn/s2s-authored-interaction/1"
+SCHEMA = "turn-taking-bench/s2s-authored-interaction/1"
 BOOTSTRAP_DRAWS = 2000
 BOOTSTRAP_SEED = 7
 SUCCESS_WINDOW_S = 1.0

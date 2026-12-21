@@ -1,6 +1,6 @@
 # Human Bench: main task completion (Cekura custom-code metric, binary, no LLM).
 #
-# Built from ck-task/src/s2s_human_bench/tasks.py by `s2s-human-bench task-metric`; change
+# Built from s2s-human-bench/src/s2s_human_bench/tasks.py by `s2s-human-bench task-metric`; change
 # tasks.py and rebuild, never this copy. Reads the scenario's main task from the test profile field
 # eval_target_task (JSON: requirements, must_not_run, then_undo, undo_tools) and decides from the
 # call's tool calls whether the agent completed it.

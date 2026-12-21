@@ -18,7 +18,7 @@ from turn_taking_bench.runner import harness_git_state
 from turn_taking_bench.s2s.authored_metrics import summarize as legacy_summary
 from turn_taking_bench.s2s.authored_vad import SpeechVeto
 
-SCHEMA = 'ck-turn/authored-acoustic-calibration/2'
+SCHEMA = 'turn-taking-bench/authored-acoustic-calibration/2'
 THRESHOLDS_DBFS = (-60.0, -50.0, -40.0)
 FRAME_S = .01
 MAX_SPREAD_MS = 10.0
@@ -180,7 +180,7 @@ def calibrate_run(run_dir, out, model_path):
     if out.exists() or out == run_dir or run_dir in out.parents:
         raise FileExistsError('calibration output must be a fresh directory outside the source run')
     info = json.loads((run_dir/'run.json').read_text())
-    if info.get('schema') != 'ck-turn/authored-live-run/1' or info.get('status') != 'complete':
+    if info.get('schema') != 'turn-taking-bench/authored-live-run/1' or info.get('status') != 'complete':
         raise ValueError('calibration requires a completed supported v1 authored run')
     veto = SpeechVeto(Path(model_path))  # validated locally; never downloaded
     audio = service_bridge.audio()

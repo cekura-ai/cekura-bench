@@ -26,7 +26,7 @@ service_bridge._ensure_path()
 from service.caller import BranchingCaller, VOID_SLIP_MS
 from service.events import Clock, EventLog
 
-SCHEMA = "ck-turn/authored-live-run/1"
+SCHEMA = "turn-taking-bench/authored-live-run/1"
 BOUNDARY = "first transmitted PCM sample; exact stimulus injection, not acoustic onset"
 OBSERVATION_S = 1.2
 

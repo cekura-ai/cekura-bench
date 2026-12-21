@@ -63,7 +63,7 @@ from service import transforms as T  # noqa: E402
 from service.audio import to_array, to_pcm  # noqa: E402
 from service.caller import BranchingCaller, Clip  # noqa: E402
 
-SCHEMA = "ck-turn/track2-condition/1"
+SCHEMA = "turn-taking-bench/track2-condition/1"
 NOISE_PERIOD_S = 120.0
 # Parameters of the service transforms (service/transforms.py TRANSFORMS; a
 # changed parameter there is a new transform name, so these cannot drift

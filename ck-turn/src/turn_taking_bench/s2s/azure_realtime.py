@@ -53,6 +53,12 @@ from service.adapters.openai_realtime import OpenAIRealtimeAdapter  # noqa: E402
 API_VERSION = "2026-07-15"
 SAMPLE_RATE = 24000
 CONNECT_TIMEOUT_S = 20.0
+# A healthy handshake takes ~1 s; East US 2 answers a share of attempts with HTTP 408
+# ("The operation was timeout.") after 22 s, independent of load, and in streaks. Nothing
+# is sent before the session opens, so a retry cannot change what is measured.
+CONNECT_ATTEMPT_S = 5.0
+CONNECT_BUDGET_S = 150.0
+RETRY_PAUSE_S = (1.0, 2.0, 4.0, 8.0, 15.0)
 DEFAULT_MODEL = "azure-realtime"
 DEFAULT_VOICE = "ava"
 ENDPOINT_ENV = "AZURE_VOICE_ENDPOINT"
@@ -109,7 +115,7 @@ def _setting(name: str) -> str | None:
 async def _websocket_connect(url: str, headers: dict[str, str]) -> Any:
     import websockets  # lazy: offline tests inject a fake connector
 
-    return await websockets.connect(url, additional_headers=headers, open_timeout=CONNECT_TIMEOUT_S, max_size=None)
+    return await websockets.connect(url, additional_headers=headers, open_timeout=CONNECT_ATTEMPT_S, max_size=None)
 
 
 class AzureRealtimeAdapter(OpenAIRealtimeAdapter):
@@ -119,6 +125,7 @@ class AzureRealtimeAdapter(OpenAIRealtimeAdapter):
     supports_manual_commit = True   # turn_detection null, as the pre-GA protocol; not exercised live
     supports_text_modality = True
     emits_vad_events = True
+    connect_budget_s = CONNECT_BUDGET_S + 2 * CONNECT_TIMEOUT_S  # retries, then session.created and session.updated
 
     def __init__(
         self,
@@ -139,10 +146,22 @@ class AzureRealtimeAdapter(OpenAIRealtimeAdapter):
         endpoint = self._endpoint or _setting(ENDPOINT_ENV)
         if not endpoint:
             raise AdapterError(f"{self.name}: {ENDPOINT_ENV} is not set")
-        try:
-            self._ws = await self._connector(realtime_url(endpoint, self.model), {"api-key": self._api_key})
-        except Exception as exc:  # noqa: BLE001 -- the reason is what we want to publish
-            raise AdapterError(f"{self.name} connect failed: {type(exc).__name__}: {exc}") from exc
+        loop = asyncio.get_running_loop()
+        deadline, attempt = loop.time() + CONNECT_BUDGET_S, 0
+        while True:
+            attempt += 1
+            try:
+                self._ws = await asyncio.wait_for(
+                    self._connector(realtime_url(endpoint, self.model), {"api-key": self._api_key}), CONNECT_ATTEMPT_S + 1
+                )
+                break
+            except Exception as exc:  # noqa: BLE001 -- the reason is what we want to publish
+                reason = f"{type(exc).__name__}: {exc}"
+                self.log.raw({"type": "connect.failed", "attempt": attempt, "error": reason[:300]})
+                pause = RETRY_PAUSE_S[min(attempt, len(RETRY_PAUSE_S)) - 1]
+                if loop.time() + pause + CONNECT_ATTEMPT_S > deadline:
+                    raise AdapterError(f"{self.name} connect failed {attempt} times: {reason}") from exc
+                await asyncio.sleep(pause)
 
         first = json.loads(await asyncio.wait_for(self._ws.recv(), CONNECT_TIMEOUT_S))
         self.log.raw(first)

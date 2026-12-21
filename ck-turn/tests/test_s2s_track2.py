@@ -59,6 +59,9 @@ def test_track2_prompt_is_separate_and_neutral():
     for word in ("brief", "interrupt", "backchannel", "turn", "short"):
         assert word not in low
     assert track2.prompt_info()["track1_prompt_sha256"] == prompt_sha256(SYSTEM_PROMPT)
+    assert track2.plan_prompt({"conversations": [{"conversation_id": "a"}]}) == track2.prompt_info()
+    assert track2.plan_prompt({"conversations": [{"conversation_id": "a", "instructions": "X"}]}) == {
+        "per_conversation_sha256": {"a": prompt_sha256("X")}}
 
 
 def test_schedule_is_model_independent_and_readmits_end_relative():
@@ -71,6 +74,40 @@ def test_schedule_is_model_independent_and_readmits_end_relative():
     sched = track2.schedule(conv)
     assert [sched[k]["nominal_offset_s"] for k in ("x1", "x2", "x3")] == [3.0, 3.0, 1.0]
     assert [sched[f"b{k}"]["nominal_offset_s"] for k in range(5)] == [2.5, 5.0, 7.5, 10.0, None]
+
+
+def _wav_plan(tmp_path):
+    import hashlib
+    clips = {}
+    for item_id, rate in (("t1", 8000), ("p1", 8000)):
+        path = tmp_path / f"{item_id}.wav"
+        sf.write(path, np.zeros(rate // 2, dtype="int16"), rate, subtype="PCM_16")
+        clips[item_id] = {"wav": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(), "text": item_id}
+    conversation = {"conversation_id": "c1", "spec_id": "c1", "timing": {"start_s": 1.0}, "void": None, "clips": clips,
+                    "items": [{"id": "t1", "speaker": "caller", "kind": "turn"},
+                              {"id": "a1", "speaker": "agent", "kind": "turn", "trigger_caller_id": "t1"},
+                              {"id": "p1", "speaker": "caller", "kind": "barge_in", "into": "a1", "offset_s": 2.0}]}
+    path = tmp_path / "plan.json"
+    path.write_text(json.dumps({"clip_source": "wav", "conversations": [conversation, {**conversation, "conversation_id": "c2"}]}))
+    return path
+
+
+def test_wav_plan_derives_the_schedule_keeps_the_clip_rate_and_filters_ids(tmp_path):
+    plan = track2.load_wav_plan(_wav_plan(tmp_path), ["c1"])
+    assert [c["conversation_id"] for c in plan["conversations"]] == ["c1"]
+    conversation = plan["conversations"][0]
+    assert conversation["schedule"]["p1"]["nominal_offset_s"] == 2.0
+    clips = track2.wav_clips(conversation, Path(plan["wav_root"]))
+    assert clips["p1"].rate == 8000 and clips["p1"].duration_ms == 500.0
+
+
+def test_wav_plan_refuses_a_changed_clip_or_an_unknown_id(tmp_path):
+    path = _wav_plan(tmp_path)
+    with pytest.raises(ValueError, match="no conversations"):
+        track2.load_wav_plan(path, ["nope"])
+    sf.write(tmp_path / "p1.wav", np.ones(4000, dtype="int16"), 8000, subtype="PCM_16")
+    with pytest.raises(ValueError, match="changed since the plan was built"):
+        track2.load_wav_plan(path)
 
 
 @needs_assets
@@ -134,6 +171,8 @@ def test_live_loop_scores_events_and_matched_controls(tmp_path, kind, yields, va
              {"id": "x1", "speaker": "caller", "kind": kind, "into": "a2", "offset_s": 2.2}]
     conv = {"conversation_id": "1", "spec_id": "T", "caller_voice": "f-us", "timing": {"start_s": 0.0},
             "items": items, "void": None}
+    if kind == "backchannel":  # a WAV plan from real calls carries each session's own prompt
+        conv["instructions"] = "You are a customer service agent for an energy supplier."
     conv["schedule"] = track2.schedule(conv)
     clips = {i["id"]: _clip(i["id"]) for i in items if i["speaker"] == "caller"}
     events, ctls = asyncio.run(track2.run_conversation(
@@ -157,7 +196,7 @@ def test_live_loop_scores_events_and_matched_controls(tmp_path, kind, yields, va
         if c["into"] == "a2" and not c["void"]:
             assert c["caller_start_s"] + 1.2 <= event["caller_start_s"] + 1e-6
     result = json.loads((tmp_path / "r" / "result.json").read_text())
-    assert result["prompt"]["sha256"] == prompt_sha256(SYSTEM_PROMPT_TRACK2)
+    assert result["prompt"]["sha256"] == prompt_sha256(conv.get("instructions") or SYSTEM_PROMPT_TRACK2)
     summary = track2.summarize(events, ctls)
     assert summary["interruption" if kind == "barge_in" else "backchannel"]["injected"] == 1
 

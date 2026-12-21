@@ -15,8 +15,8 @@ import pytest
 from turn_taking_bench.author.labels import LABEL_TURN
 from turn_taking_bench.author.package import DatasetWriter, flac_bytes
 from turn_taking_bench.runner import run_benchmark, speaker_events, stream_speaker
-from turn_taking_bench.s2s import default_config
-from turn_taking_bench.s2s.model import S2SModel
+from turn_taking_bench.s2s import default_config, prompt_sha256
+from turn_taking_bench.s2s.model import S2SModel, SessionError
 
 RATE = 48000
 FAKE = {"reply_ms": 1200.0, "endpoint_ms": 500.0, "chunk_ms": 40.0}
@@ -96,6 +96,18 @@ def test_fake_provider_session_yields_onsets_as_eots(tmp_path):
     readout = json.loads((artifacts / "readout.json").read_text())
     assert readout["events"]["eot"] == events.eot
     assert readout["session"]["requested"]["instructions_sha256"]
+
+
+def test_an_instructions_file_gives_each_conversation_its_own_prompt(tmp_path):
+    prompts = tmp_path / "prompts.json"
+    prompts.write_text(json.dumps({"1": "You are a customer service agent for an energy supplier."}))
+    model = S2SModel({**default_config("fake"), "trailing_grace_s": 0.8, "adapter_kwargs": FAKE, "instructions_file": str(prompts)})
+    assert model.begin_channel("1", 1, tmp_path / "artifacts") is True
+    stream_speaker(model, channel(CONVERSATIONS["1"]["caller"], CONVERSATIONS["1"]["seconds"]), RATE, realtime=False)
+    readout = json.loads((tmp_path / "artifacts" / "1" / "speaker_1" / "readout.json").read_text())
+    assert readout["session"]["requested"]["instructions_sha256"] == prompt_sha256("You are a customer service agent for an energy supplier.")
+    with pytest.raises(SessionError, match="no prompt for conversation 2"):
+        model.begin_channel("2", 1, tmp_path / "artifacts")
 
 
 def test_run_benchmark_scores_fake_provider_with_turnbench_scorer(tmp_path):

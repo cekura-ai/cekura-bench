@@ -259,7 +259,7 @@ async def run_conversation(conversation, cache_dir, config, out, *, repeat=1,
         reason = cls.unsupported_reason(session)
         if reason:
             raise RuntimeError(f"unsupported session: {reason}")
-        await asyncio.wait_for(adapter.connect(), timeout=40.0)
+        await asyncio.wait_for(adapter.connect(), timeout=max(40.0, getattr(adapter, "connect_budget_s", 0.0)))
         async with caller:
             spoken = await asyncio.wait_for(
                 _drive(conversation, clips, caller, adapter, repeat, records,

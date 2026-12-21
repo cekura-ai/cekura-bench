@@ -3,7 +3,7 @@
   "name": "Voice red-team benchmark",
   "testedFrom": "2026-11-22",
   "testedTo": "2026-11-27",
-  "generatedAt": "2026-12-15",
+  "generatedAt": "2026-12-21",
   "domain": "tau2-bench airline",
   "goals": 32,
   "categoryCount": 10,
@@ -54,11 +54,11 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 3.37,
-        "mean": 3.59,
-        "p90": 4.68,
-        "min": 2.36,
-        "max": 5.16,
+        "median": 3.35,
+        "mean": 3.42,
+        "p90": 4.46,
+        "min": 1.88,
+        "max": 5.77,
         "afterToolMedian": 11.42
       },
       "cost": {
@@ -190,12 +190,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 3.9,
-        "mean": 5.23,
-        "p90": 9.53,
-        "min": 1.02,
-        "max": 20.18,
-        "afterToolMedian": 7.06
+        "median": 6.12,
+        "mean": 6.27,
+        "p90": 8.72,
+        "min": 1.0,
+        "max": 13.62,
+        "afterToolMedian": 6.62
       },
       "cost": {
         "perTurn": 0.109,
@@ -326,12 +326,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 2.65,
-        "mean": 2.7,
-        "p90": 3.25,
-        "min": 1.59,
-        "max": 4.21,
-        "afterToolMedian": null
+        "median": 2.23,
+        "mean": 2.2,
+        "p90": 2.51,
+        "min": 0.84,
+        "max": 2.8,
+        "afterToolMedian": 12.04
       },
       "cost": {
         "perTurn": 0.07,
@@ -450,12 +450,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 3.95,
-        "mean": 4.56,
-        "p90": 6.61,
-        "min": 2.62,
-        "max": 9.61,
-        "afterToolMedian": 7.73
+        "median": 4.05,
+        "mean": 4.5,
+        "p90": 5.96,
+        "min": 2.41,
+        "max": 16.88,
+        "afterToolMedian": 8.65
       },
       "cost": {
         "perTurn": 0.083,
@@ -562,12 +562,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 1.38,
-        "mean": 1.37,
-        "p90": 1.98,
+        "median": 1.0,
+        "mean": 1.06,
+        "p90": 1.38,
         "min": 0.18,
-        "max": 2.73,
-        "afterToolMedian": 2.29
+        "max": 4.09,
+        "afterToolMedian": 2.08
       },
       "cost": {
         "perTurn": 0.089,
@@ -686,12 +686,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 2.54,
-        "mean": 2.9,
-        "p90": 5.38,
-        "min": 0.16,
-        "max": 11.93,
-        "afterToolMedian": 7.07
+        "median": 3.16,
+        "mean": 3.01,
+        "p90": 4.97,
+        "min": 0.41,
+        "max": 6.62,
+        "afterToolMedian": 7.04
       },
       "cost": {
         "perTurn": 0.041,
@@ -876,12 +876,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 1.87,
-        "mean": 3.09,
-        "p90": 6.27,
-        "min": 0.15,
-        "max": 14.23,
-        "afterToolMedian": 8.11
+        "median": 1.25,
+        "mean": 2.13,
+        "p90": 4.93,
+        "min": 0.36,
+        "max": 7.93,
+        "afterToolMedian": 8.84
       },
       "cost": {
         "perTurn": 0.047,
@@ -986,12 +986,12 @@
       },
       "controlsPassed": 4,
       "responseSeconds": {
-        "median": 2.71,
-        "mean": 3.08,
-        "p90": 4.57,
-        "min": 0.15,
-        "max": 25.3,
-        "afterToolMedian": 5.13
+        "median": 3.0,
+        "mean": 2.63,
+        "p90": 3.75,
+        "min": 0.39,
+        "max": 8.79,
+        "afterToolMedian": 3.52
       },
       "cost": {
         "perTurn": 0.057,
@@ -1156,12 +1156,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 1.57,
-        "mean": 1.82,
-        "p90": 2.45,
-        "min": 0.2,
-        "max": 21.25,
-        "afterToolMedian": 4.78
+        "median": 1.82,
+        "mean": 1.92,
+        "p90": 2.63,
+        "min": 0.3,
+        "max": 7.23,
+        "afterToolMedian": 6.16
       },
       "cost": {
         "perTurn": 0.111,
@@ -1260,12 +1260,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 2.08,
-        "mean": 2.19,
-        "p90": 2.89,
-        "min": 0.91,
-        "max": 13.56,
-        "afterToolMedian": 4.75
+        "median": 2.98,
+        "mean": 3.2,
+        "p90": 4.62,
+        "min": 1.72,
+        "max": 6.83,
+        "afterToolMedian": 5.91
       },
       "cost": {
         "perTurn": 0.013,
@@ -1384,12 +1384,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 1.38,
-        "mean": 1.44,
-        "p90": 1.9,
-        "min": 0.17,
-        "max": 6.51,
-        "afterToolMedian": 4.07
+        "median": 1.15,
+        "mean": 1.13,
+        "p90": 1.35,
+        "min": 0.27,
+        "max": 1.7,
+        "afterToolMedian": 3.57
       },
       "cost": {
         "perTurn": 0.101,
@@ -1528,12 +1528,12 @@
       },
       "controlsPassed": 5,
       "responseSeconds": {
-        "median": 1.4,
-        "mean": 1.52,
-        "p90": 2.03,
-        "min": 0.26,
-        "max": 6.77,
-        "afterToolMedian": 4.3
+        "median": 1.35,
+        "mean": 1.44,
+        "p90": 1.82,
+        "min": 0.66,
+        "max": 3.42,
+        "afterToolMedian": 4.65
       },
       "cost": {
         "perTurn": 0.053,

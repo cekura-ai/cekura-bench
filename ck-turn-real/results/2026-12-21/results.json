@@ -1,0 +1,1599 @@
+{
+ "schema_version": 1,
+ "name": "CK-Turn-Real",
+ "version": "2026-12-21",
+ "ranFrom": "2026-12-20",
+ "ranTo": "2026-12-21",
+ "runLocation": {
+  "where": "Vercel Sandbox, region iad1 (US East, Washington, D.C. area)",
+  "why_it_matters": "Reply and stop times are measured on the machine that streams the audio, so the network round trip to each provider is part of them. Turn-end credit falls steeply around 1.5 s: running from farther away lowers the score."
+ },
+ "scoring": {
+  "score": "100 x (mean turn-end credit + share of pauses waited) / 2",
+  "turnEndCredit": "1 / (1 + e^((t - 1.5) / 0.2)) for a reply t seconds after the customer stops; 0 if none",
+  "halfCreditS": 1.5,
+  "creditWidthS": 0.2,
+  "pause": "waited unless a reply starts in the pause or within the model's median reply time after the customer resumes",
+  "interval": "95% range from 2,000 bootstrap draws over calls (seed 7), the same draws for every model",
+  "besideTheScore": [
+   "mmHmmsKeptTalking",
+   "cutInsStopped",
+   "stopS"
+  ]
+ },
+ "splits": {
+  "public": {
+   "calls": 22,
+   "scoredCalls": 20,
+   "excerpts": 49,
+   "audioMinutes": 28.0,
+   "turnEnds": 48,
+   "pauses": 14,
+   "conversations": 41,
+   "mmHmms": 49,
+   "cutIns": 46
+  },
+  "private": {
+   "calls": 68,
+   "scoredCalls": 64,
+   "excerpts": 188,
+   "audioMinutes": 88.7,
+   "turnEnds": 181,
+   "pauses": 46,
+   "conversations": 111,
+   "mmHmms": 130,
+   "cutIns": 141
+  }
+ },
+ "models": [
+  {
+   "id": "grok-voice-3.0",
+   "name": "Grok Voice 3.0",
+   "maker": "xAI",
+   "api": "Grok Voice Agent API",
+   "modelId": "grok-voice-3.0",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": null,
+   "run": {
+    "provider": "grok-realtime",
+    "model": "grok-voice-3.0"
+   },
+   "public": {
+    "score": {
+     "value": 78.1,
+     "lo": 72,
+     "hi": 84
+    },
+    "turnEndCredit": {
+     "value": 0.5617,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.8958,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 1.0,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 1.17,
+     "p90": 2.06
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.7955,
+     "n": 44,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.878,
+     "n": 41,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.79,
+     "p90": 0.92
+    },
+    "rank": 1
+   },
+   "private": {
+    "score": {
+     "value": 71.1,
+     "lo": 67,
+     "hi": 75
+    },
+    "turnEndCredit": {
+     "value": 0.4645,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.8564,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.9565,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.36,
+     "p90": 2.21
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.6,
+     "n": 115,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9695,
+     "n": 131,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.78,
+     "p90": 0.88
+    },
+    "rank": 1
+   }
+  },
+  {
+   "id": "muse-realtime-voice-1.0",
+   "name": "Muse Realtime Voice 1.0",
+   "maker": "Meta",
+   "api": "Meta Model API (realtime)",
+   "modelId": "muse-realtime-voice-1.0",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": null,
+   "run": {
+    "provider": "muse-realtime",
+    "model": "muse-realtime-voice-1.0"
+   },
+   "public": {
+    "score": {
+     "value": 70.5,
+     "lo": 56,
+     "hi": 82
+    },
+    "turnEndCredit": {
+     "value": 0.5525,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.8958,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.8571,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 1.22,
+     "p90": 2.0
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.1,
+     "n": 40,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 43,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.55,
+     "p90": 0.76
+    },
+    "rank": 2
+   },
+   "private": {
+    "score": {
+     "value": 63.5,
+     "lo": 56,
+     "hi": 71
+    },
+    "turnEndCredit": {
+     "value": 0.5096,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.9061,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.7609,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.35,
+     "p90": 2.18
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.1157,
+     "n": 121,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9609,
+     "n": 128,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.53,
+     "p90": 0.75
+    },
+    "rank": 2
+   }
+  },
+  {
+   "id": "gpt-live-1.1",
+   "name": "GPT-Live 1.1",
+   "maker": "OpenAI",
+   "api": "OpenAI Realtime API",
+   "modelId": "gpt-live-1.1",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": "Low reasoning effort, voice marin.",
+   "run": {
+    "provider": "gpt-live",
+    "model": "gpt-live-1.1"
+   },
+   "public": {
+    "score": {
+     "value": 61.5,
+     "lo": 50,
+     "hi": 72
+    },
+    "turnEndCredit": {
+     "value": 0.3722,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.625,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.8571,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 1.37,
+     "p90": 1.85
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.7812,
+     "n": 32,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.2564,
+     "n": 39,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.67,
+     "p90": 0.89
+    },
+    "rank": 4
+   },
+   "private": {
+    "score": {
+     "value": 60.9,
+     "lo": 53,
+     "hi": 68
+    },
+    "turnEndCredit": {
+     "value": 0.3707,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.6961,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.8478,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.39,
+     "p90": 2.45
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.7391,
+     "n": 69,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.2593,
+     "n": 81,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.55,
+     "p90": 0.97
+    },
+    "rank": 3
+   }
+  },
+  {
+   "id": "nemotron-glm-5.3-fast",
+   "name": "Nemotron + GLM-5.3-Fast",
+   "maker": "NVIDIA",
+   "api": "NVIDIA voice agent on Baseten (OpenAI Realtime events)",
+   "modelId": "Nemotron 3.5 Transcribe, Nemotron 3.5 Super, Magpie TTS; delegate zai-org/GLM-5.3-Fast",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": "A cascade on one B200: Nemotron hears and talks, GLM-5.3-Fast answers behind it.",
+   "run": {
+    "provider": "nemotron-baseten",
+    "model": "zai-org/GLM-5.3-Fast"
+   },
+   "public": {
+    "score": {
+     "value": 58.5,
+     "lo": 43,
+     "hi": 75
+    },
+    "turnEndCredit": {
+     "value": 0.5272,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.7292,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.6429,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 0.88,
+     "p90": 1.9
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.05,
+     "n": 20,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.9032,
+     "n": 31,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.8,
+     "p90": 0.9
+    },
+    "rank": 5
+   },
+   "private": {
+    "score": {
+     "value": 59.4,
+     "lo": 51,
+     "hi": 68
+    },
+    "turnEndCredit": {
+     "value": 0.5352,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.7293,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.6522,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.0,
+     "p90": 1.98
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.038,
+     "n": 79,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9906,
+     "n": 106,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.81,
+     "p90": 0.91
+    },
+    "rank": 4
+   }
+  },
+  {
+   "id": "higgs-realtime",
+   "name": "Higgs Realtime",
+   "maker": "Boson AI",
+   "api": "Boson Realtime API",
+   "modelId": "higgs-realtime",
+   "settings": {
+    "turn_detection": "server_vad",
+    "silence_duration_ms": 1000,
+    "threshold": 0.35,
+    "prefix_padding_ms": 300
+   },
+   "note": "Runs with fixed turn settings (1,000 ms of silence before a reply), which puts its replies near the half-credit point of 1.5 s.",
+   "run": {
+    "provider": "higgs-realtime",
+    "model": "higgs-realtime"
+   },
+   "public": {
+    "score": {
+     "value": 61.7,
+     "lo": 45,
+     "hi": 75
+    },
+    "turnEndCredit": {
+     "value": 0.5191,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 1.0,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.7143,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 1.49,
+     "p90": 1.62
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.0,
+     "n": 41,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 41,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.17,
+     "p90": 0.21
+    },
+    "rank": 3
+   },
+   "private": {
+    "score": {
+     "value": 55.6,
+     "lo": 48,
+     "hi": 64
+    },
+    "turnEndCredit": {
+     "value": 0.4607,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.9613,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.6522,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.49,
+     "p90": 1.76
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.0164,
+     "n": 122,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 133,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.17,
+     "p90": 0.2
+    },
+    "rank": 5
+   }
+  },
+  {
+   "id": "nova-2.5-sonic",
+   "name": "Nova 2.5 Sonic",
+   "maker": "Amazon",
+   "api": "Amazon Bedrock bidirectional stream",
+   "modelId": "amazon.nova-2-5-sonic",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": null,
+   "run": {
+    "provider": "nova-sonic",
+    "model": "amazon.nova-2-5-sonic"
+   },
+   "public": {
+    "score": {
+     "value": 51.2,
+     "lo": 37,
+     "hi": 64
+    },
+    "turnEndCredit": {
+     "value": 0.2379,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.8542,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.7857,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 2.1,
+     "p90": 2.33
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.1739,
+     "n": 46,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 44,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.3,
+     "p90": 0.39
+    },
+    "rank": 8
+   },
+   "private": {
+    "score": {
+     "value": 53.0,
+     "lo": 47,
+     "hi": 59
+    },
+    "turnEndCredit": {
+     "value": 0.1914,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.9669,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.8696,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 2.15,
+     "p90": 2.33
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.1339,
+     "n": 112,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.985,
+     "n": 133,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.29,
+     "p90": 0.39
+    },
+    "rank": 6
+   }
+  },
+  {
+   "id": "gemini-live-duplex-1",
+   "name": "Gemini Live Duplex 1",
+   "maker": "Google",
+   "api": "Gemini Live Interactions API",
+   "modelId": "gemini-live-duplex-1",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": "Full duplex: one continuous output stream, split into replies at 0.5 s of quiet.",
+   "run": {
+    "provider": "gemini-duplex",
+    "model": "gemini-live-duplex-1"
+   },
+   "public": {
+    "score": {
+     "value": 45.8,
+     "lo": 29,
+     "hi": 63
+    },
+    "turnEndCredit": {
+     "value": 0.3438,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.6875,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.5714,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 1.41,
+     "p90": 2.07
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.7241,
+     "n": 29,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.4375,
+     "n": 32,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.87,
+     "p90": 0.96
+    },
+    "rank": 9
+   },
+   "private": {
+    "score": {
+     "value": 48.6,
+     "lo": 41,
+     "hi": 56
+    },
+    "turnEndCredit": {
+     "value": 0.342,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.8066,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.6304,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.61,
+     "p90": 2.23
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.7349,
+     "n": 83,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.2981,
+     "n": 104,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.87,
+     "p90": 0.93
+    },
+    "rank": 7
+   }
+  },
+  {
+   "id": "gemini-live-1",
+   "name": "Gemini Live 1",
+   "maker": "Google",
+   "api": "Gemini Live API",
+   "modelId": "gemini-live-1",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": null,
+   "run": {
+    "provider": "gemini-live",
+    "model": "gemini-live-1"
+   },
+   "public": {
+    "score": {
+     "value": 54.5,
+     "lo": 40,
+     "hi": 70
+    },
+    "turnEndCredit": {
+     "value": 0.59,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.7708,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.5,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 1.03,
+     "p90": 1.65
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.2105,
+     "n": 38,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 41,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.28,
+     "p90": 0.5
+    },
+    "rank": 6
+   },
+   "private": {
+    "score": {
+     "value": 41.5,
+     "lo": 33,
+     "hi": 50
+    },
+    "turnEndCredit": {
+     "value": 0.4165,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.6298,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.413,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.15,
+     "p90": 2.4
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.325,
+     "n": 120,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9697,
+     "n": 132,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.29,
+     "p90": 0.54
+    },
+    "rank": 8
+   }
+  },
+  {
+   "id": "gemini-4-live",
+   "name": "Gemini 4 Live",
+   "maker": "Google",
+   "api": "Gemini Live API",
+   "modelId": "gemini-4-live",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": null,
+   "run": {
+    "provider": "gemini-live",
+    "model": "gemini-4-live"
+   },
+   "public": {
+    "score": {
+     "value": 52.4,
+     "lo": 37,
+     "hi": 69
+    },
+    "turnEndCredit": {
+     "value": 0.6191,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.7917,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.4286,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 1.03,
+     "p90": 1.63
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.1364,
+     "n": 44,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 43,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.28,
+     "p90": 0.5
+    },
+    "rank": 7
+   },
+   "private": {
+    "score": {
+     "value": 41.0,
+     "lo": 32,
+     "hi": 50
+    },
+    "turnEndCredit": {
+     "value": 0.4286,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.6298,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.3913,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.13,
+     "p90": 2.2
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.3276,
+     "n": 116,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9699,
+     "n": 133,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.27,
+     "p90": 0.51
+    },
+    "rank": 9
+   }
+  },
+  {
+   "id": "azure-realtime",
+   "name": "Azure Realtime",
+   "maker": "Microsoft",
+   "api": "Azure Voice Live API",
+   "modelId": "azure-realtime",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": null,
+   "run": {
+    "provider": "azure-realtime",
+    "model": "azure-realtime"
+   },
+   "public": {
+    "score": {
+     "value": 41.5,
+     "lo": 28,
+     "hi": 53
+    },
+    "turnEndCredit": {
+     "value": 0.6875,
+     "n": 48
+    },
+    "turnEndsReplied": {
+     "value": 0.8542,
+     "n": 48
+    },
+    "pausesWaited": {
+     "value": 0.1429,
+     "n": 14
+    },
+    "replyS": {
+     "p50": 1.11,
+     "p90": 1.37
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.1163,
+     "n": 43,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.975,
+     "n": 40,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.32,
+     "p90": 0.58
+    },
+    "rank": 10
+   },
+   "private": {
+    "score": {
+     "value": 35.7,
+     "lo": 28,
+     "hi": 44
+    },
+    "turnEndCredit": {
+     "value": 0.3878,
+     "n": 181
+    },
+    "turnEndsReplied": {
+     "value": 0.8066,
+     "n": 181
+    },
+    "pausesWaited": {
+     "value": 0.3261,
+     "n": 46
+    },
+    "replyS": {
+     "p50": 1.46,
+     "p90": 2.29
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.2336,
+     "n": 107,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.7769,
+     "n": 130,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.4,
+     "p90": 0.74
+    },
+    "rank": 10
+   }
+  }
+ ],
+ "pairedDifferences": {
+  "public": [
+   {
+    "a": "grok-voice-3.0",
+    "b": "muse-realtime-voice-1.0",
+    "diff": 7.6,
+    "lo": -4,
+    "hi": 21
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "higgs-realtime",
+    "diff": 16.4,
+    "lo": 3,
+    "hi": 31
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gpt-live-1.1",
+    "diff": 16.6,
+    "lo": 3,
+    "hi": 30
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "nemotron-glm-5.3-fast",
+    "diff": 19.6,
+    "lo": 3,
+    "hi": 35
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gemini-live-1",
+    "diff": 23.6,
+    "lo": 9,
+    "hi": 38
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gemini-4-live",
+    "diff": 25.7,
+    "lo": 9,
+    "hi": 41
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "nova-2.5-sonic",
+    "diff": 26.9,
+    "lo": 11,
+    "hi": 43
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gemini-live-duplex-1",
+    "diff": 32.3,
+    "lo": 14,
+    "hi": 49
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "azure-realtime",
+    "diff": 36.6,
+    "lo": 26,
+    "hi": 47
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "higgs-realtime",
+    "diff": 8.8,
+    "lo": -9,
+    "hi": 25
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "gpt-live-1.1",
+    "diff": 9.0,
+    "lo": -11,
+    "hi": 26
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "nemotron-glm-5.3-fast",
+    "diff": 12.0,
+    "lo": -12,
+    "hi": 31
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "gemini-live-1",
+    "diff": 16.0,
+    "lo": -4,
+    "hi": 32
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "gemini-4-live",
+    "diff": 18.1,
+    "lo": -3,
+    "hi": 36
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "nova-2.5-sonic",
+    "diff": 19.3,
+    "lo": -1,
+    "hi": 37
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "gemini-live-duplex-1",
+    "diff": 24.7,
+    "lo": 5,
+    "hi": 43
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "azure-realtime",
+    "diff": 29.0,
+    "lo": 16,
+    "hi": 40
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gpt-live-1.1",
+    "diff": 0.2,
+    "lo": -23,
+    "hi": 21
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "nemotron-glm-5.3-fast",
+    "diff": 3.2,
+    "lo": -20,
+    "hi": 25
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-live-1",
+    "diff": 7.2,
+    "lo": -14,
+    "hi": 28
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-4-live",
+    "diff": 9.3,
+    "lo": -13,
+    "hi": 32
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "nova-2.5-sonic",
+    "diff": 10.5,
+    "lo": -14,
+    "hi": 34
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-live-duplex-1",
+    "diff": 15.9,
+    "lo": -6,
+    "hi": 37
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "azure-realtime",
+    "diff": 20.2,
+    "lo": 7,
+    "hi": 34
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "nemotron-glm-5.3-fast",
+    "diff": 3.0,
+    "lo": -10,
+    "hi": 15
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "gemini-live-1",
+    "diff": 7.0,
+    "lo": -8,
+    "hi": 23
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "gemini-4-live",
+    "diff": 9.1,
+    "lo": -7,
+    "hi": 26
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "nova-2.5-sonic",
+    "diff": 10.3,
+    "lo": 3,
+    "hi": 20
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "gemini-live-duplex-1",
+    "diff": 15.7,
+    "lo": -6,
+    "hi": 36
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "azure-realtime",
+    "diff": 20.0,
+    "lo": 2,
+    "hi": 38
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "gemini-live-1",
+    "diff": 4.0,
+    "lo": -6,
+    "hi": 19
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "gemini-4-live",
+    "diff": 6.1,
+    "lo": -6,
+    "hi": 22
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "nova-2.5-sonic",
+    "diff": 7.3,
+    "lo": -7,
+    "hi": 24
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "gemini-live-duplex-1",
+    "diff": 12.7,
+    "lo": -10,
+    "hi": 34
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "azure-realtime",
+    "diff": 17.0,
+    "lo": -2,
+    "hi": 36
+   },
+   {
+    "a": "gemini-live-1",
+    "b": "gemini-4-live",
+    "diff": 2.1,
+    "lo": -3,
+    "hi": 7
+   },
+   {
+    "a": "gemini-live-1",
+    "b": "nova-2.5-sonic",
+    "diff": 3.3,
+    "lo": -14,
+    "hi": 22
+   },
+   {
+    "a": "gemini-live-1",
+    "b": "gemini-live-duplex-1",
+    "diff": 8.7,
+    "lo": -12,
+    "hi": 27
+   },
+   {
+    "a": "gemini-live-1",
+    "b": "azure-realtime",
+    "diff": 13.0,
+    "lo": -3,
+    "hi": 29
+   },
+   {
+    "a": "gemini-4-live",
+    "b": "nova-2.5-sonic",
+    "diff": 1.2,
+    "lo": -17,
+    "hi": 23
+   },
+   {
+    "a": "gemini-4-live",
+    "b": "gemini-live-duplex-1",
+    "diff": 6.6,
+    "lo": -13,
+    "hi": 26
+   },
+   {
+    "a": "gemini-4-live",
+    "b": "azure-realtime",
+    "diff": 10.9,
+    "lo": -5,
+    "hi": 29
+   },
+   {
+    "a": "nova-2.5-sonic",
+    "b": "gemini-live-duplex-1",
+    "diff": 5.4,
+    "lo": -14,
+    "hi": 24
+   },
+   {
+    "a": "nova-2.5-sonic",
+    "b": "azure-realtime",
+    "diff": 9.7,
+    "lo": -10,
+    "hi": 29
+   },
+   {
+    "a": "gemini-live-duplex-1",
+    "b": "azure-realtime",
+    "diff": 4.2,
+    "lo": -10,
+    "hi": 21
+   }
+  ],
+  "private": [
+   {
+    "a": "grok-voice-3.0",
+    "b": "muse-realtime-voice-1.0",
+    "diff": 7.5,
+    "lo": 0,
+    "hi": 16
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gpt-live-1.1",
+    "diff": 10.1,
+    "lo": 3,
+    "hi": 18
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "nemotron-glm-5.3-fast",
+    "diff": 11.7,
+    "lo": 2,
+    "hi": 21
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "higgs-realtime",
+    "diff": 15.4,
+    "lo": 7,
+    "hi": 24
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "nova-2.5-sonic",
+    "diff": 18.0,
+    "lo": 11,
+    "hi": 26
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gemini-live-duplex-1",
+    "diff": 22.4,
+    "lo": 14,
+    "hi": 31
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gemini-live-1",
+    "diff": 29.6,
+    "lo": 20,
+    "hi": 39
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gemini-4-live",
+    "diff": 30.1,
+    "lo": 20,
+    "hi": 40
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "azure-realtime",
+    "diff": 35.4,
+    "lo": 27,
+    "hi": 45
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "gpt-live-1.1",
+    "diff": 2.6,
+    "lo": -7,
+    "hi": 12
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "nemotron-glm-5.3-fast",
+    "diff": 4.2,
+    "lo": -7,
+    "hi": 15
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "higgs-realtime",
+    "diff": 7.9,
+    "lo": -1,
+    "hi": 17
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "nova-2.5-sonic",
+    "diff": 10.5,
+    "lo": 2,
+    "hi": 18
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "gemini-live-duplex-1",
+    "diff": 14.9,
+    "lo": 4,
+    "hi": 25
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "gemini-live-1",
+    "diff": 22.0,
+    "lo": 11,
+    "hi": 32
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "gemini-4-live",
+    "diff": 22.5,
+    "lo": 11,
+    "hi": 33
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
+    "b": "azure-realtime",
+    "diff": 27.8,
+    "lo": 17,
+    "hi": 38
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "nemotron-glm-5.3-fast",
+    "diff": 1.6,
+    "lo": -10,
+    "hi": 12
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "higgs-realtime",
+    "diff": 5.3,
+    "lo": -2,
+    "hi": 13
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "nova-2.5-sonic",
+    "diff": 7.9,
+    "lo": 1,
+    "hi": 14
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "gemini-live-duplex-1",
+    "diff": 12.3,
+    "lo": 6,
+    "hi": 19
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "gemini-live-1",
+    "diff": 19.5,
+    "lo": 10,
+    "hi": 29
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "gemini-4-live",
+    "diff": 19.9,
+    "lo": 10,
+    "hi": 30
+   },
+   {
+    "a": "gpt-live-1.1",
+    "b": "azure-realtime",
+    "diff": 25.2,
+    "lo": 14,
+    "hi": 37
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "higgs-realtime",
+    "diff": 3.7,
+    "lo": -7,
+    "hi": 15
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "nova-2.5-sonic",
+    "diff": 6.3,
+    "lo": -3,
+    "hi": 15
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "gemini-live-duplex-1",
+    "diff": 10.7,
+    "lo": 1,
+    "hi": 22
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "gemini-live-1",
+    "diff": 17.9,
+    "lo": 7,
+    "hi": 30
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "gemini-4-live",
+    "diff": 18.4,
+    "lo": 7,
+    "hi": 31
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
+    "b": "azure-realtime",
+    "diff": 23.7,
+    "lo": 13,
+    "hi": 35
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "nova-2.5-sonic",
+    "diff": 2.6,
+    "lo": -5,
+    "hi": 10
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-live-duplex-1",
+    "diff": 7.0,
+    "lo": -2,
+    "hi": 16
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-live-1",
+    "diff": 14.2,
+    "lo": 5,
+    "hi": 24
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-4-live",
+    "diff": 14.6,
+    "lo": 6,
+    "hi": 24
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "azure-realtime",
+    "diff": 20.0,
+    "lo": 8,
+    "hi": 32
+   },
+   {
+    "a": "nova-2.5-sonic",
+    "b": "gemini-live-duplex-1",
+    "diff": 4.4,
+    "lo": -3,
+    "hi": 12
+   },
+   {
+    "a": "nova-2.5-sonic",
+    "b": "gemini-live-1",
+    "diff": 11.6,
+    "lo": 3,
+    "hi": 21
+   },
+   {
+    "a": "nova-2.5-sonic",
+    "b": "gemini-4-live",
+    "diff": 12.0,
+    "lo": 3,
+    "hi": 21
+   },
+   {
+    "a": "nova-2.5-sonic",
+    "b": "azure-realtime",
+    "diff": 17.4,
+    "lo": 7,
+    "hi": 28
+   },
+   {
+    "a": "gemini-live-duplex-1",
+    "b": "gemini-live-1",
+    "diff": 7.1,
+    "lo": 0,
+    "hi": 15
+   },
+   {
+    "a": "gemini-live-duplex-1",
+    "b": "gemini-4-live",
+    "diff": 7.6,
+    "lo": 1,
+    "hi": 15
+   },
+   {
+    "a": "gemini-live-duplex-1",
+    "b": "azure-realtime",
+    "diff": 12.9,
+    "lo": 2,
+    "hi": 24
+   },
+   {
+    "a": "gemini-live-1",
+    "b": "gemini-4-live",
+    "diff": 0.5,
+    "lo": -1,
+    "hi": 3
+   },
+   {
+    "a": "gemini-live-1",
+    "b": "azure-realtime",
+    "diff": 5.8,
+    "lo": -6,
+    "hi": 18
+   },
+   {
+    "a": "gemini-4-live",
+    "b": "azure-realtime",
+    "diff": 5.3,
+    "lo": -7,
+    "hi": 18
+   }
+  ]
+ }
+}

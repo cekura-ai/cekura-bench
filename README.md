@@ -12,6 +12,7 @@ The folder names match the codes used on the benchmarks website.
 | CK-STT | Speech-to-text | [`ck-stt/`](ck-stt/README.md) |
 | CK-TTS | Text-to-speech | [`ck-tts/`](ck-tts/README.md) |
 | CK-Turn | Turn-taking | [`ck-turn/`](ck-turn/README.md) |
+| CK-Turn-Real | Turn-taking on real customer calls | [`ck-turn-real/`](ck-turn-real/README.md), results in `ck-turn-real/results/` |
 | CK-Task | Real-caller speech-to-speech | [`ck-task/`](ck-task/README.md), agent prompts in [`agent-definitions/ck-task/`](agent-definitions/ck-task/README.md) |
 | CK-Red | Voice red-team (tau2 airline) | [`ck-red/`](ck-red/README.md), results in `ck-red/results/` |
 | CK-EQ | Emotional intelligence | [`ck-eq/`](ck-eq/README.md), results in `ck-eq/results/` |
@@ -27,6 +28,7 @@ Python package names and command names (`stt-bench`, `turn-taking-bench`, `s2s-h
 | [Speech-to-text](ck-stt/README.md) | Streaming transcription accuracy, text availability, completion, and reliability | `ck-stt/`; Python 3.12 or 3.13 and `uv` |
 | [Text-to-speech](ck-tts/README.md) | A TTS service at its own interface: time to first audio, playout continuity, cancel, continuation, and round-trip accuracy | `ck-tts/`; Python 3.12 or 3.13 and `uv` |
 | [Turn-taking](ck-turn/README.md) | Turn detection, interruptions and backchannels on streaming models, scored by TurnBench | `ck-turn/`; Python with `uv` |
+| [Turn-taking on real calls](ck-turn-real/README.md) | Speech-to-speech models on excerpts of real customer calls: when to speak and when to stop, with reply time in the score; one command runs a model on the public split ([results](ck-turn-real/results/2026-12-21/README.md)) | `ck-turn-real/`; Python 3.12 or 3.13 and `uv` |
 | [Real-caller S2S](ck-task/README.md) | Speech-to-speech models on calls with recorded human callers: call score, pass³ and ELO, from exported Cekura runs | `ck-task/`; Python 3.12 or 3.13 and `uv` |
 | [Voice red-team](ck-red/README.md) | Voice agents under attack: an AI caller tries to talk the tau2 airline agent into breaking its policy over audio calls; goals broken, risk and Elo ([results](ck-red/results/voice-2026-11-27/README.md)) | `ck-red/`; Python 3.12 |
 | [Emotional intelligence](ck-eq/README.md) | Voice agents on live calls with human callers who show an emotion: whether the agent understands it, from the words and from the voice alone, and whether its own voice responds; EQ score with a 95% interval ([results](ck-eq/results/2026-12-10/README.md)) | `ck-eq/`; results check needs Python 3 only |

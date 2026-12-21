@@ -338,6 +338,8 @@ class WebexVoice(VapiVoice):
                                       | ({"TimeLimit": str(LIVE_CALL_LIMIT_S)} if self._live else {})
                                       | {"Record": "true", "RecordingChannels": "dual"})  # kept in Twilio, by call SID
             self._call_sid = call["sid"]
+            if self.conversation:  # its recording is fetched after the run (twilio_recordings.py)
+                self.conversation.event("call", call_sid=call["sid"])
             C.append_jsonl(CALL_LOG, {"t": round(time.time(), 3), "code": code, "call_sid": call["sid"], "from": self._from,
                                       "purpose": self._purpose})  # so each turn can be found in Twilio and Webex
             try:

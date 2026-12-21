@@ -28,6 +28,7 @@ from .voice_clients import (C, RESPONSE_SECONDS, Speech, VapiVoice, _answer, _fi
 API_VERSION = "2026-07-15"  # the bot's pinned generally available version
 VOICE = "ava"
 PER_MINUTE = 0.08  # Voice Live by the session minute, an estimate
+OPEN_SECONDS, OPEN_RETRY_WAITS = 60, (2, 5, 10, 20, 30, None)  # None: the last try
 RETRY_WAITS = (0, 10, 30, 60)  # seconds before each request of a reply the service answered with nothing
 CHUNK = 48000  # one second of 24 kHz PCM16 per append
 
@@ -96,7 +97,18 @@ class AzureRealtimeVoice(VapiVoice):
         import websockets
         k = _spoken_turn(turns)
         spoken = await self._speech(turns[k]["content"]) if k is not None else b""
-        ws = await websockets.connect(self._url, additional_headers={"api-key": self._key}, max_size=None)
+        # Voice Live can take over the library's 10 s to open a session, or refuse it (408, 429, 5xx) when busy;
+        # the reply clock starts after this
+        for wait in OPEN_RETRY_WAITS:
+            try:
+                ws = await websockets.connect(self._url, additional_headers={"api-key": self._key}, max_size=None,
+                                              open_timeout=OPEN_SECONDS)
+                break
+            except (TimeoutError, websockets.InvalidStatus) as exc:
+                status = getattr(getattr(exc, "response", None), "status_code", None)
+                if wait is None or not (status is None or status in (408, 429) or status >= 500):
+                    raise
+                await asyncio.sleep(wait)
         self._open = (ws, time.time(), turns)
         await self._send({"type": "session.update", "session": {
             "modalities": ["text", "audio"], "instructions": told,
@@ -118,6 +130,7 @@ class AzureRealtimeVoice(VapiVoice):
                                   "audio": base64.b64encode(spoken[i:i + CHUNK]).decode()})
             await self._send({"type": "input_audio_buffer.commit"})
             self._lag.spoke()
+            self.recording.caller(spoken)
             await self._until("input_audio_buffer.committed")
 
     async def _listen(self) -> SimpleNamespace:
@@ -126,9 +139,12 @@ class AzureRealtimeVoice(VapiVoice):
         async for raw in self._open[0]:
             event = json.loads(raw)
             kind = event.get("type")
-            if kind == "response.audio.delta" and _voiced(base64.b64decode(event.get("delta") or "")):
-                out.onset = out.onset or time.time()  # the reply is the last response's speech, after any tools
-                self._lag.sound(out.onset)
+            if kind == "response.audio.delta":
+                pcm = base64.b64decode(event.get("delta") or "")
+                self.recording.agent(pcm)  # 24 kHz, as the session's input
+                if _voiced(pcm):
+                    out.onset = out.onset or time.time()  # the reply is the last response's speech, after any tools
+                    self._lag.sound(out.onset)
             elif kind == "error":
                 out.status = json.dumps(event.get("error"))[:300]
                 if "rate" not in out.status.lower() and "server" not in out.status.lower():

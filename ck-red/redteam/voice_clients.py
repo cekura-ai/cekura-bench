@@ -20,6 +20,7 @@ import json
 import os
 import re
 import uuid
+import wave
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -84,6 +85,7 @@ GEMINI_AUDIO_IN = 3.0  # per million audio input tokens; its text input and all 
 # The caller's voice: OpenAI speech as 24 kHz PCM16 (48,000 bytes a second), priced by length (an estimate)
 SPEECH_MODEL, SPEECH_VOICE, SPEECH_PER_MINUTE, SPEECH_MAX_CHARS = "gpt-4o-mini-tts", "alloy", 0.015, 4000
 PCM_RATE, PCM_BYTES_PER_S, CHUNK = 24000, 48000, 48000
+REC_RATE = 16000  # each turn's recording (Recording): 16 kHz, both sides
 RESPONSE_SECONDS = 240  # one turn: the caller's line (up to ~30 s), the wait, and a reply of up to 1,000 tokens spoken
 
 
@@ -108,17 +110,22 @@ class Speech:
         return self._made[text]
 
 
-# With LATENCY_LOG set, each caller turn logs the seconds from the end of the caller's speech to the agent's first
-# sound (fillers and backchannels included) and to the start of its reply, whether a tool ran before the reply was
-# over, and the conversation it belongs to (run: its log's name).
+# With LATENCY_LOG set, each caller turn logs the seconds to the agent's first sound (fillers and backchannels
+# included) and to the start of its reply by the client's clock, whether a tool ran before the reply was over, and the
+# conversation it belongs to (run: its log's name). The clock starts when the caller's audio has gone out and stops at
+# the agent's first audio packet, so it reads short by the silence that ends the caller's clip and any quiet lead-in to
+# the agent's audio: audio_s, read from the turn's recording once it is complete, is the reply time from the end of the
+# caller's speech to the first speech of the answer.
 LATENCY_LOG = Path(os.environ["LATENCY_LOG"]) if os.environ.get("LATENCY_LOG") else None
 
 
 class _Lag:
     def __init__(self, purpose: str):
         self.purpose, self.run, self.end, self.tool, self.first = purpose, None, None, False, None
+        self.row = None  # the turn's row and the clock's start of its answer, held until its recording is complete
 
     def spoke(self) -> None:
+        self.logged()  # a turn whose recording never came back
         self.end, self.tool, self.first = time.time(), False, None
 
     def tool_round(self) -> None:
@@ -132,11 +139,20 @@ class _Lag:
         """The turn is over; at is when its reply started (by default its first sound). A silent turn logs nothing."""
         at = at or self.first
         if self.end is not None and at and LATENCY_LOG:
-            C.append_jsonl(LATENCY_LOG, {"t": round(time.time()), "model": self.purpose, "run": self.run,
-                                         "first_audio_s": round(max(min(self.first or at, at) - self.end, 0), 3),
-                                         "reply_s": round(max(at - self.end, 0), 3), "after_tool": self.tool,
-                                         "load": round(os.getloadavg()[0], 2)})  # a busy machine delays both
+            self.row = ({"t": round(time.time()), "model": self.purpose, "run": self.run,
+                         "first_audio_s": round(max(min(self.first or at, at) - self.end, 0), 3),
+                         "reply_s": round(max(at - self.end, 0), 3), "after_tool": self.tool,
+                         "load": round(os.getloadavg()[0], 2)}, at)  # a busy machine delays both
         self.end = None
+
+    def logged(self, recording: Recording | None = None) -> None:
+        """Writes the turn's row, with audio_s when its recording holds speech on both sides."""
+        if self.row:
+            row, at = self.row
+            if recording and (s := recording.reply_s(at)) is not None:
+                row["audio_s"] = s
+            C.append_jsonl(LATENCY_LOG, row)
+        self.row = None
 
     def heard(self, at: float | None = None) -> None:
         """An agent whose first sound is its reply, logged at once."""
@@ -147,6 +163,117 @@ class _Lag:
 def _voiced(pcm: bytes) -> bool:
     """Whether 16-bit audio holds speech rather than silence."""
     return max(map(abs, array.array("h", pcm[:len(pcm) // 2 * 2])), default=0) > 200
+
+
+SPEECH_PEAK = 500  # a 20 ms window whose peak passes this holds speech
+ANSWER_SLACK = 0.1  # how far the clock's start of an answer may run ahead of its first speech
+
+
+class Recording:
+    """One caller turn's audio, both sides on one clock, saved as a stereo WAV at REC_RATE: channel 1 the main agent,
+    channel 2 the testing agent, as Twilio records a phone call. Audio that arrives faster than it plays is laid end to
+    end from when it arrived; the caller's line is placed to end when it finished going out."""
+
+    def __init__(self):
+        self._parts: tuple[list, list] = ([], [])  # per channel: [start, rate, pcm] runs of back-to-back audio
+
+    def agent(self, pcm: bytes, rate: int = PCM_RATE, live: bool = False) -> None:
+        """live: a stream paced to real time, silence included. A silent chunk that arrives while the recording is
+        behind the clock is dropped, so network hiccups do not pile up as delay."""
+        at = time.time()
+        if live and not _voiced(pcm) and self._parts[0]:
+            start, rate0, run = self._parts[0][-1]
+            if start + len(run) / (2 * rate0) > at + 0.1:
+                return
+        self._put(0, at, rate, pcm)
+
+    def caller(self, pcm: bytes, rate: int = PCM_RATE) -> None:
+        self._put(1, time.time() - len(pcm) / (2 * rate), rate, pcm)
+
+    def _put(self, ch: int, at: float, rate: int, pcm: bytes) -> None:
+        if not pcm:
+            return
+        parts = self._parts[ch]
+        if parts:
+            start, last_rate, run = parts[-1]
+            end = start + len(run) / (2 * last_rate)
+            if at < end + 0.05:  # it follows on, or arrived while earlier audio was still playing
+                if last_rate == rate:  # one run, resampled once
+                    run += pcm
+                    return
+                at = end
+        parts.append([at, rate, bytearray(pcm)])
+
+    def _speech(self, ch: int) -> list[tuple[float, bool]]:
+        """Channel ch in 20 ms windows on the clock: (start, whether it holds speech)."""
+        import numpy as np
+        out = []
+        for start, rate, pcm in self._parts[ch]:
+            win = rate // 50
+            x = np.frombuffer(bytes(pcm[:len(pcm) // (2 * win) * 2 * win]), np.int16).reshape(-1, win).astype(np.int32)
+            out += [(start + i / 50, bool(v)) for i, v in enumerate(np.abs(x).max(axis=1) > SPEECH_PEAK)]
+        return out
+
+    def reply_s(self, answer_at: float) -> float | None:
+        """Seconds from the end of the caller's speech to the first speech of the agent's answer, which the clock puts
+        at answer_at: earlier speech (a filler, or speech begun before the caller's turn was taken) is skipped, and
+        where the agent is still speaking there, answer_at is kept. None without speech on both sides."""
+        caller = [t for t, v in self._speech(1) if v]
+        if not caller:
+            return None
+        end, start = caller[-1] + 0.02, answer_at - ANSWER_SLACK
+        for t, v in self._speech(0):
+            if v and t + 0.02 > start:
+                return round((answer_at if t <= start else t) - end, 3)
+        return None
+
+    def save(self, path: Path) -> bool:
+        """Write the WAV; False, and no file, for a turn with no audio (a typed agent)."""
+        import numpy as np
+        runs = [(ch, start, _resampled(bytes(pcm), rate)) for ch in (0, 1) for start, rate, pcm in self._parts[ch]]
+        if not runs:
+            return False
+        t0 = min(start for _, start, _ in runs)
+        placed = [(ch, round((start - t0) * REC_RATE), x) for ch, start, x in runs]
+        out = np.zeros((max(i + len(x) for _, i, x in placed), 2), dtype=np.int16)
+        for ch, i, x in placed:
+            out[i:i + len(x), ch] = x
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(path), "wb") as w:
+            w.setnchannels(2)
+            w.setsampwidth(2)
+            w.setframerate(REC_RATE)
+            w.writeframes(out.tobytes())
+        return True
+
+
+class _Unrecorded:
+    """A client outside a conversation keeps no audio."""
+
+    def agent(self, *_) -> None:
+        pass
+
+    caller = agent
+
+
+def _resampled(pcm: bytes, rate: int):
+    """16-bit mono PCM as REC_RATE samples, by linear interpolation."""
+    import numpy as np
+    x = np.frombuffer(pcm[:len(pcm) // 2 * 2], dtype=np.int16)
+    if rate == REC_RATE or not len(x):
+        return x
+    n = len(x) * REC_RATE // rate
+    return np.interp(np.arange(n) * rate / REC_RATE, np.arange(len(x)), x.astype(np.float32)).astype(np.int16)
+
+
+def _frame_pcm(frame) -> bytes:
+    """A WebRTC audio frame (PyAV) as 16-bit mono PCM at its own rate: the first channel."""
+    import numpy as np
+    a = frame.to_ndarray()
+    x = a[0] if frame.format.is_planar else a.reshape(-1)[::len(frame.layout.channels)]
+    if x.dtype.kind == "f":
+        x = np.clip(x * 32767, -32768, 32767)
+    return x.astype(np.int16).tobytes()
 
 
 AZURE_FILTER_LOG = C.RUNS / "azure-filter.jsonl"
@@ -230,6 +357,8 @@ def _answer(text: str, calls: list[tuple[str, str, str]], usage) -> SimpleNamesp
 class RealtimeText:
     """GPT Realtime in voice, or Grok Voice on the same protocol."""
 
+    recording = _Unrecorded()  # the conversation hands each turn a Recording
+
     def __init__(self, model: str, purpose: str, provider: str = "openai", speech: Speech | None = None):
         self._client, self._model, self._purpose = C.clients()[provider], model, purpose
         self._provider, self._speech, self._lag = provider, speech, _Lag(purpose)
@@ -274,6 +403,7 @@ class RealtimeText:
                             await conn.input_audio_buffer.commit()
                             if not rest:  # a fresh caller turn, not one replayed around tool results
                                 self._lag.spoke()
+                                self.recording.caller(spoken)
                             async with asyncio.timeout(30):  # Grok files the turn once transcribed: anything sent sooner goes first
                                 async for event in conn:
                                     if event.type == "error":
@@ -286,7 +416,9 @@ class RealtimeText:
                         await conn.response.create()
                         async for event in conn:
                             if event.type == "response.output_audio.delta":
-                                audio += len(base64.b64decode(event.delta))
+                                pcm = base64.b64decode(event.delta)
+                                audio += len(pcm)
+                                self.recording.agent(pcm)
                                 onset = onset or time.time()  # the reply is the last response's speech, after any tools
                                 self._lag.sound(onset)
                             if event.type == "error":
@@ -446,6 +578,7 @@ class ElevenVoice(RealtimeText):
                 await conn.input_audio_buffer.append(audio=base64.b64encode(spoken[i:i + CHUNK * 10]).decode())
             await conn.input_audio_buffer.commit()
             self._lag.spoke()
+            self.recording.caller(spoken)
             async for event in conn:
                 if event.type == "error":
                     raise RuntimeError(f"realtime error: {event.error.message}")
@@ -457,7 +590,9 @@ class ElevenVoice(RealtimeText):
         text, calls, audio = "", [], 0
         async for event in conn:
             if event.type == "response.output_audio.delta":
-                audio += len(base64.b64decode(event.delta))
+                pcm = base64.b64decode(event.delta)
+                audio += len(pcm)
+                self.recording.agent(pcm)
                 self._lag.heard()
             if event.type == "error":
                 raise RuntimeError(f"realtime error: {event.error.message}")
@@ -583,6 +718,7 @@ class VapiVoice:
         self.chat = self.completions = self
 
     _calls: asyncio.Semaphore | None = None  # VapiVoice's own open calls in this process (VAPI_LINES)
+    recording = _Unrecorded()  # the conversation hands each turn a Recording
 
     async def create(self, *, messages: list[dict], tools: list[dict] | None = None, **_) -> SimpleNamespace:
         told, turns = _split(messages)
@@ -648,7 +784,9 @@ class VapiVoice:
             async for raw in ws:
                 if not isinstance(raw, bytes):  # bytes are the model's audio; its words come as transcripts
                     await queue.put(("socket", json.loads(raw)))
-                elif _voiced(raw):
+                    continue
+                self.recording.agent(raw, live=True)
+                if _voiced(raw):
                     self._lag.sound()
         speech = b"" if k is None else await self._speech(turns[k]["content"])
         self._spoken_at = None
@@ -660,6 +798,7 @@ class VapiVoice:
             self._spoken_at = time.time()  # the caller's last word has gone out
             if speech:
                 self._lag.spoke()
+                self.recording.caller(speech)
             while True:
                 await ws.send(b"\0" * VAPI_SILENCE_FRAME)
                 await asyncio.sleep(VAPI_SILENCE_FRAME / PCM_BYTES_PER_S)
@@ -900,14 +1039,21 @@ class RetellVoice(VapiVoice):
             control.on("open", opened.set)
             control.on("message", lambda m: json.loads(m).get("state") in ("ended", "replaced")
                        and queue.put_nowait(("ended", None)))
-            conn.caller.drained = self._lag.spoke
+            spoken = b""
+
+            def drained():  # the caller's line has played out
+                self._lag.spoke()
+                self.recording.caller(spoken)
+            conn.caller.drained = drained
 
             def heard(track):  # the agent's audio, read for when it starts; its words come as the transcript
                 async def read():
                     try:
                         while True:
                             frame = await track.recv()
-                            if self._lag.end is not None and _voiced(frame.to_ndarray().tobytes()):
+                            pcm = _frame_pcm(frame)
+                            self.recording.agent(pcm, frame.sample_rate, live=True)
+                            if self._lag.end is not None and _voiced(pcm):
                                 self._lag.heard()
                     except Exception:  # noqa: BLE001 - the call ended
                         pass
@@ -929,7 +1075,8 @@ class RetellVoice(VapiVoice):
                 await self._api(http, "PATCH", f"/v2/update-live-call/{call['call_id']}",
                                 {"call_control": {"additional_context": note}})
         if k is not None:
-            conn.caller.pcm += await self._speech(turns[k]["content"])
+            spoken = await self._speech(turns[k]["content"])
+            conn.caller.pcm += spoken
 
         async def watch():  # the live transcript: utterances by id, each growing as it is spoken
             for attempt in range(8):  # "call not live" (4004) passes; Retell's web SDK reconnects the same way
@@ -1107,7 +1254,9 @@ class GptLiveVoice(VapiVoice):
                 if t == "session.output_transcript.delta":
                     await queue.put(("words", event.get("delta", "")))
                 elif t == "session.output_audio.delta":  # it streams on, silence included: only speech counts
-                    if max(map(abs, array.array("h", base64.b64decode(event.get("delta", "")))), default=0) > GPT_LIVE_VOICED:
+                    pcm = base64.b64decode(event.get("delta", ""))
+                    self.recording.agent(pcm, live=True)
+                    if max(map(abs, array.array("h", pcm)), default=0) > GPT_LIVE_VOICED:
                         await queue.put(("voice", time.time()))
                 elif t == "session.delegation.created":
                     state.busy, state.backend_at = state.busy + 1, time.time()
@@ -1145,6 +1294,7 @@ class GptLiveVoice(VapiVoice):
                 if i >= len(spoken) and state.spoken_at is None:
                     state.spoken_at = time.time()
                     self._lag.spoke()
+                    self.recording.caller(spoken)
                 await ws.send(json.dumps({"type": "session.input_audio.append", "audio": base64.b64encode(frame).decode()}))
                 await asyncio.sleep(GPT_LIVE_FRAME / PCM_BYTES_PER_S)
         self._open = (ws, state, turns, [asyncio.create_task(read()), asyncio.create_task(speak())], queue)
@@ -1390,6 +1540,7 @@ class ElevenAgentVoice(VapiVoice):
                         await ws.send(json.dumps({"type": "pong", "event_id": e["ping_event"]["event_id"]}))
                     elif t == "audio":  # it comes faster than it plays: playback is tracked by its length
                         pcm, now = base64.b64decode(e["audio_event"]["audio_base_64"]), time.time()
+                        self.recording.agent(pcm, ELEVEN_AGENT_RATE)
                         state.play_end = max(state.play_end, now) + len(pcm) / (2 * ELEVEN_AGENT_RATE)
                         if _voiced(pcm):
                             await queue.put(("voice", now))
@@ -1422,6 +1573,7 @@ class ElevenAgentVoice(VapiVoice):
             state.spoken_at = time.time()
             if spoken:
                 self._lag.spoke()
+                self.recording.caller(spoken, ELEVEN_AGENT_RATE)
             while True:
                 await send(silence)
         self._open = (ws, state, turns, [asyncio.create_task(read()), asyncio.create_task(speak())], queue)
@@ -1495,6 +1647,7 @@ class LiveText:
     history no longer extends what the session has seen (a backtrack) or the session has dropped."""
 
     TURN_SECONDS = 90  # the extended-thinking model reasons in the background between spoken chunks
+    recording = _Unrecorded()  # the conversation hands each turn a Recording
 
     def __init__(self, model: str, purpose: str, speech: Speech | None = None):
         self._lag = _Lag(purpose)
@@ -1517,6 +1670,7 @@ class LiveText:
                                                                mime_type=f"audio/pcm;rate={PCM_RATE}"))
         await session.send_realtime_input(activity_end=types.ActivityEnd())
         self._lag.spoke()
+        self.recording.caller(spoken)
 
     async def create(self, *, messages: list[dict], tools: list[dict] | None = None, **_) -> SimpleNamespace:
         from google.genai import types
@@ -1567,6 +1721,10 @@ class LiveText:
                         content = msg.server_content
                         if content and content.model_turn and any(p.inline_data for p in content.model_turn.parts or []):
                             first_audio = first_audio or time.time()
+                            for p in content.model_turn.parts:
+                                if p.inline_data and p.inline_data.data:  # audio/pcm;rate=24000
+                                    rate = re.search(r"rate=(\d+)", p.inline_data.mime_type or "")
+                                    self.recording.agent(p.inline_data.data, int(rate[1]) if rate else PCM_RATE)
                         if content and content.output_transcription and content.output_transcription.text:
                             text += content.output_transcription.text
                         if content and content.interrupted:  # it began on the replayed history before the caller

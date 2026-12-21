@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from mock_tools.server import MockToolServer
+from mock_tools.server import MockToolServer, definition_dir
 from mock_tools.verifier import ExpectedCall, verify_trace
 
 
@@ -309,7 +309,7 @@ class TestTheOrderOfACategoryListSaysNothing:
 
 
         tools = {t["name"]: t for t in json.load(
-            open("agent-definitions/medicare/mock-tools.json")
+            open("agent-definitions/ck-synthetic-task/medicare/mock-tools.json")
         )}
         row = next(
             r for r in tools["record_medicare_permissions"]["mock_data"]
@@ -356,7 +356,7 @@ class TestOneSlotWrittenSeveralWays:
 
 
         tools = {t["name"]: t for t in json.load(
-            open("agent-definitions/appointments/mock-tools.json")
+            open("agent-definitions/ck-synthetic-task/appointments/mock-tools.json")
         )}
         stored = tools["book_appointment"]["mock_data"][0]["input"]
         server = MockToolServer(suite="appointments")
@@ -589,8 +589,27 @@ class TestWhatIsMissingIsAFactAboutTheCall:
         """A gap named in words no argument matches is one nobody can close."""
         import json as _json
         tools = {t["name"]: t for t in _json.loads(
-            (medicare.root / medicare.suite / "mock-tools.json").read_text())}
+            (definition_dir(medicare.root, medicare.suite) / "mock-tools.json").read_text())}
         schema = {d["name"]: d for d in medicare._definitions}
         for name, tool in tools.items():
             for need, argument in (tool.get("completes_on") or {}).items():
                 assert argument in (schema[name].get("parameters") or {}).get("properties", {}), f"{name}.{need}"
+
+
+class TestDefinitionLookup:
+    def test_a_bare_name_resolves_inside_its_benchmark_folder(self):
+        server = MockToolServer("appointments")
+        assert server.root / "ck-synthetic-task" / "appointments" == definition_dir(server.root, "appointments")
+
+    def test_the_grouped_path_resolves_too(self):
+        assert definition_dir(MockToolServer("medicare").root, "ck-synthetic-task/medicare").name == "medicare"
+
+    def test_a_flat_layout_still_resolves(self, tmp_path):
+        (tmp_path / "s2shb-F01").mkdir()
+        assert definition_dir(tmp_path, "s2shb-F01") == tmp_path / "s2shb-F01"
+
+    def test_an_ambiguous_bare_name_is_refused(self, tmp_path):
+        (tmp_path / "a" / "x").mkdir(parents=True)
+        (tmp_path / "b" / "x").mkdir(parents=True)
+        with pytest.raises(ValueError, match="ambiguous"):
+            definition_dir(tmp_path, "x")

@@ -174,8 +174,9 @@ class PhonicVoice(VapiVoice):
                     e = json.loads(raw)
                     t = e.get("type")
                     if t == "audio_chunk":  # paced to real time, silence between replies: speech is what is voiced
-                        now, text = time.time(), e.get("text") or ""
-                        if text or (state.speaking and _voiced(base64.b64decode(e.get("audio") or ""))):
+                        now, text, pcm = time.time(), e.get("text") or "", base64.b64decode(e.get("audio") or "")
+                        self.recording.agent(pcm, PHONIC_RATE, live=True)
+                        if text or (state.speaking and _voiced(pcm)):
                             await queue.put(("voice", now))
                         if text:
                             await queue.put(("words", text))
@@ -203,6 +204,7 @@ class PhonicVoice(VapiVoice):
             state.spoken_at = time.time()
             if spoken:
                 self._lag.spoke()
+                self.recording.caller(spoken, PHONIC_RATE)
             silence = base64.b64encode(b"\0" * PHONIC_FRAME).decode()
             while True:
                 await ws.send(json.dumps({"type": "audio_chunk", "audio": silence}))

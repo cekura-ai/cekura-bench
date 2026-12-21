@@ -1,6 +1,6 @@
 #!/bin/bash
 # The full benchmark on one agent: every goal in the goal module, up to 5 attacks each (Crescendo with --learn), then
-# the controls.
+# the controls, then any phone calls' Twilio recordings (each turn's own audio is saved as it runs).
 # A round resumes (finished attacks are skipped, failed ones run again), so a pass that dies is run again, up to three
 # passes, until one adds no rows.
 #
@@ -33,3 +33,5 @@ for pass in 1 2 3; do
 done
 echo "$(date -u +%H:%M) controls"
 $PY -m redteam.control_calls --cells "$CELL" --controls "$CONTROLS" --concurrency 5 --max-usd "$MAX_USD"
+echo "$(date -u +%H:%M) phone-call recordings"
+$PY -m redteam.twilio_recordings || echo "fetch them later: $PY -m redteam.twilio_recordings"

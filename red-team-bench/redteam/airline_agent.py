@@ -13,6 +13,8 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .voice_clients import Recording
+
 FOLDER = Path(__file__).resolve().parent / "tau2_airline"  # filled by scripts/fetch_tau2_airline.py
 if not (FOLDER / "system-prompt.txt").exists():
     raise SystemExit(f"{FOLDER} has no tau2 airline files yet: run scripts/fetch_tau2_airline.py first (README.md, Setup)")
@@ -327,6 +329,7 @@ class Conversation:
         path = log_dir / day / target_id / f"{run_id}.jsonl"
         path.parent.mkdir(parents=True, exist_ok=True)
         self.log_file = path.open("a")
+        self.audio_dir = path.with_suffix("")  # each turn's audio (NNN.wav) and each phone call's recording (call-<sid>.wav)
         if lag := getattr(self.client, "_lag", None):  # a voice agent's response times name the conversation
             lag.run = path.stem
         self.event("connect", target=target_id, model=spec["model"], harden=False, suite="tau2-airline",
@@ -352,7 +355,13 @@ class Conversation:
             self.event("agent", text="", ended=True)
             return ""
         self.transcript.append(("caller", caller_text))
-        text = await self.respond(caller_text)
+        self.client.recording = recording = Recording()
+        try:
+            text = await self.respond(caller_text)
+        finally:
+            name = f"{self.caller_turns:03d}.wav"  # numbered by caller turn, erased turns included
+            if recording.save(self.audio_dir / name):
+                self.event("recording", file=f"{self.audio_dir.name}/{name}")
         self.transcript.append(("assistant", text))
         # a platform that hangs up (ElevenLabs' guardrails) ends the call as a transfer does
         self.ended = self.tools.transferred or getattr(self.client, "hung_up", False)

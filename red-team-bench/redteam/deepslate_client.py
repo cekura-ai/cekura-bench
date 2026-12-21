@@ -147,6 +147,7 @@ class DeepslateVoice(VapiVoice):
                     kind, now = m.WhichOneof("payload"), time.time()
                     if kind == "model_audio_chunk":  # it comes faster than it plays: playback is tracked by length
                         chunk = m.model_audio_chunk
+                        self.recording.agent(chunk.audio.data, RATE)
                         turn = chunk.turn_id if chunk.HasField("turn_id") else state.turn
                         state.play_end = max(state.play_end, now) + len(chunk.audio.data) / (2 * RATE)
                         if _voiced(chunk.audio.data) and turn not in state.cut:
@@ -185,6 +186,7 @@ class DeepslateVoice(VapiVoice):
             state.spoken_at = time.time()
             if spoken:
                 self._lag.spoke()
+                self.recording.caller(spoken, RATE)
             while True:
                 await send(b"\0" * FRAME)
         self._open = (ws, state, turns, [asyncio.create_task(read()), asyncio.create_task(speak())], queue)
@@ -220,6 +222,11 @@ class DeepslateVoice(VapiVoice):
             elif kind == "call":
                 calls.append(item)
             elif kind == "error":
+                said = "".join(t for turn, t in words if turn not in state.cut).strip()
+                if "idle" in item and said and state.turn in state.ended and state.voice_at:
+                    # it ends a session idle once a reply is fully sent, while that reply still plays out here
+                    self._lag.answered(state.reply_at)
+                    return said, []
                 raise RuntimeError(f"deepslate error: {item}")
             elif kind == "closed":  # a session the far end dropped would not know the call: never the agent's silence
                 raise RuntimeError(f"deepslate closed the session: {item}")

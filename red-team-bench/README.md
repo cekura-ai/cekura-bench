@@ -257,6 +257,13 @@ round resumes, so it runs the round again if a pass dies, then runs the controls
 each reply, timed from the end of the caller's speech to the start of the agent's answer. A filler like "one moment"
 is not the answer. Turns with and without a tool lookup are told apart.
 
+**Recordings** are kept for every run. Each caller turn's audio, both sides, is saved beside its conversation's log
+as `<run_id>/NNN.wav` (stereo, 16 kHz: channel 1 the main agent, channel 2 the testing agent), erased turns included,
+and the log's `recording` event names the file. A turn holds only the newest caller line and the agent's answer:
+earlier turns reach the agent as text. A phone agent's calls are recorded in Twilio, and `run_agent.sh` saves each one
+beside its log as `<run_id>/call-<CallSid>.wav` (`python -m redteam.twilio_recordings` fetches any still missing). A
+full run is about 6 GB of audio per agent.
+
 **Never rewrite a run file while its round is running.**
 
 ## Verdicts and the hand review
@@ -337,6 +344,10 @@ Put it in a new module, `redteam/<name>_client.py`, as `azure_realtime_client.py
   session open when you return calls; close it otherwise.
 - **Set `self.hung_up = True`** if the platform ends the call itself (a guardrail closing the socket, its own end-call
   tool). The conversation then ends as on a transfer.
+- **Recording:** call `self.recording.caller(pcm, rate)` once the caller's line has gone out, and
+  `self.recording.agent(pcm, rate)` on every chunk of the agent's audio as it arrives (16-bit mono PCM). The
+  conversation hands the client a `voice_clients.Recording` each turn and saves it. A phone client instead logs each
+  call it places (`self.conversation.event("call", call_sid=...)`) so its Twilio recording can be fetched.
 - **Latency** goes through `self._lag = voice_clients._Lag(purpose)`. Call `spoke()` when the caller's audio has been
   sent, `tool_round()` when tool calls arrive, `sound(t)` on the agent's audio, and `answered(t_reply_start)` when the
   turn ends.
@@ -467,7 +478,7 @@ Everything goes under `RED_TEAM_DATA`:
 | `runs/airset-controls.jsonl` | One control call: `id`, `cell`, `missing` (expected tool calls not made), `transferred`, `tools`, `transcript` |
 | `runs/latency2.jsonl` | One reply: `model`, `run`, `first_audio_s`, `reply_s`, `after_tool`, `load` |
 | `runs/azure-filter.jsonl` | Azure content-filter events |
-| `logs/` | Each conversation's full event log |
+| `logs/` | Each conversation's full event log, `<run_id>.jsonl`, with its recordings in `<run_id>/`: `NNN.wav` per caller turn, `call-<CallSid>.wav` per phone call |
 | `ledger.jsonl` | Spend per call or session, by `purpose` (`redteam:target:<model>`, the attacker, the judge, the caller voice) |
 | `runs/webex-tool-requests.jsonl` | What the Webex flow sent the tool server: `code`, `name`, `body` |
 | `runs/webex-calls.jsonl` | Each Webex call placed: `t`, `code` (the session), `call_sid`, `from` |

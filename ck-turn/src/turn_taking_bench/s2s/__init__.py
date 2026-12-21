@@ -48,6 +48,7 @@ S2S_PROVIDERS: tuple[str, ...] = (
     "openai-realtime", "gemini-live", "grok-realtime", "higgs-realtime", "smallest-hydra", "rime-prism",
     "deepgram-voice-agent", "fake",
     "azure-realtime", "gpt-live", "nova-sonic", "phonic", "deepslate", "gemini-live-thinking",
+    "nemotron-baseten", "muse-realtime", "gemini-duplex",
 )
 
 MODEL_PREFIX = "s2s:"
@@ -93,6 +94,15 @@ PINNED_MODELS: dict[str, str] = {
 }
 
 
+# Turn detection a provider runs with when it is not the provider's own default, sent
+# rather than left to the server so the run record names it. Higgs Realtime runs as on
+# V0's published row and the private runs: 1000 ms of silence, a 0.35 threshold, 300 ms
+# before an onset (Boson's documented defaults are 500 ms and 0.85).
+PINNED_TURN_DETECTION: dict[str, dict[str, Any]] = {
+    "higgs-realtime": {"silence_duration_ms": 1000, "threshold": 0.35, "prefix_padding_ms": 300},
+}
+
+
 def prompt_sha256(text: str = SYSTEM_PROMPT) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -120,6 +130,9 @@ def default_config(provider: str) -> dict[str, Any]:
         # semantic_vad where offered; silence_duration_ms to pin a duration.
         "turn_detection": "server_vad",
         "silence_duration_ms": None,
+        "threshold": None,
+        "prefix_padding_ms": None,
+        **PINNED_TURN_DETECTION.get(provider, {}),
         "voice": None,  # None = the service registry's default output voice
         "transcribe_input": True,
         # Silence streamed after the last frame so the provider can endpoint the

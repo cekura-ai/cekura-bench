@@ -225,13 +225,21 @@ def run_conversation(job: ConversationJob) -> ConversationResult:
             del samples
         result.prediction = ConversationPrediction(
             conversation_id=job.conversation_id,
-            speaker_1=per_speaker[1],
-            speaker_2=per_speaker[2],
+            speaker_1=_snap_to_audio_end(per_speaker[1], job.duration_s),
+            speaker_2=_snap_to_audio_end(per_speaker[2], job.duration_s),
         )
     except Exception as exc:  # recorded per conversation; the run continues
         result.error = f"{type(exc).__name__}: {exc}"
     result.wall_s = time.monotonic() - started
     return result
+
+
+def _snap_to_audio_end(events: SpeakerEvents, duration_s: float) -> SpeakerEvents:
+    """Summed frame times can land a hair past the audio's end, which the scorer rejects."""
+    def snap(times: list[float]) -> list[float]:
+        return [duration_s if duration_s < t <= duration_s + 1e-3 else t for t in times]
+
+    return events.model_copy(update={"eot": snap(events.eot), "interruption": snap(events.interruption)})
 
 
 # ---- provenance ---------------------------------------------------------------

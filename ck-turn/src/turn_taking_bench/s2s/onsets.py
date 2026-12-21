@@ -158,8 +158,11 @@ def output_onsets(
     *,
     merge_gap_s: float = MERGE_GAP_S,
     frame_ms: float | None = None,
+    first_anchor: str = "arrival",
 ) -> list[Onset]:
-    """Every audible onset of model speech in the recorded output, on the run clock."""
+    """Every audible onset of model speech in the recorded output, on the run clock.
+    ``first_anchor="playout"`` times a reply's first segment on the playout clock too,
+    for a continuous stream whose replies queue behind audio already sent."""
     detector = service_bridge.detector()
     frame_ms = detector.FRAME_MS if frame_ms is None else frame_ms
     rate = timeline.rate
@@ -178,7 +181,7 @@ def output_onsets(
             chunk = timeline.chunk_of_sample(sample)
             if chunk is None:
                 continue
-            if seg_index == 0:
+            if seg_index == 0 and first_anchor == "arrival":
                 at = timeline.time_of_sample(sample)
                 anchor = "arrival"
             else:

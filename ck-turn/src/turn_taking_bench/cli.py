@@ -149,8 +149,10 @@ def main() -> None:
             s.add_argument("--env", help="dotenv credential file; values never enter reports")
             s.add_argument("--track1", type=Path, help="read-only matching v0.5 run; new combined report is written only under --out")
     s = ssub.add_parser("t2-run", help="Track 2 v0.7: authored barge-in/backchannel sessions, speech-cessation metric + no-stimulus controls")
-    s.add_argument("--specs", type=Path, required=True)
-    s.add_argument("--cache-dir", type=Path, required=True, help="existing ElevenLabs render cache; never renders")
+    s.add_argument("--specs", type=Path)
+    s.add_argument("--cache-dir", type=Path, help="existing ElevenLabs render cache; never renders")
+    s.add_argument("--plan", type=Path, help="prebuilt plan with WAV caller clips (track2.load_wav_plan); "
+                                             "replaces --specs/--cache-dir")
     s.add_argument("--ids", help="comma-separated spec IDs (default: the split's barge_in + backchannels templates)")
     s.add_argument("--split", choices=["dev", "test"], default="test")
     s.add_argument("--caller-voice", default="f-us")
@@ -269,10 +271,15 @@ def run_s2s(args) -> int:
         print(render(summary, summary))
         return 0
     if args.s2s_command == "t2-run":
-        from turn_taking_bench.s2s.track2 import build_t2_plan, run_t2
+        from turn_taking_bench.s2s.track2 import build_t2_plan, load_wav_plan, run_t2
 
         ids = [x.strip() for x in args.ids.split(",") if x.strip()] if args.ids else None
-        plan = build_t2_plan(args.specs, args.cache_dir, ids=ids, caller_voice=args.caller_voice, split=args.split)
+        if args.plan:
+            plan = load_wav_plan(args.plan, ids)
+        elif args.specs and args.cache_dir:
+            plan = build_t2_plan(args.specs, args.cache_dir, ids=ids, caller_voice=args.caller_voice, split=args.split)
+        else:
+            raise SystemExit("t2-run needs --plan, or --specs with --cache-dir")
         if args.plan_only:
             if args.out.exists():
                 raise FileExistsError(f"refusing to overwrite plan: {args.out}")

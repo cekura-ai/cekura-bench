@@ -103,6 +103,33 @@ def azure_script(payload):
     return []
 
 
+def test_azure_retries_a_handshake_the_service_times_out(monkeypatch):
+    monkeypatch.setattr(azure_realtime, "RETRY_PAUSE_S", (0.0,))
+
+    async def scenario():
+        sock = FakeSocket(azure_script, first={"type": "session.created", "session": {"id": "sess_1", "model": "azure-realtime"}})
+        attempts = []
+
+        async def connect(url, headers):
+            attempts.append(url)
+            if len(attempts) < 3:
+                raise TimeoutError("timed out during opening handshake")
+            return sock
+
+        log = ev.EventLog(ev.Clock())
+        adapter = azure_realtime.AzureRealtimeAdapter(
+            api_key="k", log=log, endpoint="https://res.example.com/",
+            config=SessionConfig(instructions="be brief", voice=None), connector=connect,
+        )
+        await adapter.connect()
+        await adapter.close()
+        return attempts, log
+
+    attempts, log = asyncio.run(scenario())
+    assert len(attempts) == 3
+    assert ev.SESSION_OPEN in kinds(log)
+
+
 def test_azure_conforms_and_runs_a_turn():
     assert issubclass(azure_realtime.AzureRealtimeAdapter, RealtimeAdapter)
 

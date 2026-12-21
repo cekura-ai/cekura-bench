@@ -77,12 +77,16 @@ def _extra_providers() -> dict[str, Any]:
     service bench's registry stays untouched."""
     from service.registry import ProviderEntry
 
-    from turn_taking_bench.s2s import azure_realtime, deepslate, gemini_thinking, gpt_live, nova_sonic, phonic
+    from turn_taking_bench.s2s import (azure_realtime, deepslate, gemini_duplex, gemini_thinking, gpt_live, muse_realtime,
+                                        nemotron_baseten, nova_sonic, phonic)
 
     return {
         "azure-realtime": azure_realtime.provider_entry(),
         "gemini-live-thinking": gemini_thinking.provider_entry(),
         "gpt-live": gpt_live.provider_entry(),
+        "nemotron-baseten": nemotron_baseten.provider_entry(),
+        "muse-realtime": muse_realtime.provider_entry(),
+        "gemini-duplex": gemini_duplex.provider_entry(),
         "nova-sonic": ProviderEntry(
             key="nova-sonic", adapter=nova_sonic.NovaSonicAdapter, default_model=nova_sonic.DEFAULT_MODEL,
             credential_env="AWS_ACCESS_KEY_ID", default_voice=nova_sonic.DEFAULT_VOICE,
@@ -138,6 +142,8 @@ def session_config(config: dict[str, Any], entry: Any):
     detection = base.TurnDetection(
         mode=config.get("turn_detection") or "server_vad",
         silence_duration_ms=config.get("silence_duration_ms"),
+        threshold=config.get("threshold"),
+        prefix_padding_ms=config.get("prefix_padding_ms"),
     )
     if config["mode"] == "vad_only":
         return base.SessionConfig(
@@ -199,9 +205,13 @@ def model_provenance(config: dict[str, Any]) -> dict[str, Any]:
         "channels": list(config.get("channels", [1])),
         "turn_detection": config.get("turn_detection") or "server_vad",
         "silence_duration_ms": config.get("silence_duration_ms"),
+        "threshold": config.get("threshold"),
+        "prefix_padding_ms": config.get("prefix_padding_ms"),
         "voice": config.get("voice") or entry.default_voice,
-        "instructions": "" if config["mode"] == "vad_only" else (config.get("instructions") or SYSTEM_PROMPT),
-        "prompt_sha256": None if config["mode"] == "vad_only" else prompt_sha256(config.get("instructions") or SYSTEM_PROMPT),
+        "instructions": "" if config["mode"] == "vad_only" else (
+            f"per conversation: {config['instructions_file']}" if config.get("instructions_file") else config.get("instructions") or SYSTEM_PROMPT),
+        "prompt_sha256": None if config["mode"] == "vad_only" else prompt_sha256(
+            Path(config["instructions_file"]).read_text(encoding="utf-8") if config.get("instructions_file") else config.get("instructions") or SYSTEM_PROMPT),
         "credential": None if found is None else {"variable": found[1], "source": "environment" if found[0] == "environment" else "dotenv"},
         "service_bench": service_bridge.service_module("provenance").harness_state(),
         "frame_push_convention": "frame pushed at the end of its audio interval; chunk t_wall is the push instant",
@@ -244,7 +254,7 @@ class _Session(threading.Thread):
         self._queue = asyncio.Queue()
         self.adapter = self.make_adapter()
         try:
-            await asyncio.wait_for(self.adapter.connect(), CONNECT_TIMEOUT_S)
+            await asyncio.wait_for(self.adapter.connect(), connect_budget(self.adapter))
         except Exception as exc:  # noqa: BLE001
             self.error = f"connect: {type(exc).__name__}: {exc}"
             await self._close()
@@ -316,6 +326,9 @@ class S2SModel:
         self.entry = provider_entry(self.provider)
         self.adapter_cls = adapter_class(self.config)
         self.model_id = resolve_model(self.config)
+        # A dataset cut from real calls gives each conversation its own deployment: {conversation_id: instructions}.
+        path = self.config.get("instructions_file")
+        self._prompts: dict[str, str] | None = json.loads(Path(path).read_text(encoding="utf-8")) if path else None
         self._key: str | None = None
         self._conversation_id: str | None = None
         self._speaker: int | None = None
@@ -355,7 +368,10 @@ class S2SModel:
             None if self._directory is None else self._directory / "events.jsonl",
             None if self._directory is None else self._directory / "raw.jsonl",
         )
-        config = session_config(self.config, self.entry)
+        if self._prompts is not None and conversation_id not in self._prompts:
+            raise SessionError(f"{self.config['instructions_file']} has no prompt for conversation {conversation_id}")
+        instructions = self.config.get("instructions") if self._prompts is None else self._prompts[conversation_id]
+        config = session_config({**self.config, "instructions": instructions}, self.entry)
         excluded = self.adapter_cls.unsupported_reason(config)
         if excluded:
             raise SessionError(f"configuration not supported: {excluded}")
@@ -369,7 +385,7 @@ class S2SModel:
             make_adapter, self._clock, log, grace_s=float(self.config.get("trailing_grace_s", 3.0)), input_rate=self.adapter_cls.input_rate
         )
         self._session.start()
-        if not self._session.ready.wait(CONNECT_TIMEOUT_S + 5.0) or self._session.error:
+        if not self._session.ready.wait(connect_budget(self.adapter_cls) + 5.0) or self._session.error:
             self._session.finish(CLOSE_TIMEOUT_S)
             raise SessionError(f"{self.provider} session refused: {self._session.error or 'connect timed out'}")
         return True
@@ -444,7 +460,8 @@ class S2SModel:
         metrics = service_bridge.metrics()
 
         onsets = output_onsets(
-            bytes(adapter.agent_pcm), adapter.agent_timeline, log.events, merge_gap_s=float(self.config.get("merge_gap_s", 0.5))
+            bytes(adapter.agent_pcm), adapter.agent_timeline, log.events, merge_gap_s=float(self.config.get("merge_gap_s", 0.5)),
+            first_anchor="playout" if getattr(adapter, "continuous_output", False) else "arrival",
         )
         mask = None
         if self.config.get("caller_active_filter", True) and adapter.caller_pcm:
@@ -526,6 +543,11 @@ class S2SModel:
         )
         (self._directory / "readout.json").write_text(json.dumps(self._diagnostics, indent=2), encoding="utf-8")
         adapter.log.close()
+
+
+def connect_budget(adapter: Any) -> float:
+    """How long to wait for a session to open: an adapter that retries says how long."""
+    return max(CONNECT_TIMEOUT_S, getattr(adapter, "connect_budget_s", 0.0))
 
 
 def _clean(times: list[float]) -> list[float]:

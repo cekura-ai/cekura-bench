@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import io
 import json
 import math
 from collections import Counter
@@ -30,6 +31,7 @@ from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
+import soundfile as sf
 
 from turn_taking_bench.assets import assets_dir
 from turn_taking_bench.author import service_bridge
@@ -67,9 +69,15 @@ REANCHOR_TIMEOUT_S = 6.0
 BOOTSTRAP_DRAWS, BOOTSTRAP_SEED = 2000, 7
 
 
-def prompt_info() -> dict[str, str]:
-    return {"text": SYSTEM_PROMPT_TRACK2, "sha256": prompt_sha256(SYSTEM_PROMPT_TRACK2),
-            "track1_prompt_sha256": prompt_sha256()}
+def prompt_info(text: str = SYSTEM_PROMPT_TRACK2) -> dict[str, str]:
+    return {"text": text, "sha256": prompt_sha256(text), "track1_prompt_sha256": prompt_sha256()}
+
+
+def plan_prompt(plan: dict) -> dict:
+    """The fixed Track 2 prompt, or each conversation's own when the plan sets ``instructions`` (a WAV-clip plan
+    from real calls, where the deployment differs per call)."""
+    own = {c["conversation_id"]: prompt_sha256(c["instructions"]) for c in plan["conversations"] if c.get("instructions")}
+    return {"per_conversation_sha256": own} if own else prompt_info()
 
 
 # ---- schedule ---------------------------------------------------------------
@@ -117,6 +125,42 @@ def build_t2_plan(specs_dir: Path, cache_dir: Path, *, ids=None, caller_voice="f
     plan["t2_counts"] = dict(counts)
     plan["exclusions"] = [c for c in plan["exclusions"] if not c["reason"].startswith("noncausal")]
     return plan
+
+
+def load_wav_plan(path: Path, ids: list[str] | None = None) -> dict:
+    """A prebuilt Track 2 plan whose caller clips are WAV files next to it (real recordings rather than
+    authored renders): ``{"clip_source": "wav", "conversations": [...]}``, each conversation shaped like
+    ``build_t2_plan``'s with ``clips: {item_id: {"wav": <path relative to the plan>, "sha256", "text"}}``.
+    The schedule is derived here with ``schedule`` and every clip is checked before any session opens;
+    ``ids`` keeps only those conversations."""
+    path = Path(path)
+    plan = json.loads(path.read_text(encoding="utf-8"))
+    if plan.get("clip_source") != "wav":
+        raise ValueError(f"{path}: not a WAV-clip plan (clip_source must be 'wav')")
+    plan["wav_root"] = str(path.parent.resolve())
+    if ids:
+        missing = set(ids) - {c["conversation_id"] for c in plan["conversations"]}
+        if missing:
+            raise ValueError(f"{path}: no conversations {sorted(missing)}")
+        plan["conversations"] = [c for c in plan["conversations"] if c["conversation_id"] in ids]
+    for conversation in plan["conversations"]:
+        conversation["schedule"] = schedule(conversation)
+        if not conversation.get("void"):
+            wav_clips(conversation, Path(plan["wav_root"]))
+    return plan
+
+
+def wav_clips(conversation: dict, root: Path) -> dict:
+    """A WAV-clip plan's caller clips, each checked against the sha256 the plan recorded."""
+    caller = service_bridge.caller()
+    clips = {}
+    for item_id, record in conversation["clips"].items():
+        data = (root / record["wav"]).read_bytes()
+        if hashlib.sha256(data).hexdigest() != record["sha256"]:
+            raise ValueError(f"clip changed since the plan was built: {record['wav']}")
+        samples, rate = sf.read(io.BytesIO(data), dtype="int16")
+        clips[item_id] = caller.Clip(item_id, samples.tobytes(), rate, record.get("text", ""))
+    return clips
 
 
 # ---- live helpers -------------------------------------------------------------
@@ -458,10 +502,11 @@ async def _run_conversation(conversation, cache_dir, config, out, *, repeat, vad
         return rows, []
     clips = clips if clips is not None else load_clips(conversation, Path(cache_dir))
     entry = provider_entry(config["provider"])
-    config = {**config, "instructions": SYSTEM_PROMPT_TRACK2}
+    instructions = conversation.get("instructions") or SYSTEM_PROMPT_TRACK2
+    config = {**config, "instructions": instructions}
     session = session_config(config, entry)
-    if session.instructions != SYSTEM_PROMPT_TRACK2 or session.turn_detection.is_manual:
-        raise ValueError("Track 2 requires the fixed Track 2 prompt and native turn detection")
+    if session.instructions != instructions or session.turn_detection.is_manual:
+        raise ValueError("Track 2 requires the plan's (or the fixed Track 2) prompt and native turn detection")
     records, anchors, session_error = [], {}, None
     try:
         key = api_key(config)
@@ -487,7 +532,7 @@ async def _run_conversation(conversation, cache_dir, config, out, *, repeat, vad
         reason = cls.unsupported_reason(session)
         if reason:
             raise RuntimeError(f"unsupported session: {reason}")
-        await asyncio.wait_for(adapter.connect(), timeout=40.0)
+        await asyncio.wait_for(adapter.connect(), timeout=max(40.0, getattr(adapter, "connect_budget_s", 0.0)))
         async with caller:
             await asyncio.wait_for(_drive(conversation, clips, caller, adapter, repeat, records, anchors, vad,
                                           onset_timeout_s, quiet_timeout_s, checkpoint), timeout=timeout_s)
@@ -556,7 +601,7 @@ async def _run_conversation(conversation, cache_dir, config, out, *, repeat, vad
         audio.write_wav(out / "agent.wav", bytes(adapter.agent_pcm), adapter.output_rate)
     _json(out / "result.json", {"events": log.clean(scored), "controls": ctl_scored, "error": session_error,
                                 "provider": config["provider"], "model": adapter.model,
-                                "prompt": prompt_info(), "pacing": pacing, "observed_until_s": observed,
+                                "prompt": prompt_info(instructions), "pacing": pacing, "observed_until_s": observed,
                                 "speech_policy": speech.policy(), "vad": vad.provenance,
                                 "session_acknowledged": log.clean(adapter.session_ack),
                                 "usage": service_bridge.metrics().usage(adapter)})
@@ -678,8 +723,9 @@ def run_t2(plan: dict, out: Path, *, provider: str, model: str | None = None, en
            condition: str = "clean", adapter_factory=None, adapter_kwargs=None,
            turn_detection: str = "server_vad") -> dict:
     cond = Condition(condition)
+    wav_root = Path(plan["wav_root"]) if plan.get("wav_root") else None
     for conversation in plan["conversations"]:
-        if not conversation.get("void"):
+        if not conversation.get("void") and wav_root is None:
             load_clips(conversation, Path(plan["cache_dir"]))
     config = default_config(provider)
     config["env_file"] = env_file
@@ -690,7 +736,7 @@ def run_t2(plan: dict, out: Path, *, provider: str, model: str | None = None, en
     vad = SpeechVeto(VAD_MODEL)
     _json(out / "plan.json", plan)
     info = {"schema": SCHEMA, "status": "running", "started_at": utc_now(), "provider": provider,
-            "model": resolve_model(config), "prompt": prompt_info(), "speech_policy": speech.policy(),
+            "model": resolve_model(config), "prompt": plan_prompt(plan), "speech_policy": speech.policy(),
             "vad": vad.provenance, "harness": harness_git_state(), "turnbench": turnbench_provenance(),
             "label": "EXPERIMENTAL Track 2; separate from Track 1; no combined rank",
             "condition": cond.describe(), "turn_detection": turn_detection, "conversations": []}
@@ -700,9 +746,10 @@ def run_t2(plan: dict, out: Path, *, provider: str, model: str | None = None, en
     async def sessions():
         for conversation in plan["conversations"]:
             directory = out / f"{conversation['conversation_id']}-r1"
-            ev, ct = await run_conversation(conversation, plan["cache_dir"], config, directory, vad=vad,
+            clips = wav_clips(conversation, wav_root) if wav_root and not conversation.get("void") else None
+            ev, ct = await run_conversation(conversation, plan.get("cache_dir"), config, directory, vad=vad,
                                             condition=cond.name, adapter_factory=adapter_factory,
-                                            adapter_kwargs=adapter_kwargs)
+                                            adapter_kwargs=adapter_kwargs, clips=clips)
             events.extend(ev); ctls.extend(ct)
             info["conversations"].append({"conversation_id": conversation["conversation_id"], "repeat": 1,
                                           "events": len(ev), "voids": sum(bool(r.get("void")) for r in ev),
@@ -712,7 +759,7 @@ def run_t2(plan: dict, out: Path, *, provider: str, model: str | None = None, en
     asyncio.run(sessions())
     summary = summarize(events, ctls)
     summary.update(provider=provider, model=info["model"], run_id=out.name, ranking_permitted=False,
-                   condition_provenance=cond.describe())
+                   condition_provenance=cond.describe(), prompt=info["prompt"])
     _json(out / "t2-summary.json", summary)
     (out / "t2-summary.md").write_text(render(summary, summary))
     info.update(status="complete", finished_at=utc_now())

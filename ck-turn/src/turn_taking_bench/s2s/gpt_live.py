@@ -72,6 +72,8 @@ CLOSE_TIMEOUT_S = 5.0
 DEFAULT_MODEL = "gpt-live-1"
 DEFAULT_VOICE = "marin"
 BACKEND_MODEL = "gpt-6-sol"
+#: The backend each live model runs with on the published rows (V0: gpt-live-1; V1 and the red team: gpt-live-1.1).
+BACKEND_BY_MODEL = {"gpt-live-1": "gpt-6-sol", "gpt-live-1.1": "gpt-6.2-sol"}
 BACKEND_REASONING = "low"
 CREDENTIAL_ENV = "OPENAI_API_KEY"
 
@@ -118,7 +120,7 @@ class GPTLiveAdapter(RealtimeAdapter):
         self,
         *,
         model: str = DEFAULT_MODEL,
-        backend_model: str = BACKEND_MODEL,
+        backend_model: str | None = None,
         backend_reasoning: str = BACKEND_REASONING,
         prompt_addendum: str | None = None,
         connector: Connector | None = None,
@@ -126,7 +128,7 @@ class GPTLiveAdapter(RealtimeAdapter):
         **kwargs: Any,
     ) -> None:
         super().__init__(model=model, **kwargs)
-        self.backend_model = backend_model
+        self.backend_model = backend_model or BACKEND_BY_MODEL.get(model, BACKEND_MODEL)
         self.backend_reasoning = backend_reasoning
         self.prompt_addendum = prompt_addendum
         self._connector = connector or _websocket_connect

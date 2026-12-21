@@ -1075,6 +1075,36 @@ def _nova_sonic(credential: str, model: str, voice: str, instructions: str, sett
     )
 
 
+def _qwen_live(credential: str, model: str, voice: str, instructions: str, settings: Settings) -> LLMService:
+    """Qwen-Audio-Live: a foreground voice model with a background model, through ``qwen_live``.
+
+    Responses mode: Alibaba calls the background model (``qwen4-max``). Tools are declared on
+    both models and answered here, from the fixtures.
+    """
+    from qwen_live import BACKGROUND_MODEL, QwenLiveLLMService
+
+    return QwenLiveLLMService(
+        api_key=credential,
+        workspace_id=qwen_workspace(settings),
+        model=model,
+        background_model=settings.get("qwen_background_model", BACKGROUND_MODEL),
+        voice=voice,
+        instructions=instructions,
+    )
+
+
+def qwen_live_disclosures(settings: Settings) -> dict[str, str]:
+    from qwen_live import BACKGROUND_INSTRUCTIONS, BACKGROUND_MODEL, ENDPOINT
+
+    return {
+        "qwen_endpoint_model": ENDPOINT.rsplit("model=", 1)[1],
+        "qwen_delegation": "responses",
+        "qwen_background_model": settings.get("qwen_background_model", BACKGROUND_MODEL),
+        "qwen_background_instructions": BACKGROUND_INSTRUCTIONS,
+        "qwen_tools": "declared on the voice model and on the background model; answered by the harness from its fixtures",
+    }
+
+
 def qwen_region(settings: Settings) -> str:
     """Which Alibaba region the session runs in.
 
@@ -1470,6 +1500,14 @@ PROVIDERS: dict[str, Provider] = {
         "qwen_realtime",
         discloses=lambda settings: {"qwen_region": qwen_region(settings)},
         turns="local", caller_transcription="automatic",
+    ),
+    # Qwen-Audio-Live listens at 16 kHz and speaks at 24 kHz -- see ``qwen_live``. Full duplex: the
+    # service handles barge-in itself and announces no turn boundary, so the caller's turns are local.
+    "qwen-live": Provider(
+        _qwen_live, 16000, "qwen-audio-4.0-realtime-preview", "zhixia", ("DASHSCOPE_API_KEY",),
+        "qwen_live",
+        discloses=qwen_live_disclosures,
+        turns="local", results="immediate", caller_transcription="automatic",
     ),
     # Deepslate takes and returns 16 kHz, and its plugin cannot be used -- see
     # ``deepslate_realtime``. The service decides the caller's turns and when it

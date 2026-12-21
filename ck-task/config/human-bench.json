@@ -536,6 +536,20 @@
         "turns": "Fish turn handling, Fish Transcribe Stream 1 speech-to-text",
         "sampleRateHz": 24000
       }
+    },
+    {
+      "key": "qwen-audio-3.1-live",
+      "name": "Qwen-Audio-3.1-Live",
+      "vendor": "Alibaba",
+      "siteId": "qwen-audio-3-1-live",
+      "agentId": 30456,
+      "reference": true,
+      "details": {
+        "modelId": "qwen-audio-3.1-live",
+        "voice": "zhixia",
+        "setting": "Qwen4-Max as the delegated backend",
+        "sampleRateHz": 16000
+      }
     }
   ],
   "suites": [

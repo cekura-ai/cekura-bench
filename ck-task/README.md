@@ -1,4 +1,4 @@
-# Real-caller S2S benchmark
+# CK-Task: real-caller speech-to-speech bench
 
 Speech-to-speech models on phone calls where every caller line is a recording of a
 real person: banking and healthcare scenarios, each model run three times on the same

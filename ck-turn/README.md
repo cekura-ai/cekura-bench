@@ -1,4 +1,4 @@
-# turn-taking-bench
+# CK-Turn: turn-taking bench
 
 Measures how well speech-to-speech models handle the moments that decide whether a phone call feels natural:
 

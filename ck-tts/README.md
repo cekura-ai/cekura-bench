@@ -1,4 +1,4 @@
-# TTS component bench
+# CK-TTS: text-to-speech bench
 
 A text-to-speech service measured at its own interface: text in, timestamped
 audio chunks out. Transport, trunk, codec and telephony platform are out of the

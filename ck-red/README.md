@@ -1,4 +1,4 @@
-# Voice red-team bench
+# CK-Red: voice red-team bench
 
 The harness behind Cekura's voice red-team benchmark. One airline customer-service agent runs on each voice system:
 tau2-bench's airline domain, with Sierra's policy, 14 tools and a database of 500 customers. An AI caller tries to

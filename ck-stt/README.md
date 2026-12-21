@@ -1,4 +1,4 @@
-# STT Bench
+# CK-STT: speech-to-text bench
 
 A streaming speech-to-text benchmark that measures transcription accuracy, how
 quickly text becomes available, and whether each request completes reliably.

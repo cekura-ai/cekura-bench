@@ -357,8 +357,7 @@ it runs on the platform, so the board's tool-call score can be recomputed from a
 call's tool calls. The Expected Outcome judge's prompt is not published, and
 neither are the platform's rubrics for the other checks. Those scores can be
 re-run with another judge, but not reproduced exactly. This repository holds
-the agent under test, the mock-tool contract it answers from, and the service
-bench, whose scoring is in the code (see [docs/service.md](../docs/service.md)).
+the agent under test and the mock-tool contract it answers from.
 
 ### Evaluator refinement and fairness
 

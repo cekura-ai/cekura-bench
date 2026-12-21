@@ -62,42 +62,16 @@ credentials, and offline scoring.
 
 ## Also in this repository
 
-**The service bench** (`service/`, [docs/service.md](docs/service.md)) is a self-contained
-harness that measures a speech-to-speech provider directly over its own
-websocket, with no platform account and no orchestration framework in the
-measured path. It renders its own caller corpus from a published script, has its
-own onset detector calibrated against known boundaries, and runs a server for the
-mock-tool contract in `agent-definitions/`. It needs an ElevenLabs key to render
-the corpus once, then only a provider API key:
+**Shared code.** `service/` holds the audio, event, caller, detector and adapter code that
+[`ck-turn/`](ck-turn/README.md) builds on; `corpus/service/` is the caller corpus
+(`bin/render-corpus.py` renders its audio and needs an ElevenLabs key). The standalone service-bench runner that
+used to sit on top of it has been removed.
 
-```bash
-python -m venv .venv && .venv/bin/pip install -r requirements-service.txt
-.venv/bin/python bin/render-corpus.py                      # needs ELEVENLABS_API_KEY
-.venv/bin/python bin/run-service.py --suite latency          # needs OPENAI_API_KEY
-.venv/bin/python bin/run-service.py --provider gemini-live --suite task   # GEMINI_AUTHORIZATION
-.venv/bin/python bin/run-service.py --provider grok-realtime --suite interaction   # XAI_API_KEY
-```
-
-Three providers are measured today over their own wire protocols: OpenAI
-Realtime, Gemini Live and xAI Grok.
-
-Every run writes the caller audio, the agent audio, the normalized event log and
-every raw provider frame, so a published number can be recomputed from the
-artifacts by someone who does not trust the people who published it.
-
-**The agent bench** (`reference-agents/pipecat-s2s`, `agent/report.py`) measures
-the other half: the same realtime models wired as a working agent — prompt, tools,
-a task to finish — on live calls scored by the Cekura platform, answering from the
-same mock-tool contract. The
-agent itself is one readable file in
-[reference-agents/pipecat-s2s](reference-agents/pipecat-s2s/README.md), so a
-provider who thinks their model was badly served has one file to argue with.
-
-The two are never ranked against each other. The service bench names a provider
-realtime service under a stated configuration; the agent bench names a whole
-configuration, framework and transport included. "The model is fast" and "the
-deployment is fast" are different claims, and one number that mixes them answers
-neither.
+**The agent bench** (`reference-agents/pipecat-s2s`, `agent/report.py`) measures the realtime models wired as a
+working agent (prompt, tools, a task to finish) on live calls scored by the Cekura platform, answering from the
+mock-tool contract in `agent-definitions/`. The agent itself is one readable file in
+[reference-agents/pipecat-s2s](reference-agents/pipecat-s2s/README.md), so a provider who thinks their model was
+badly served has one file to argue with.
 
 ## License
 

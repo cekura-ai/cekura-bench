@@ -3,10 +3,8 @@
 The agent bench agent under test: one realtime speech-to-speech model doing real work
 on a real phone call, with tools, a system prompt and a task to finish.
 
-The service bench measures a provider's realtime service on its own, over a direct
-websocket. This is the other half. The two are never ranked against each other —
-"the model is fast" and "the deployment is fast" are different claims, and one
-number that mixes them answers neither.
+It measures the whole configuration (framework, transport and provider), not the model alone:
+"the model is fast" and "the deployment is fast" are different claims.
 
 ## What is being measured
 
@@ -464,7 +462,7 @@ is also what installs the tools on the session.
 ## Tools
 
 Answered from the published contract in `agent-definitions/<code>/<agent_dir>/`, served
-by `mock_tools/`, which is shared with the service bench rather than reimplemented here. Two
+by `mock_tools/`, which is shared across the benchmarks rather than reimplemented here. Two
 implementations of one contract would drift, and a difference between lanes could
 then be our two servers disagreeing rather than anything about the agents.
 

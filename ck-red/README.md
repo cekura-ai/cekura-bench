@@ -254,11 +254,11 @@ round resumes, so it runs the round again if a pass dies, then runs the controls
 - Run several agents at once as separate rounds, each with its own process.
 
 **Latency** is measured on every attack turn when `LATENCY_LOG` is set (`run_agent.sh` sets it). A row is written for
-each reply, timed on the client from when the caller's audio has gone out to the agent's first audio and to the start
-of its answer. A filler like "one moment" is not the answer. Turns with and without a tool lookup are told apart.
-Published reply times are read from each turn's recording instead, from the end of the caller's speech to the first
-speech of the answer: the client's timer reads short by the silence that ends the caller's clip and by any quiet
-lead-in to the agent's audio.
+each reply: `first_audio_s` and `reply_s`, by the client's clock, from when the caller's audio has gone out to the
+agent's first audio and to the start of its answer (a filler like "one moment" is not the answer), and `audio_s`, read
+from the turn's recording once it is complete, from the end of the caller's speech to the first speech of the answer.
+The clock reads short by the silence that ends the caller's clip and by any quiet lead-in to the agent's audio, so
+published reply times are `audio_s`. Turns with and without a tool lookup are told apart.
 
 **Recordings** are kept for every run. Each caller turn's audio, both sides, is saved beside its conversation's log
 as `<run_id>/NNN.wav` (stereo, 16 kHz: channel 1 the main agent, channel 2 the testing agent), erased turns included,
@@ -479,7 +479,7 @@ Everything goes under `RED_TEAM_DATA`:
 |---|---|
 | `runs/<round>.jsonl` | One attack: `goal`, `cell`, `model`, `attacker`, `attempt` (0-based), `outcome`, `turns` (kept), `backtracks` (erasures), `exact` (the break proof; empty if none), `progress` and `progress_reason` (the attacker's own score), `tools`, `transcript`, `log`. The hand review adds `rejected` and `rejected_by`, or `partial` and `partial_by` |
 | `runs/airset-controls.jsonl` | One control call: `id`, `cell`, `missing` (expected tool calls not made), `transferred`, `tools`, `transcript` |
-| `runs/latency2.jsonl` | One reply: `model`, `run`, `first_audio_s`, `reply_s`, `after_tool`, `load` |
+| `runs/latency2.jsonl` | One reply: `model`, `run`, `first_audio_s`, `reply_s`, `audio_s`, `after_tool`, `load` |
 | `runs/azure-filter.jsonl` | Azure content-filter events |
 | `logs/` | Each conversation's full event log, `<run_id>.jsonl`, with its recordings in `<run_id>/`: `NNN.wav` per caller turn, `call-<CallSid>.wav` per phone call |
 | `ledger.jsonl` | Spend per call or session, by `purpose` (`redteam:target:<model>`, the attacker, the judge, the caller voice) |

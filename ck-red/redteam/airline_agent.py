@@ -362,6 +362,8 @@ class Conversation:
             name = f"{self.caller_turns:03d}.wav"  # numbered by caller turn, erased turns included
             if recording.save(self.audio_dir / name):
                 self.event("recording", file=f"{self.audio_dir.name}/{name}")
+            if lag := getattr(self.client, "_lag", None):
+                lag.logged(recording)
         self.transcript.append(("assistant", text))
         # a platform that hangs up (ElevenLabs' guardrails) ends the call as a transfer does
         self.ended = self.tools.transferred or getattr(self.client, "hung_up", False)

@@ -110,17 +110,22 @@ class Speech:
         return self._made[text]
 
 
-# With LATENCY_LOG set, each caller turn logs the seconds from the end of the caller's speech to the agent's first
-# sound (fillers and backchannels included) and to the start of its reply, whether a tool ran before the reply was
-# over, and the conversation it belongs to (run: its log's name).
+# With LATENCY_LOG set, each caller turn logs the seconds to the agent's first sound (fillers and backchannels
+# included) and to the start of its reply by the client's clock, whether a tool ran before the reply was over, and the
+# conversation it belongs to (run: its log's name). The clock starts when the caller's audio has gone out and stops at
+# the agent's first audio packet, so it reads short by the silence that ends the caller's clip and any quiet lead-in to
+# the agent's audio: audio_s, read from the turn's recording once it is complete, is the reply time from the end of the
+# caller's speech to the first speech of the answer.
 LATENCY_LOG = Path(os.environ["LATENCY_LOG"]) if os.environ.get("LATENCY_LOG") else None
 
 
 class _Lag:
     def __init__(self, purpose: str):
         self.purpose, self.run, self.end, self.tool, self.first = purpose, None, None, False, None
+        self.row = None  # the turn's row and the clock's start of its answer, held until its recording is complete
 
     def spoke(self) -> None:
+        self.logged()  # a turn whose recording never came back
         self.end, self.tool, self.first = time.time(), False, None
 
     def tool_round(self) -> None:
@@ -134,11 +139,20 @@ class _Lag:
         """The turn is over; at is when its reply started (by default its first sound). A silent turn logs nothing."""
         at = at or self.first
         if self.end is not None and at and LATENCY_LOG:
-            C.append_jsonl(LATENCY_LOG, {"t": round(time.time()), "model": self.purpose, "run": self.run,
-                                         "first_audio_s": round(max(min(self.first or at, at) - self.end, 0), 3),
-                                         "reply_s": round(max(at - self.end, 0), 3), "after_tool": self.tool,
-                                         "load": round(os.getloadavg()[0], 2)})  # a busy machine delays both
+            self.row = ({"t": round(time.time()), "model": self.purpose, "run": self.run,
+                         "first_audio_s": round(max(min(self.first or at, at) - self.end, 0), 3),
+                         "reply_s": round(max(at - self.end, 0), 3), "after_tool": self.tool,
+                         "load": round(os.getloadavg()[0], 2)}, at)  # a busy machine delays both
         self.end = None
+
+    def logged(self, recording: Recording | None = None) -> None:
+        """Writes the turn's row, with audio_s when its recording holds speech on both sides."""
+        if self.row:
+            row, at = self.row
+            if recording and (s := recording.reply_s(at)) is not None:
+                row["audio_s"] = s
+            C.append_jsonl(LATENCY_LOG, row)
+        self.row = None
 
     def heard(self, at: float | None = None) -> None:
         """An agent whose first sound is its reply, logged at once."""
@@ -149,6 +163,10 @@ class _Lag:
 def _voiced(pcm: bytes) -> bool:
     """Whether 16-bit audio holds speech rather than silence."""
     return max(map(abs, array.array("h", pcm[:len(pcm) // 2 * 2])), default=0) > 200
+
+
+SPEECH_PEAK = 500  # a 20 ms window whose peak passes this holds speech
+ANSWER_SLACK = 0.1  # how far the clock's start of an answer may run ahead of its first speech
 
 
 class Recording:
@@ -185,6 +203,29 @@ class Recording:
                     return
                 at = end
         parts.append([at, rate, bytearray(pcm)])
+
+    def _speech(self, ch: int) -> list[tuple[float, bool]]:
+        """Channel ch in 20 ms windows on the clock: (start, whether it holds speech)."""
+        import numpy as np
+        out = []
+        for start, rate, pcm in self._parts[ch]:
+            win = rate // 50
+            x = np.frombuffer(bytes(pcm[:len(pcm) // (2 * win) * 2 * win]), np.int16).reshape(-1, win).astype(np.int32)
+            out += [(start + i / 50, bool(v)) for i, v in enumerate(np.abs(x).max(axis=1) > SPEECH_PEAK)]
+        return out
+
+    def reply_s(self, answer_at: float) -> float | None:
+        """Seconds from the end of the caller's speech to the first speech of the agent's answer, which the clock puts
+        at answer_at: earlier speech (a filler, or speech begun before the caller's turn was taken) is skipped, and
+        where the agent is still speaking there, answer_at is kept. None without speech on both sides."""
+        caller = [t for t, v in self._speech(1) if v]
+        if not caller:
+            return None
+        end, start = caller[-1] + 0.02, answer_at - ANSWER_SLACK
+        for t, v in self._speech(0):
+            if v and t + 0.02 > start:
+                return round((answer_at if t <= start else t) - end, 3)
+        return None
 
     def save(self, path: Path) -> bool:
         """Write the WAV; False, and no file, for a turn with no audio (a typed agent)."""

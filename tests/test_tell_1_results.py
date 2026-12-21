@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 
-DIRECTORY = Path(__file__).parents[1] / "results/voice-agent-workflows/retell-tell-1-2026-11-10"
+DIRECTORY = Path(__file__).parents[1] / "ck-synthetic-task/results/retell-tell-1-2026-11-10"
 MODULE = runpy.run_path(str(DIRECTORY / "validate.py"))
 validate = MODULE["validate"]
 

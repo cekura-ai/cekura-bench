@@ -17,7 +17,7 @@ https://benchmarks.cekura.ai/speech-to-speech/eq/methodology
 ## Contents
 
 - `agent-configurations/`: what each of the seven agents ran on.
-- `../agent-definitions/{northfield-bank,riverside-medical,brightline-sales,ava-assistant-inbound}/`: the four
+- `../agent-definitions/ck-eq/{northfield-bank,riverside-medical,brightline-sales,ava-assistant-inbound}/`: the four
   agents' prompts, greetings, tool definitions and mock tools.
 - `results/2026-12-10/`: the published figures, the per-moment annotations behind them, and `validate.py`,
   which recomputes every figure.

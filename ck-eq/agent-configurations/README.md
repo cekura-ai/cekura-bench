@@ -1,7 +1,7 @@
 # Agent configurations
 
 The exact setup each agent ran on in CK-EQ, one file per agent, so anyone reading the results knows what was
-tested. Every agent got the same four agent definitions (`agent-definitions/northfield-bank`,
+tested. Every agent got the same four agent definitions (`agent-definitions/ck-eq/northfield-bank`,
 `riverside-medical`, `brightline-sales`, `ava-assistant-inbound`): the same system prompt, greeting, records and
 mock tools, word for word. Only the model or platform behind them changes.
 

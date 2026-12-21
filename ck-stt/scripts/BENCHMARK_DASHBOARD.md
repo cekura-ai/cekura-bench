@@ -84,7 +84,7 @@ word-count arithmetic, private archive-verification flags, and full-run audit
 receipts. It validates the original totals, then recomputes WER with punctuation-only
 tokens removed on both sides and calculates percentiles from saved observations.
 The corrected totals and per-item before/after audit are written separately to
-`reports/offline-rescore-combined-v1/`; see [the correction guide](../OFFLINE_RESCORING.md).
+`reports/offline-rescore-combined-v1/`; see [the correction guide](../docs/OFFLINE_RESCORING.md).
 The historical Inworld diagnostic additionally requires its old public raw archives under
 `full-parallel-20260915/batches/`; raw receipt checksums are verified locally.
 Those diagnostic receipts do not supply the current Inworld score; the verified
@@ -213,7 +213,7 @@ influence reflects word counts, not a validated production traffic mix. Pipecat
 currently describes its references as Gemini-generated and human-reviewed;
 review coverage for the exact frozen revision remains unverified here. Private
 reference provenance and independent listening review also remain unresolved.
-See [the benchmark assessment](../BENCHMARK_ASSESSMENT.md) for sensitivity checks
+See [the benchmark assessment](../docs/BENCHMARK_ASSESSMENT.md) for sensitivity checks
 and prioritized follow-up work. Eventual WER alone is not a voice-agent ranking.
 
 ## Timing

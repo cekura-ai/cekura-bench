@@ -7,7 +7,7 @@ be scored again without another provider request.
 
 For the private conversational-turn workflow, including local listening review,
 immutable audio/transcript pairs, and TTFT/TTFS measurement, see
-[Private turn benchmark](TURN_BENCHMARK.md).
+[Private turn benchmark](docs/TURN_BENCHMARK.md).
 
 ## Quick start
 
@@ -148,7 +148,7 @@ WER uses the pinned `jiwer` and `whisper-normalizer` dependencies, followed by
 removal of punctuation-only tokens on both sides. Before normalizing, every spelling of a
 backchannel ("uh-huh", "mm-hmm", "mhm", "mm-hm", "hm") is dropped on both sides, so no spelling
 counts as a word; "uh-uh" (no) stays one word. After normalizing, "ok" reads as "okay", and "mi" as "miles"
-right after a number. See [offline scoring corrections](OFFLINE_RESCORING.md). Deadline accuracy
+right after a number. See [offline scoring corrections](docs/OFFLINE_RESCORING.md). Deadline accuracy
 always uses attempt one; a retry cannot improve an earlier observation. The standard
 runner permits one retry per failed or invalid clip and retains every attempt.
 
@@ -161,7 +161,7 @@ New Inworld runs omit the prepared artificial silence tail: they send all speech
 then `endTurn`, then `closeStream`, and retain every final result through the
 provider's terminal usage response. `transmitted_silence_frames: 0` records this
 contract. Historical configurations without the field retain the original
-50-frame tail when replayed. See [Inworld stream-ending fix](INWORLD_STREAM_END_FIX.md)
+50-frame tail when replayed. See [Inworld stream-ending fix](docs/INWORLD_STREAM_END_FIX.md)
 for the live comparison and remaining repetition limitation.
 
 Completion is provider-specific: an acknowledgment, final segment, closed socket,
@@ -219,7 +219,7 @@ FLEURS does not contribute to rank.
 
 This is a provisional accuracy ranking for the frozen dataset mix. The private
 recordings come from four conversations. See the
-[benchmark assessment](BENCHMARK_ASSESSMENT.md) for limitations and next steps,
+[benchmark assessment](docs/BENCHMARK_ASSESSMENT.md) for limitations and next steps,
 and [future finalization profiles](config/profiles/finalization-v1/README.md) for
 opt-in settings that have offline validation only.
 

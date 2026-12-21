@@ -74,7 +74,7 @@ provider configuration files are not replaced by this result.
 From the repository root, with Python 3:
 
 ```sh
-python3 results/voice-agent-workflows/retell-tell-1-2026-11-10/validate.py
+python3 ck-synthetic-task/results/retell-tell-1-2026-11-10/validate.py
 python3 -m pytest tests/test_tell_1_results.py -q
 ```
 

@@ -146,5 +146,5 @@ The report quotes call lines, so keep it out of this repository.
 
 ## Agent prompts
 
-The prompts, greetings and tool definitions the models ran with are in [`agents/`](agents/README.md). The scenarios,
+The prompts, greetings and tool definitions the models ran with are in [`agent-definitions/ck-task/`](../agent-definitions/ck-task/README.md). The scenarios,
 caller recordings and per-scenario task checks stay private.

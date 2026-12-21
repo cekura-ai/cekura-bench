@@ -5,8 +5,8 @@
   "description": "Open-source runner for Cekura voice-agent benchmark scenarios.",
   "type": "module",
   "scripts": {
-    "benchmark": "node bin/run-benchmark.mjs",
-    "validate": "node bin/run-benchmark.mjs --validate"
+    "benchmark": "node run-benchmark.mjs",
+    "validate": "node run-benchmark.mjs --validate"
   },
   "engines": {
     "node": ">=20"

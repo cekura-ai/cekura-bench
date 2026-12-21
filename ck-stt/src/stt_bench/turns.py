@@ -50,7 +50,7 @@ def draft_file(path):
 
 
 def read_sources(source):
-    """Existing metadata.json, or explicit stereo/paired input.json (see TURN_BENCHMARK.md)."""
+    """Existing metadata.json, or explicit stereo/paired input.json (see docs/TURN_BENCHMARK.md)."""
     source = Path(source).resolve()
     index = source / ('input.json' if (source / 'input.json').exists() else 'metadata.json')
     spec = json.loads(index.read_text())

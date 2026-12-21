@@ -52,7 +52,7 @@ Project 8197: [Appointments result 1120601](https://dashboard.cekura.ai/8197/res
 | Call cap | 600 s |
 
 This is the same stack and voice as ElevenLabs Agents on the Real Human Calls
-benchmark. Prompts, first messages and tools come from `agent-definitions/`; ASR
+benchmark. Prompts, first messages and tools come from `agent-definitions/ck-synthetic-task/`; ASR
 keywords and the end-call tool from `provider-configurations/elevenlabs-agent-config.json`.
 Every counted call was answered by the intended agent with this stack, checked
 against each call's ElevenLabs usage record.
@@ -80,7 +80,7 @@ Accuracy), so each carries the same 12 metrics as Smallest AI's runs.
 From the repository root, with Python 3:
 
 ```sh
-python3 results/voice-agent-workflows/elevenlabs-agents-2026-11-17/validate.py
+python3 ck-synthetic-task/results/elevenlabs-agents-2026-11-17/validate.py
 python3 -m pytest tests/test_elevenlabs_agents_results.py -q
 ```
 

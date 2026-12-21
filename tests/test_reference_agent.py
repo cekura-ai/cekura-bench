@@ -3584,14 +3584,14 @@ class TestContractRoot:
 
     def test_flattened_layout_resolves_beside_the_agent(self, tmp_path):
         """What the deployed image looks like: agent and contract in one directory."""
-        (tmp_path / "agent-definitions" / "appointments").mkdir(parents=True)
+        (tmp_path / "agent-definitions" / "ck-synthetic-task" / "appointments").mkdir(parents=True)
         assert bot._repo_root(tmp_path / "bot.py") == tmp_path
 
     def test_repository_layout_resolves_three_directories_up(self):
         assert bot._repo_root(AGENT_DIR / "bot.py") == AGENT_DIR.parent.parent
 
     def test_resolved_root_holds_the_contract(self):
-        assert (bot.REPO_ROOT / "agent-definitions" / "appointments").is_dir()
+        assert (bot.REPO_ROOT / "agent-definitions" / "ck-synthetic-task" / "appointments").is_dir()
 
     def test_the_agent_loads_its_contract_from_that_root(self):
         server = bot.load_agent(asked())

@@ -46,7 +46,7 @@ laptop work unchanged and lets a deployment carry a default:
 | `qwen_workspace_id` | **required for `qwen-realtime`** | names the Alibaba workspace whose endpoint answers |
 | `deepslate_tts` | `elevenlabs` | `deepslate` only: what voices Opal's replies; also `hosted`, which needs `s2s_voice` set to a Deepslate voice (catalog or cloned) |
 | `cascade_tts_voice` | fixed voice id | cascade rows only |
-| `agent_dir` | **required** | a directory under `agent-definitions/`; no default on purpose |
+| `agent_dir` | **required** | a definition directory under `agent-definitions/` (for example `appointments`, found in `agent-definitions/ck-synthetic-task/`); no default on purpose |
 | `cekura_mode` | `track` | `observe` also uploads audio and starts evaluation |
 
 Only those keys are read from a session. The platform flattens a scenario's own
@@ -463,7 +463,7 @@ is also what installs the tools on the session.
 
 ## Tools
 
-Answered from the published contract in `agent-definitions/<agent_dir>/`, served
+Answered from the published contract in `agent-definitions/<code>/<agent_dir>/`, served
 by `mock_tools/`, which is shared with the service bench rather than reimplemented here. Two
 implementations of one contract would drift, and a difference between lanes could
 then be our two servers disagreeing rather than anything about the agents.

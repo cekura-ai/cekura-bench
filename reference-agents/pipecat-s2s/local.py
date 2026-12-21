@@ -344,7 +344,7 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("call", help="mint a room and answer in it with one row's configuration")
     p.add_argument("--provider", required=True)
-    p.add_argument("--agent-dir", required=True, choices=sorted(d.name for d in (ROOT / "agent-definitions").iterdir() if d.is_dir()))
+    p.add_argument("--agent-dir", required=True, choices=sorted(d.name for g in (ROOT / "agent-definitions").iterdir() if g.is_dir() for d in g.iterdir() if (d / "mock-tools.json").is_file()))
     p.add_argument("--model")
     p.add_argument("--voice")
     p.add_argument("--run-id", type=int, help="stands in for the platform's run id")

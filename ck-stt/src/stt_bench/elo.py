@@ -1,4 +1,4 @@
-"""STT benchmark ELO: one rating from head-to-head comparisons on every clip (method in STT_ELO.md).
+"""STT benchmark ELO: one rating from head-to-head comparisons on every clip (method in docs/STT_ELO.md).
 
 Measures and weights: Ocular turns WER 5, Pipecat WER 10, semantic WER 10, phone 5, callcenter 20, babble 10,
 tv 5, reverb 5, short replies (<5 words) 10, entities 20.  A measure with no data is dropped and the rest renormalized.

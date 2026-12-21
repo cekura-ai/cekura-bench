@@ -34,7 +34,7 @@ validate the published `min_latency` profile. Speechmatics changed two controls
 together, so it cannot isolate either control's causal effect. Inworld profiling
 changes do not establish a fix for repetition.
 
-The later [Inworld stream-ending comparison](../../../INWORLD_STREAM_END_FIX.md)
+The later [Inworld stream-ending comparison](../../../docs/INWORLD_STREAM_END_FIX.md)
 tests omission of the artificial silence tail separately from voice profiling.
 Saved pilot configurations and evidence remain unchanged.
 

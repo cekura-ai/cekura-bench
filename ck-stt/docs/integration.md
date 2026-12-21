@@ -12,9 +12,9 @@ uv sync --locked
 uv run --locked stt-bench models
 ```
 
-See the [STT README](../ck-stt/README.md) for dataset preparation, provider
+See the [STT README](../README.md) for dataset preparation, provider
 credentials, measurement definitions, and benchmark commands. The
-[script guide](../ck-stt/scripts/README.md) covers remote execution and reporting.
+[script guide](../scripts/README.md) covers remote execution and reporting.
 
 Keep the STT `.env`, `.venv`, prepared audio, run checkpoints, and reports inside
 `ck-stt/`. These local files are ignored by Git. Some integration tests require

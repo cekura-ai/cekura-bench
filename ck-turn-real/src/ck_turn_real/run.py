@@ -124,15 +124,16 @@ def harness(*args: str) -> list[str]:
     return [sys.executable, "-m", "turn_taking_bench.cli", *args]
 
 
-def t1_job(data: Path, provider: str, model: str, ids: list[str], out: Path, env: str | None) -> list[str]:
+# Keys reach the harness through each process's environment (run_jobs), so no --env flag is passed on.
+def t1_job(data: Path, provider: str, model: str, ids: list[str], out: Path) -> list[str]:
     eot = data / "eot"
     return harness("run", "--dataset", str(eot), "--model", f"s2s:{provider}", "--config", f"instructions_file={eot / 'prompts.json'}",
-                   "--config", f"model={model}", "--ids", ",".join(ids), "--realtime", "--out", str(out), *(["--env", env] if env else []))
+                   "--config", f"model={model}", "--ids", ",".join(ids), "--realtime", "--out", str(out))
 
 
-def t2_job(data: Path, provider: str, model: str, ids: list[str], out: Path, env: str | None) -> list[str]:
+def t2_job(data: Path, provider: str, model: str, ids: list[str], out: Path) -> list[str]:
     return harness("s2s", "t2-run", "--plan", str(data / "t2_plan.json"), "--ids", ",".join(ids), "--provider", provider,
-                   "--model", model, "--out", str(out), *(["--env", env] if env else []))
+                   "--model", model, "--out", str(out))
 
 
 def run_jobs(jobs: list[tuple[str, list[str], Path]], workers: int, logs: Path, env: str | None) -> None:
@@ -268,10 +269,10 @@ def run(model_name: str, data: Path | None, out: Path | None, workers: int, env:
         made = []
         for i, ids in enumerate(shards(t1, workers)):
             part = out / "t1-parts" / f"{tag}{i}"
-            made.append((f"t1-{tag}{i}", t1_job(data, provider, model, ids, part, env), part))
+            made.append((f"t1-{tag}{i}", t1_job(data, provider, model, ids, part), part))
         for i, ids in enumerate(shards(t2, workers)):
             part = out / "t2-parts" / f"{tag}{i}"
-            made.append((f"t2-{tag}{i}", t2_job(data, provider, model, ids, part, env), part))
+            made.append((f"t2-{tag}{i}", t2_job(data, provider, model, ids, part), part))
         return made
 
     first = jobs("s", t1_ids, t2_ids)

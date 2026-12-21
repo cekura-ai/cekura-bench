@@ -1,5 +1,5 @@
 {
-  "_comment": "PolyAI Agent Studio on Real Calls (s2s-human-bench row polyai-agent-studio): the Finance and Healthcare agents used for the 210 calls, read back from PolyAI Agent Studio (main) on 2026-11-28. Both run PolyAI's Dialog-RSN-1 model with the same settings below; they differ only in the prompt and tools, which are the Real Calls agent prompt and fixture tools shared by every row and are not published (as for the scenarios), and in one setting: the Finance voice channel sets LLM temperature 0.4, the Healthcare one leaves PolyAI's default. Ids, phone numbers, URLs, function code and credentials are removed.",
+  "_comment": "PolyAI Agent Studio on Real Calls (ck-task row polyai-agent-studio): the Finance and Healthcare agents used for the 210 calls, read back from PolyAI Agent Studio (main) on 2026-11-28. Both run PolyAI's Dialog-RSN-1 model with the same settings below; they differ only in the prompt and tools, which are the Real Calls agent prompt and fixture tools shared by every row and are not published (as for the scenarios), and in one setting: the Finance voice channel sets LLM temperature 0.4, the Healthcare one leaves PolyAI's default. Ids, phone numbers, URLs, function code and credentials are removed.",
   "model": {
     "llm": "Dialog-RSN-1 (PolyAI)",
     "voiceChannelTemperature": {

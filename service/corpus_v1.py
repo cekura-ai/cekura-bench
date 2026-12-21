@@ -1,8 +1,8 @@
 """The service bench corpus v1 -- the caller script, authored here.
 
 Domain is the appointments agent whose tool contract is already public in
-``agent-definitions/appointments``, plus the front-door intake agent in
-``agent-definitions/medicare``, so the scenarios, the tools and the scoring all
+``agent-definitions/ck-synthetic-task/appointments``, plus the front-door intake agent in
+``agent-definitions/ck-synthetic-task/medicare``, so the scenarios, the tools and the scoring all
 refer to the same world. Every record named here is the synthetic data from
 those contracts; no production content appears in this repository at any point.
 

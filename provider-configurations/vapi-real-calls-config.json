@@ -1,5 +1,5 @@
 {
-  "_comment": "Vapi Agents on Real Calls (s2s-human-bench row vapi-agents): the Finance and Healthcare assistants used for the 210 calls, read back from Vapi on 2026-11-27. They are identical apart from the prompt and tools, which are the Real Calls agent prompt and fixture tools shared by every row and are not published (as for the scenarios). Ids, server URLs and credentials are removed. Differences from vapi-agent-config.json (our earlier benchmark): background-speech denoising off (it removed the recorded caller in our simulation), and no custom vocabulary or context from that benchmark.",
+  "_comment": "Vapi Agents on Real Calls (ck-task row vapi-agents): the Finance and Healthcare assistants used for the 210 calls, read back from Vapi on 2026-11-27. They are identical apart from the prompt and tools, which are the Real Calls agent prompt and fixture tools shared by every row and are not published (as for the scenarios). Ids, server URLs and credentials are removed. Differences from vapi-agent-config.json (our earlier benchmark): background-speech denoising off (it removed the recorded caller in our simulation), and no custom vocabulary or context from that benchmark.",
   "model": {
     "provider": "openai",
     "model": "gpt-4.1-2025-04-14",

@@ -37,6 +37,27 @@ when it is hard and fair (the right move is clear from the call):
 Moments a person marked unclear in a fairness review, or answered against the label in a blind label check, are left
 out.
 
+## How the calls are played
+
+Every sound a model hears is the real customer, from the call's own recording; nothing is scripted or re-voiced.
+
+- **When to speak.** Each excerpt (median 32 s on the public split, 20 s on the private one) streams the customer's
+  channel to the model in real time, exactly as recorded, pauses included. The model replies live, and only when its
+  replies start is scored.
+- **When to stop.** Each session is one customer's voice throughout: a real customer turn from the call, the model's
+  live reply, then that customer's real mm-hmm or cut-in played over the reply. A mm-hmm plays 2.5 s into the reply
+  (a second one 2.5 s later); a cut-in plays 1, 2 or 3 s in, the three taken in turn across sessions. When the model
+  is not talking at that moment, the event is void.
+- **Prompt.** Each excerpt and session runs with its call's industry and who called whom, in one fixed wording. When
+  to speak:
+
+  > You are a customer service agent for a fitness training and education provider, on a phone call with a customer.
+  > The customer called you about their account or service. Reply briefly, in one or two short sentences, then wait
+  > for the customer to speak. Speak naturally, as on a phone call. Never mention that you are an AI.
+
+  When to stop uses "Answer each question helpfully and completely." in place of the brief-reply sentence, so the
+  model talks long enough for the mm-hmm or cut-in to land.
+
 ## Scoring
 
 - A **turn end** answered *t* seconds after the customer stops earns 1 / (1 + e^((t − 1.5) / 0.2)): about 0.92 at

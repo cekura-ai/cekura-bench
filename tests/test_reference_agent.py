@@ -3516,14 +3516,16 @@ class TestCascadeCounterparts:
         Realtime are OpenAI's, which the OpenAI cascade already covers; and Deepgram's
         Voice Agent is itself a cascade (Flux, GPT-4.1, Aura) behind one socket, as is Zoom's
         Voice Agent, whose comparison is with these rows, not a twin. Smallest's
-        Hydra has none: no text model of Smallest's is in this harness.
+        Hydra has none: no text model of Smallest's is in this harness. Qwen-Audio-Live
+        delegates to a background model, so, like GPT-Live, its pairing is not one text model.
         A vendor's smaller tier shares its vendor's counterpart: the question it
         answers is "the cheaper model or the flagship", not "native or cascade".
         """
         paired = {c.counterpart_to for c in bot.TEXT_MODELS.values() if c.counterpart_to}
         tiers = {"openai-realtime-mini", "gemini-live-standard", "gemini-flash-live"}
         unpaired = set(bot.PROVIDERS) - paired - {"nova-sonic", "gpt-live", "phonic", "deepslate", "azure-realtime", "fish-realtime", "polyai-dialog",
-                                         "smallest-hydra", "rime-prism", "deepgram-voice-agent", "zoom-voice-agent"} - tiers
+                                         "smallest-hydra", "rime-prism", "deepgram-voice-agent", "zoom-voice-agent",
+                                         "qwen-live"} - tiers
         assert not unpaired, f"native providers with no cascade counterpart: {sorted(unpaired)}"
 
     def test_a_counterpart_names_a_provider_that_exists(self):
@@ -3906,7 +3908,7 @@ class TestWhoDecidesTheCallersTurns:
     framework's own guidance prescribes for exactly this case.
     """
 
-    SILENT = ("gemini-live", "gemini-live-standard", "gemini-flash-live", "nova-sonic", "qwen-realtime")
+    SILENT = ("gemini-live", "gemini-live-standard", "gemini-flash-live", "nova-sonic", "qwen-realtime", "qwen-live")
 
     def test_the_services_that_announce_nothing_are_marked(self):
         for name in self.SILENT:
@@ -5590,7 +5592,7 @@ class TestAResultIsDeliveredWhileTheAgentIsStillSpeaking:
     def test_the_rows_that_only_forward_a_result_are_the_immediate_ones(self):
         assert {k for k, p in bot.PROVIDERS.items() if p.results == "immediate"} == {
             "gemini-live", "gemini-live-standard", "gemini-flash-live", "nova-sonic", "phonic", "deepslate",
-            "fish-realtime", "polyai-dialog", "rime-prism", "deepgram-voice-agent",
+            "fish-realtime", "polyai-dialog", "rime-prism", "deepgram-voice-agent", "qwen-live",
         }
         for key in ("openai-realtime", "openai-realtime-mini", "grok-realtime"):
             assert bot.PROVIDERS[key].results == "after_speech", key

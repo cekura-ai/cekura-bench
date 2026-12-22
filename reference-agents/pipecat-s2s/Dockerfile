@@ -35,6 +35,7 @@ COPY agent-definitions ./agent-definitions
 # The provider services Pipecat does not ship, then the agent itself --
 # ``bot.py`` last, because it is what changes between builds.
 COPY reference-agents/pipecat-s2s/qwen_realtime.py ./qwen_realtime.py
+COPY reference-agents/pipecat-s2s/qwen_live.py ./qwen_live.py
 COPY reference-agents/pipecat-s2s/phonic_realtime.py ./phonic_realtime.py
 COPY reference-agents/pipecat-s2s/deepslate_realtime.py ./deepslate_realtime.py
 COPY reference-agents/pipecat-s2s/azure_realtime.py ./azure_realtime.py

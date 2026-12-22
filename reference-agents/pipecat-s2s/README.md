@@ -227,7 +227,7 @@ our own OpenAI account.
 
 The `qwen-live` row runs Qwen-Audio-3.1-Live through `qwen_live.py`: a
 full-duplex voice model (`qwen-audio-4.0-realtime-preview`) that can delegate to
-a background model (`qwen4-max`). Live is hosted in Singapore only and takes the
+a background model (`qwen4-max`). The row uses the Singapore endpoint and takes the
 same `DASHSCOPE_API_KEY` and `QWEN_WORKSPACE_ID` as `qwen-realtime`.
 
 `qwen_realtime.py` speaks Qwen's protocol directly. It is not a

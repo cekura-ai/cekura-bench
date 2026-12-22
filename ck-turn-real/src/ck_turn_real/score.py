@@ -18,6 +18,10 @@ on top, because the excerpts are cut from real calls:
 - 95% ranges resample whole calls (2,000 draws, seed 7): the excerpts of one call share a speaker and a line.
 
 Score = 100 x (mean turn-end credit + share of pauses waited) / 2. Mm-hmms and cut-ins are reported beside it.
+
+The same moments are also reported by kind (`MOMENT_KINDS`): turn ends where the customer only says "yes" or "okay"
+(the words of a mm-hmm) and longer ones, and pauses shorter or longer than 1.3 s, which splits the 1 to 2 s pauses
+about in half.
 """
 
 from __future__ import annotations
@@ -41,6 +45,14 @@ from turn_taking_bench.scorecard import bootstrap_block, draw_matrix, interval
 
 CUSTOMER = 1
 HALF_CREDIT_S, CREDIT_WIDTH_S = 1.5, 0.2
+LONG_PAUSE_S = 1.3
+ONE_WORD = "just okay/yeah"  # hard_moments.json's tag for a turn that is only "okay", "yes" or the like
+MOMENT_KINDS = {
+    "one_word_turn_ends": 'Turn ends that are only "yes" or "okay"',
+    "longer_turn_ends": "Longer turn ends",
+    "short_pauses": f"Pauses under {LONG_PAUSE_S:g} s",
+    "long_pauses": f"Pauses of {LONG_PAUSE_S:g} s or longer",
+}
 
 
 def reply_credit(delay_s: float | None) -> float:
@@ -83,19 +95,20 @@ def customer_eots(run_dir: Path, cid: str, conv) -> list[float]:
 
 
 def listed_moments(conv, times: list[float], listed: dict, onsets: list[float] | None = None,
-                   reply_s: float = 0.0) -> tuple[TaskScore, list[float | None]]:
-    """The customer's end-of-turn task over the listed turn ends and pauses, and each listed turn end's reply delay
-    (None: missed). With `onsets`, a pause also fails on a reply up to `reply_s` after the customer resumes; an onset
-    in a turn end's window or an excluded stretch is never a cut-in, as in TurnBench."""
+                   reply_s: float = 0.0) -> tuple[TaskScore, list[tuple[float, float | None]], list[tuple[float, bool]]]:
+    """The customer's end-of-turn task over the listed turn ends and pauses, each listed turn end with its reply
+    delay (None: missed), and each listed pause with whether it was waited through. With `onsets`, a pause also fails
+    on a reply up to `reply_s` after the customer resumes; an onset in a turn end's window or an excluded stretch is
+    never a cut-in, as in TurnBench."""
     events = events_for_conversation(conv)
     positives = sorted((e for e in events.eot_positive_events if e.speaker == CUSTOMER), key=lambda e: e.time_s)
     spans = [s for s in events.eot_negative_spans if s.speaker == CUSTOMER]
     excluded = [i for i in events.eot_excluded if i.speaker == CUSTOMER]
     claimed, waited = event_outcomes(positives, spans, times, excluded)
-    score, delays = TaskScore(), []
+    score, delays, pauses = TaskScore(), [], []
     for event, time_s in zip(positives, claimed):
         if is_listed(event.time_s, listed["turn_ends"]):
-            delays.append(None if time_s is None else time_s - event.time_s)
+            delays.append((event.time_s, None if time_s is None else time_s - event.time_s))
             if time_s is None:
                 score.fn += 1
             else:
@@ -110,9 +123,10 @@ def listed_moments(conv, times: list[float], listed: dict, onsets: list[float] |
                 ok = not any(span.start - TAU_PRE_S <= o < resume_time(conv, span.start) + reply_s for o in free)
             score.tn += ok
             score.fp += not ok
+            pauses.append((span.start, ok))
     if (score.tp + score.fn, score.tn + score.fp) != (len(listed["turn_ends"]), len(listed["pauses"])):
         raise AssertionError(f"excerpt {conv.conversation_id}: a listed moment is not a TurnBench event")
-    return score, delays
+    return score, delays, pauses
 
 
 def pooled(num: np.ndarray, den: np.ndarray, matrix: np.ndarray) -> dict:
@@ -140,18 +154,33 @@ def track1(run_dir: Path, eot_dir: Path) -> dict:
     convs = {cid: conversation(dataset, cid) for cid in ids}
     times_of = {cid: [t for t in customer_eots(run_dir, cid, conv) if t <= conv.duration_s + tail] for cid, conv in convs.items()}
     listed = {cid: {k: listed_all[k][cid] for k in ("turn_ends", "pauses")} for cid in ids}
-    delays = [d for cid in ids for d in listed_moments(convs[cid], times_of[cid], listed[cid])[1] if d is not None]
+    one_word = defaultdict(list)
+    for moment in listed_all["moments"]:
+        if ONE_WORD in moment["why_hard"]:
+            one_word[moment["excerpt"]].append(moment["t"])
+    delays = [d for cid in ids for _t, d in listed_moments(convs[cid], times_of[cid], listed[cid])[1] if d is not None]
     reply_s = float(np.median(delays)) if delays else 0.0
 
     per_call: dict[str, ConversationScores] = {}
     credit_of: dict[str, list[float]] = defaultdict(list)
+    # per call and kind: [sum, count, replied] (turn ends: sum of credit; pauses: pauses waited)
+    kinds_of: dict[str, dict[str, list[float]]] = defaultdict(lambda: {k: [0.0, 0, 0] for k in MOMENT_KINDS})
     for cid in ids:
         conv, original, times = convs[cid], submission[cid], times_of[cid]
         prediction = original.model_copy(update={"speaker_1": original.speaker_1.model_copy(update={"eot": times})})
         scores = score_conversation_for_speaker(prediction, replace(conv, duration_s=conv.duration_s + tail), CUSTOMER)
-        eot, call_delays = listed_moments(conv, times, listed[cid], reply_onsets(run_dir, cid), reply_s)
+        eot, call_delays, call_pauses = listed_moments(conv, times, listed[cid], reply_onsets(run_dir, cid), reply_s)
         call = call_of[cid]
-        credit_of[call] += [reply_credit(d) for d in call_delays]
+        credit_of[call] += [reply_credit(d) for _t, d in call_delays]
+        for t, d in call_delays:
+            row = kinds_of[call]["one_word_turn_ends" if is_listed(t, one_word[cid]) else "longer_turn_ends"]
+            row[0] += reply_credit(d)
+            row[1] += 1
+            row[2] += d is not None
+        for start, ok in call_pauses:
+            row = kinds_of[call]["long_pauses" if resume_time(conv, start) - start >= LONG_PAUSE_S else "short_pauses"]
+            row[0] += ok
+            row[1] += 1
         total = per_call.setdefault(call, ConversationScores(TaskScore(), TaskScore()))
         merge(total.task_eot, eot)
         merge(total.task_int, scores.task_int)
@@ -165,6 +194,13 @@ def track1(run_dir: Path, eot_dir: Path) -> dict:
     sums = np.array([[sum(credit_of[c]), len(credit_of[c]), per_call[c].task_eot.tn,
                       per_call[c].task_eot.tn + per_call[c].task_eot.fp] for c in calls])
     headline = lambda s: 50 * (s[..., 0] / s[..., 1] + s[..., 2] / s[..., 3])  # noqa: E731
+    by_moment = {}
+    for kind in MOMENT_KINDS:
+        value, count, replied = (np.array([kinds_of[c][kind][i] for c in calls], float) for i in range(3))
+        entry = {"credit" if kind.endswith("turn_ends") else "waited": pooled(value, count, matrix)}
+        if kind.endswith("turn_ends"):
+            entry["replied"] = pooled(replied, count, matrix)
+        by_moment[kind] = entry
     return {
         "model": run["model"]["name"], "config": run["model"].get("config"),
         "excerpts": len(ids), "excerpts_missing": missing, "calls": len(calls),
@@ -174,6 +210,7 @@ def track1(run_dir: Path, eot_dir: Path) -> dict:
         "reply_ms": card["turn_taking"]["latency_ms"],
         "pauses_waited": waited,
         "pause_window_reply_s": reply_s,
+        "by_moment": by_moment,
         # per call: [turn-end credit, turn ends, pauses waited, pauses], for paired comparisons on the same calls
         "per_call": {c: row.tolist() for c, row in zip(calls, sums)},
     }
@@ -220,6 +257,12 @@ def render(report: dict) -> str:
         f"| Stop time p50 / p90 | {stop['p50'] / 1000:.2f} / {stop['p90'] / 1000:.2f} s |" if stop.get("p50") is not None else "| Stop time | n/a |",
         "",
     ]
+    lines += ["| By kind of moment | Result [95%] |", "|---|---|"]
+    for kind, label in MOMENT_KINDS.items():
+        entry = t1["by_moment"][kind]
+        lines.append(f"| {label}: turn-end credit | {pct(entry['credit'])} |" if "credit" in entry
+                     else f"| {label}: waited | {pct(entry['waited'])} |")
+    lines.append("")
     if t1["excerpts_missing"]:
         lines.append(f"Not scored (session failed): excerpts {', '.join(t1['excerpts_missing'])}.")
     voids = {**t2["cut_ins_stopped"]["voids"], **{f"mm-hmm {k}": v for k, v in t2["mm_hmms_kept_talking"]["voids"].items()}}

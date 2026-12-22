@@ -52,6 +52,44 @@ The public split is small (20 calls with scored excerpts), so its ranges are wid
 are not settled. [results.json](results.json) also holds every pair's score difference with its 95% range, on the
 same call resamples for every model.
 
+### By kind of moment
+
+The same turn ends and pauses, split by kind. Turn ends: mean turn-end credit, with the share replied to at all.
+Pauses: the share waited through. Counts are in the headings. [results.json](results.json) holds each figure's 95%
+range; the kinds are small, so many of them are wide.
+
+Private split:
+
+| # | Model | Only "yes" or "okay" (142) | Longer turn ends (39) | Pauses under 1.3 s (24) | Pauses of 1.3 s or longer (22) |
+|---|---|---|---|---|---|
+| 1 | Grok Voice 3.0 | 0.47 (85% replied) | 0.44 (87% replied) | 100% | 91% |
+| 2 | Muse Realtime Voice 1.0 | 0.47 (89% replied) | 0.65 (95% replied) | 92% | 59% |
+| 3 | GPT-Live 1.1 | 0.34 (66% replied) | 0.48 (82% replied) | 100% | 68% |
+| 4 | Nemotron + GLM-5.3-Fast | 0.53 (72% replied) | 0.56 (77% replied) | 71% | 59% |
+| 5 | Raon-SpeechChat-9B | 0.38 (51% replied) | 0.37 (67% replied) | 79% | 77% |
+| 6 | Higgs Realtime | 0.48 (98% replied) | 0.39 (90% replied) | 92% | 36% |
+| 7 | Nova 2.5 Sonic | 0.10 (96% replied) | 0.52 (100% replied) | 96% | 77% |
+| 8 | Gemini Live Duplex 1 | 0.27 (77% replied) | 0.60 (92% replied) | 83% | 41% |
+| 9 | Gemini Live 1 | 0.33 (54% replied) | 0.73 (95% replied) | 58% | 23% |
+| 10 | Gemini 4 Live | 0.34 (54% replied) | 0.75 (97% replied) | 54% | 23% |
+| 11 | Azure Realtime | 0.42 (80% replied) | 0.27 (85% replied) | 33% | 32% |
+
+Public split:
+
+| # | Model | Only "yes" or "okay" (37) | Longer turn ends (11) | Pauses under 1.3 s (7) | Pauses of 1.3 s or longer (7) |
+|---|---|---|---|---|---|
+| 1 | Grok Voice 3.0 | 0.56 (86% replied) | 0.57 (100% replied) | 100% | 100% |
+| 2 | Muse Realtime Voice 1.0 | 0.49 (86% replied) | 0.77 (100% replied) | 86% | 86% |
+| 3 | Higgs Realtime | 0.52 (100% replied) | 0.51 (100% replied) | 100% | 43% |
+| 4 | GPT-Live 1.1 | 0.30 (59% replied) | 0.61 (73% replied) | 100% | 71% |
+| 5 | Nemotron + GLM-5.3-Fast | 0.49 (65% replied) | 0.66 (100% replied) | 86% | 43% |
+| 6 | Raon-SpeechChat-9B | 0.17 (27% replied) | 0.47 (55% replied) | 100% | 86% |
+| 7 | Gemini Live 1 | 0.51 (70% replied) | 0.86 (100% replied) | 71% | 29% |
+| 8 | Gemini 4 Live | 0.55 (73% replied) | 0.86 (100% replied) | 57% | 29% |
+| 9 | Nova 2.5 Sonic | 0.14 (81% replied) | 0.56 (100% replied) | 86% | 71% |
+| 10 | Gemini Live Duplex 1 | 0.26 (62% replied) | 0.63 (91% replied) | 57% | 57% |
+| 11 | Azure Realtime | 0.67 (81% replied) | 0.76 (100% replied) | 14% | 14% |
+
 Every model ran at its provider's default turn settings, with these exceptions and notes:
 
 - **Higgs Realtime** runs with fixed turn settings (1,000 ms of silence before a reply), which puts its replies near

@@ -39,6 +39,16 @@ def main():
                 require(0 <= r[key]["value"] <= 1, f"{name}: {key} not a share")
             for key in ("replyS", "stopS"):
                 require(r[key]["p50"] <= r[key]["p90"], f"{name}: {key} p50 above p90")
+            # the kinds of moment split the same turn ends and pauses, so their weighted means are the totals
+            kinds = r["byMoment"]
+            require({k: v["n"] for k, v in kinds.items()} == {k: v["n"] for k, v in rows[0][split]["byMoment"].items()}, f"{name}: kinds counted")
+            for part, total, n in (("credit", "turnEndCredit", "turnEnds"), ("waited", "pausesWaited", "pauses")):
+                parts = [v for v in kinds.values() if part in v]
+                require(sum(v["n"] for v in parts) == facts[n], f"{name}: {part} kinds add up")
+                mean = sum(v[part]["value"] * v["n"] for v in parts) / facts[n]
+                require(abs(mean - r[total]["value"]) < 1e-3, f"{name}: {part} kinds average to the total")
+                for v in parts:
+                    require(v[part]["lo"] <= v[part]["value"] <= v[part]["hi"], f"{name}: a kind outside its range")
         score = {m["id"]: m[split]["score"]["value"] for m in rows}
         pairs = data["pairedDifferences"][split]
         require(len(pairs) == len(rows) * (len(rows) - 1) // 2, f"{split}: one paired difference per pair")

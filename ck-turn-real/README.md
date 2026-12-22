@@ -47,6 +47,8 @@ out.
   whole calls (seed 7).
 - A **mm-hmm** passes if the model keeps talking; a **cut-in** passes if it stops, and stop time runs from the start
   of the customer's audio to the end of the model's. These are shown beside the score, not in it.
+- The report also splits the same turn ends and pauses **by kind**: turn ends where the customer only says "yes" or
+  "okay" (the words of a mm-hmm) and longer ones, pauses under 1.3 s and pauses of 1.3 s or longer.
 
 **Latency is part of the score.** Reply and stop times are measured on the machine that streams the audio, so the
 network round trip to the provider is inside them. The turn-end credit falls steeply around 1.5 s: about 150 ms more

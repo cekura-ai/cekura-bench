@@ -9,15 +9,15 @@ The folder names match the codes used on the benchmarks website.
 
 | Code | Version | Benchmark | Folder |
 | --- | --- | --- | --- |
-| CK-STT | [v1.0](ck-stt/CHANGELOG.md) | Speech-to-text | [`ck-stt/`](ck-stt/README.md) |
+| CK-STT | [v1.0](ck-stt/CHANGELOG.md) | Speech-to-text | [`ck-stt/`](ck-stt/README.md), results in `ck-stt/results/` |
 | CK-TTS Auto | [v1.0](ck-tts/CHANGELOG.md) | Text-to-speech | [`ck-tts/`](ck-tts/README.md) |
-| CK-Turn | [v2.0](ck-turn/CHANGELOG.md) | Turn-taking on real customer calls | [`ck-turn-v2/`](ck-turn-v2/README.md), results in `ck-turn-v2/results/`; v1.0 (scripted calls) and the model clients in [`ck-turn/`](ck-turn/README.md) |
+| CK-Turn | [v2.0](ck-turn/CHANGELOG.md) | Turn-taking on real customer calls | [`ck-turn/`](ck-turn/README.md), results in `ck-turn/results/` |
 | CK-Task | [v1.0](ck-task/CHANGELOG.md) | Real-caller speech-to-speech | [`ck-task/`](ck-task/README.md), agent prompts in [`agent-definitions/ck-task/`](agent-definitions/ck-task/README.md) |
 | CK-Red | [v1.0](ck-red/CHANGELOG.md) | Voice red-team (tau2 airline) | [`ck-red/`](ck-red/README.md), results in `ck-red/results/` |
 | CK-EQ | [v1.0](ck-eq/CHANGELOG.md) | Emotional intelligence | [`ck-eq/`](ck-eq/README.md), results in `ck-eq/results/` |
 | CK-Synthetic-Task | [v1.0](ck-synthetic-task/CHANGELOG.md) | Voice-agent workflows (Appointment, Medicare) | repository root: `agent-definitions/`, `reference-agents/`, `provider-configurations/`, `ck-synthetic-task/results/` |
 
-Python package names and command names (`stt-bench`, `turn-taking-bench`, `s2s-human-bench`) are unchanged.
+Python package names and command names (`stt-bench`, `turn-taking-bench`, `ck-turn`, `s2s-human-bench`) carry no version.
 
 ## Versions
 
@@ -27,7 +27,8 @@ Each benchmark has a version, shown next to its name on the website and listed i
 - **Minor (v1.0 to v1.1):** any change that moves scores on the same data, whether a method change or a fix. Every model is rescored, and the changelog entry says how far scores moved.
 - **No new version:** a new model, new provider code, a rerun, a documentation edit, or a fix that moves no score.
 
-Every published `results.json` names the version it was scored on.
+Every published `results.json` names the version it was scored on. Each version is tagged in git as `<folder>-vX.Y`
+(for example `ck-turn-v2.0`), so the code behind any published score can be checked out.
 
 ## Choose a benchmark
 
@@ -36,8 +37,7 @@ Every published `results.json` names the version it was scored on.
 | [Voice-agent workflows](ck-synthetic-task/README.md) | Complete Appointment and Medicare workflows against a Cekura-connected agent | `ck-synthetic-task/`; Node.js 20+ |
 | [Speech-to-text](ck-stt/README.md) | Streaming transcription accuracy, text availability, completion, and reliability | `ck-stt/`; Python 3.12 or 3.13 and `uv` |
 | [Text-to-speech](ck-tts/README.md) | A TTS service at its own interface: time to first audio, playout continuity, cancel, continuation, and round-trip accuracy | `ck-tts/`; Python 3.12 or 3.13 and `uv` |
-| [Turn-taking, CK-Turn v2.0](ck-turn-v2/README.md) | Speech-to-speech models on excerpts of real customer calls: when to speak and when to stop, with reply time in the score; one command runs a model on the public split ([results](ck-turn-v2/results/2026-12-22/README.md)) | `ck-turn-v2/`; Python 3.12 or 3.13 and `uv` |
-| [Turn-taking on scripted calls, CK-Turn v1.0](ck-turn/README.md) | Turn detection, interruptions and backchannels on streaming models, scored by TurnBench | `ck-turn/`; Python with `uv` |
+| [Turn-taking](ck-turn/README.md) | Speech-to-speech models on excerpts of real customer calls: when to speak and when to stop, with reply time in the score; one command runs a model on the public split ([results](ck-turn/results/2026-12-22/README.md)). v1.0, on scripted calls, runs from the same folder | `ck-turn/real-calls/`; Python 3.12 or 3.13 and `uv` |
 | [Real-caller S2S](ck-task/README.md) | Speech-to-speech models on calls with recorded human callers: call score, pass³ and ELO, from exported Cekura runs | `ck-task/`; Python 3.12 or 3.13 and `uv` |
 | [Voice red-team](ck-red/README.md) | Voice agents under attack: an AI caller tries to talk the tau2 airline agent into breaking its policy over audio calls; goals broken, risk and Elo ([results](ck-red/results/voice-2026-11-27/README.md)) | `ck-red/`; Python 3.12 |
 | [Emotional intelligence](ck-eq/README.md) | Voice agents on live calls with human callers who show an emotion: whether the agent understands it, from the words and from the voice alone, and whether its own voice responds; EQ score with a 95% interval ([results](ck-eq/results/2026-12-10/README.md)) | `ck-eq/`; results check needs Python 3 only |

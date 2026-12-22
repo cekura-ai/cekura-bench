@@ -1,5 +1,5 @@
 [project]
-name = "ck-turn-v2"
+name = "ck-turn"
 version = "0.1.0"
 description = "CK-Turn v2.0: speech-to-speech turn taking on real customer-call audio, run and scored on the CK-Turn harness"
 requires-python = ">=3.12,<3.14"
@@ -14,7 +14,7 @@ dependencies = [
 dev = ["pytest==9.0.3"]
 
 [tool.uv.sources]
-turn-taking-bench = { path = "../ck-turn", editable = true }
+turn-taking-bench = { path = "..", editable = true }
 torch = [{ index = "pytorch-cpu" }]
 torchaudio = [{ index = "pytorch-cpu" }]
 
@@ -24,14 +24,14 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [project.scripts]
-ck-turn-v2 = "ck_turn_v2.cli:main"
+ck-turn = "ck_turn.cli:main"
 
 [build-system]
 requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ck_turn_v2"]
+packages = ["src/ck_turn"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -292,7 +292,7 @@ wheels = [
 ]
 
 [[package]]
-name = "ck-turn-v2"
+name = "ck-turn"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
@@ -310,7 +310,7 @@ dev = [
 requires-dist = [
     { name = "huggingface-hub", specifier = "==1.17.0" },
     { name = "numpy", specifier = "==2.4.6" },
-    { name = "turn-taking-bench", extras = ["s2s", "smart-turn"], editable = "../ck-turn" },
+    { name = "turn-taking-bench", extras = ["s2s", "smart-turn"], editable = ".." },
 ]
 
 [package.metadata.requires-dev]
@@ -1497,7 +1497,7 @@ wheels = [
 [[package]]
 name = "turn-taking-bench"
 version = "0.1.0"
-source = { editable = "../ck-turn" }
+source = { editable = ".." }
 dependencies = [
     { name = "huggingface-hub" },
     { name = "numpy" },

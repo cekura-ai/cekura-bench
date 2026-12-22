@@ -1,4 +1,4 @@
-# CK-Turn v2.0
+# CK-Turn on real calls
 
 Turn taking on real phone calls. Speech-to-speech models hear excerpts of real customer-service calls, played live as
 the customer's side of the line, and are judged on two things:
@@ -6,12 +6,11 @@ the customer's side of the line, and are judged on two things:
 - **When to speak**: reply when the customer has finished; stay quiet through a pause in the middle of a turn.
 - **When to stop**: keep talking through a customer's "mm-hmm"; stop when the customer cuts in.
 
-Every moment comes from a real customer, labelled and reviewed by hand. This is the current version of CK-Turn. It
-runs models through the clients in [`ck-turn/`](../ck-turn/README.md), which also holds v1.0 (the same tests on
-scripted, synthesized calls), and adds real-call scoring on top. Versions are listed in
-[`ck-turn/CHANGELOG.md`](../ck-turn/CHANGELOG.md).
+Every moment comes from a real customer, labelled and reviewed by hand. This is CK-Turn's current version, v2.0. It
+runs models through the clients in [`ck-turn/`](../README.md), which also holds v1.0 (the same tests on scripted,
+synthesized calls), and adds real-call scoring on top. Versions are listed in [CHANGELOG.md](../CHANGELOG.md).
 
-**Results:** [results/2026-12-22](results/2026-12-22/README.md), ten models on both splits.
+**Results:** [results/2026-12-22](../results/2026-12-22/README.md), ten models on both splits.
 
 ## Data
 
@@ -21,7 +20,7 @@ control and medical alerts. The calls are split by call:
 | Split | Calls | Excerpts | When to speak | When to stop | Where |
 |---|---|---|---|---|---|
 | Private (the leaderboard) | 68 | 188 (88.7 min) | 181 turn ends, 46 pauses | 111 sessions: 130 mm-hmms, 141 cut-ins | held out; only Cekura runs it |
-| Public | 22 | 49 (28.0 min) | 48 turn ends, 14 pauses | 41 sessions: 49 mm-hmms, 46 cut-ins | Hugging Face, [`cekura/ck-turn-v2`](https://huggingface.co/datasets/cekura/ck-turn-v2) |
+| Public | 22 | 49 (28.0 min) | 48 turn ends, 14 pauses | 41 sessions: 49 mm-hmms, 46 cut-ins | Hugging Face, [`cekura/ck-turn`](https://huggingface.co/datasets/cekura/ck-turn) |
 
 Only the customer's channel is played to a model; the public split's agent channel is silent. A moment is scored only
 when it is hard and fair (the right move is clear from the call):
@@ -86,7 +85,7 @@ delay on every reply costs roughly 6 points. The published results were run from
 East, Washington, D.C. area)**. To compare with them, run from a machine near the provider, ideally in US East; the
 runner measures the round trip and warns when it is high.
 
-The full rules are in [score.py](src/ck_turn_v2/score.py)'s docstring.
+The full rules are in [score.py](src/ck_turn/score.py)'s docstring.
 
 ## Run a model on the public split
 
@@ -94,8 +93,8 @@ Python 3.12 or 3.13 and [uv](https://docs.astral.sh/uv/). From this folder:
 
 ```sh
 uv sync --locked
-uv run --no-sync ck-turn-v2 models                      # the published models and how each one is run
-OPENAI_API_KEY=... uv run --no-sync ck-turn-v2 run --model gpt-live-1.1
+uv run --no-sync ck-turn models                      # the published models and how each one is run
+OPENAI_API_KEY=... uv run --no-sync ck-turn run --model gpt-live-1.1
 ```
 
 One command does the whole run:
@@ -132,7 +131,7 @@ time, and a send more than 25 ms late leaves moments out, so use a machine that 
 
 Any model with a CK-Turn speech-to-speech client runs with `--model <provider>:<model id>`, for example
 `--model openai-realtime:gpt-realtime-2.1`. For a model without one, add a client under
-[`ck-turn/src/turn_taking_bench/s2s/`](../ck-turn/src/turn_taking_bench/s2s/) (the existing ones show the interface)
+[`ck-turn/src/turn_taking_bench/s2s/`](../src/turn_taking_bench/s2s/) (the existing ones show the interface)
 and register it in `S2S_PROVIDERS` and `model.py`. Every model gets the same fixed customer-service prompt for the
 excerpt's industry, at its provider's default turn settings.
 
@@ -141,7 +140,7 @@ excerpt's industry, at its provider's default turn settings.
 Rescoring is exact and needs no provider:
 
 ```sh
-uv run --no-sync ck-turn-v2 score --t1 runs/<run>/t1 --t2 runs/<run>/t2 --model gpt-live-1.1
+uv run --no-sync ck-turn score --t1 runs/<run>/t1 --t2 runs/<run>/t2 --model gpt-live-1.1
 ```
 
 ## Tests

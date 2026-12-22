@@ -10,9 +10,14 @@ Every benchmark has a version, `vMAJOR.MINOR`, starting at v1.0.
 - **Minor (v1.0 to v1.1):** any change that moves scores on the same data, whether a method change or a fix. Rescore every model.
 - **No new version:** a new model, new provider code, a rerun, a documentation edit, or a fix that moves no score.
 
-CK-Turn is run from two folders, `ck-turn/` (v1.0 and the model clients) and `ck-turn-v2/` (v2.0), and keeps one changelog, `ck-turn/CHANGELOG.md`. A new major version whose code differs a lot can get its own folder the same way.
-
 The indexes (CK-STS-Index, CK-TTS-Index) and CK-TTS Arena are built on the website, so their versions are kept there only. An index gets a minor version when a change in one of its parts moves index scores.
+
+## Layout
+
+- One folder per benchmark, named by its code (`ck-turn/`, `ck-red/`). Folder, package and command names never carry a version; the version lives in `CHANGELOG.md`, `results.json` and git tags.
+- Published results go in `results/<run date>/` inside the benchmark folder. A new version adds a results folder; earlier ones stay.
+- A minor version edits the code in place. A new harness for a new major version goes in a subfolder named for what it does (CK-Turn v2.0 runs from `ck-turn/real-calls/`), never `v2/`. New data with the same harness needs no new folder.
+- Code that several benchmarks use (`reference-agents/`, `agent-definitions/`, `provider-configurations/`, `service/`) stays at the repository root.
 
 ## When a change needs a new version
 
@@ -20,6 +25,7 @@ The indexes (CK-STS-Index, CK-TTS-Index) and CK-TTS Arena are built on the websi
 2. Set `"version"` in every `results.json` scored under the new version, and in the heading of its results README.
 3. Update the website with the same change: the version in `lib/bench-versions.ts` of cekura-benchmarks-website, and a changelog entry there that names the benchmark and the new version.
 4. Update the version in the `README.md` table.
+5. After the PR merges, tag the merge commit on `main` as `<folder>-vX.Y` (for example `ck-turn-v2.1`) and push the tag.
 
 ## When you add a model
 

@@ -1,0 +1,36 @@
+{
+  "model_id": "azure-llm-speech-batch",
+  "provider": "azure",
+  "model": "llm-speech",
+  "interface": "batch",
+  "served_by": "Azure AI Speech Fast Transcription in East US with enhancedMode task=transcribe (LLM Speech), no prompt",
+  "endpoint": "https://eastus.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2025-10-15",
+  "key_env": "AZURE_SPEECH_EASTUS_KEY",
+  "definition": {
+    "locales": [
+      "en-US"
+    ],
+    "profanityFilterMode": "None",
+    "enhancedMode": {
+      "enabled": true,
+      "task": "transcribe"
+    }
+  },
+  "audio": {
+    "format": "wav",
+    "sample_rate": 16000,
+    "encoding": "linear16",
+    "channels": 1,
+    "trailing_silence": "the frozen input's one-second tail is sent as part of the file"
+  },
+  "request_timeout_seconds": 600,
+  "workers": 4,
+  "pricing": {
+    "usd_per_hour": 0.36,
+    "plan": "Azure Speech, Fast Transcription, East US",
+    "source": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "status": "assumed_fast_transcription_rate",
+    "billing_basis": "input audio duration; Azure lists no separate LLM Speech batch meter, so the Fast Transcription rate is assumed; estimate, not an invoice",
+    "checked_on": "2026-12-22"
+  }
+}

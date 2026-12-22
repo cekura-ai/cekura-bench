@@ -1,0 +1,22 @@
+{
+  "model_id": "microsoft-mai-transcribe-2-5",
+  "provider": "azure",
+  "model": "MAI-Transcribe-2.5",
+  "interface": "batch",
+  "served_by": "Azure AI Speech Fast Transcription in East US, with the enhancedMode model selector",
+  "endpoint": "https://eastus.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2025-10-15",
+  "key_env": "AZURE_SPEECH_EASTUS_KEY",
+  "definition": {"locales": ["en"], "profanityFilterMode": "None", "enhancedMode": {"enabled": true, "model": "MAI-Transcribe-2.5"}},
+  "audio": {"format": "wav", "sample_rate": 16000, "encoding": "linear16", "channels": 1,
+            "trailing_silence": "the frozen input's one-second tail is sent as part of the file"},
+  "request_timeout_seconds": 600,
+  "workers": 4,
+  "pricing": {
+    "usd_per_hour": 0.1,
+    "plan": "Azure Speech, Fast Transcription promotional meter, East US",
+    "source": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "status": "published_promotional_rate",
+    "billing_basis": "input audio duration; promotional rate announced until the end of 2026; estimate, not an invoice",
+    "checked_on": "2026-12-22"
+  }
+}

@@ -20,6 +20,8 @@ def controlled_profile(base):
         config.update(force_endpoint=True, finalization='manual_at_speech_end', finalize_ack_supported=False)
     elif config['provider']=='speechmatics' and config['model']!='linden-1':
         config.update(force_end_of_utterance=True, finalization='manual_at_speech_end', finalize_ack_supported=True)
+    elif config['provider']=='azure':
+        config.update(forced_commit=True, segmentation_silence_timeout_ms=5000, finalization='manual_at_speech_end', finalize_ack_supported=True)
     config['turn_finalization_class'] = ('controlled' if config.get('finalization') in
         ('manual_at_speech_end','force_end_of_utterance_at_speech_end') else 'provider_exception')
     return validate(config)

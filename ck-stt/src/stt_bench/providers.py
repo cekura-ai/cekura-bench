@@ -1,5 +1,5 @@
 """Provider registry used by capture, replay and readiness checks."""
-from . import deepgram, provider_protocol, chirp, trial_providers, gradium, reson8, zoom, aircaps, amazon, assemblyai, assemblyai_min_latency, speechmatics_agent, murf, mistral, rime, fish
+from . import deepgram, provider_protocol, chirp, trial_providers, gradium, reson8, zoom, aircaps, amazon, assemblyai, assemblyai_min_latency, speechmatics_agent, murf, mistral, rime, fish, azure_speech
 from .credentials import credential
 from .streaming import transmitted_silence_frames
 from . import gemini_live
@@ -9,6 +9,7 @@ MODELS = {
     'reson8': {'realtime', 'rumble-2'},
     'rime': {'default'},
     'fish': {'transcribe-stream-2'},
+    'azure': {'llm-speech-universal-v2'},
     'zoom': {'zoom-asr-en-v1', 'zoom-scribe-en', 'zoom-scribe-en-pro', 'zoom-scribe-en-pro-v2.1'},
     'gradium': {'default'},
     'aircaps': {'aircaps-live-1'},
@@ -29,6 +30,7 @@ ENDPOINTS = {
     'reson8': {'wss://api.reson8.dev/v1/speech-to-text/realtime', reson8.GLOBAL_ENDPOINT},
     'rime': {'wss://stt.api.rime.ai/ws'},
     'fish': {fish.ENDPOINT},
+    'azure': {azure_speech.ENDPOINT},
     'zoom': {zoom.ENDPOINT},
     'aircaps': {aircaps.ENDPOINT},
     'gradium': {'wss://api.gradium.ai/api/speech/asr'},
@@ -74,6 +76,8 @@ def validate(config):
         rime.validate(config)
     if p == 'fish':
         fish.validate(config)
+    if p == 'azure':
+        azure_speech.validate(config)
     if p == 'zoom':
         zoom.validate(config)
     if p == 'aircaps':
@@ -115,6 +119,7 @@ async def transcribe(pcm, speech_frames, config, key, log):
                else reson8 if config['provider'] == 'reson8'
                else rime if config['provider'] == 'rime'
                else fish if config['provider'] == 'fish'
+               else azure_speech if config['provider'] == 'azure'
                else zoom if config['provider'] == 'zoom'
                else aircaps if config['provider'] == 'aircaps'
                else amazon if config['provider'] == 'amazon'
@@ -141,6 +146,8 @@ def reduce_events(events, config):
         return rime.replay(events, config)[1]
     if config['provider'] == 'fish':
         return fish.replay(events, config)[1]
+    if config['provider'] == 'azure':
+        return azure_speech.replay(events, config)[1]
     if config['provider'] == 'zoom':
         return zoom.replay(events, config)[1]
     if config['provider'] == 'aircaps':
@@ -176,6 +183,8 @@ def transcript_at(events, cutoff, config=None):
         return rime.replay(events, config, cutoff)[0]
     if config['provider'] == 'fish':
         return fish.replay(events, config, cutoff)[0]
+    if config['provider'] == 'azure':
+        return azure_speech.replay(events, config, cutoff)[0]
     if config['provider'] == 'zoom':
         return zoom.replay(events, config, cutoff)[0]
     if config['provider'] == 'aircaps':

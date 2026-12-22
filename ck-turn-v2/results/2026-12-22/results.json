@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
- "name": "CK-Turn-Real",
- "version": "v1.0",
+ "name": "CK-Turn",
+ "version": "v2.0",
  "ranFrom": "2026-12-20",
  "ranTo": "2026-12-22",
  "runLocation": {

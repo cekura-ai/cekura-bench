@@ -1,4 +1,4 @@
-# CK-Turn-Real v1.0 · 22 December 2026
+# CK-Turn v2.0 · 22 December 2026
 
 Ten speech-to-speech models heard excerpts of real customer-service calls, played live as the customer's side of the
 line. Each was judged on **when to speak** (reply when the customer has finished, stay quiet through a mid-turn

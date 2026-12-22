@@ -1,6 +1,6 @@
-"""One command: run a speech-to-speech model on CK-Turn-Real's public split, then score it.
+"""One command: run a speech-to-speech model on CK-Turn v2.0's public split, then score it.
 
-    ck-turn-real run --model gpt-live-1.1
+    ck-turn-v2 run --model gpt-live-1.1
 
 1. Takes the public split from Hugging Face, or from --data.
 2. Resolves the model: a published row's id, or <provider>:<model id> for a model with a CK-Turn adapter.
@@ -24,9 +24,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from ck_turn_real.score import render, report
+from ck_turn_v2.score import render, report
 
-DATASET = "cekura/ck-turn-real"
+DATASET = "cekura/ck-turn-v2"
 RESULTS = Path(__file__).resolve().parents[2] / "results" / "2026-12-22" / "results.json"
 STAGGER_S = 2.0
 SLOW_MS = 50  # a TCP connect slower than this is far from the provider; expect lower scores than ours

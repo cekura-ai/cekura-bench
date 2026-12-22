@@ -1,5 +1,5 @@
-"""Check this frozen CK-Turn-Real result for internal consistency; no API calls. The public split's figures can also be
-recomputed from saved runs with `ck-turn-real score`; the private split's runs are held out with its audio."""
+"""Check this frozen CK-Turn v2.0 result for internal consistency; no API calls. The public split's figures can also be
+recomputed from saved runs with `ck-turn-v2 score`; the private split's runs are held out with its audio."""
 
 import json
 import math

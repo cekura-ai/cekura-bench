@@ -1,7 +1,7 @@
 [project]
-name = "ck-turn-real"
+name = "ck-turn-v2"
 version = "0.1.0"
-description = "CK-Turn-Real: speech-to-speech turn taking on real customer-call audio, run and scored on CK-Turn's harness"
+description = "CK-Turn v2.0: speech-to-speech turn taking on real customer-call audio, run and scored on the CK-Turn harness"
 requires-python = ">=3.12,<3.14"
 dependencies = [
   # The harness: provider sessions, real-time streaming, TurnBench's scorer and Track 2 (s2s + its Silero VAD).
@@ -24,14 +24,14 @@ url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [project.scripts]
-ck-turn-real = "ck_turn_real.cli:main"
+ck-turn-v2 = "ck_turn_v2.cli:main"
 
 [build-system]
 requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ck_turn_real"]
+packages = ["src/ck_turn_v2"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

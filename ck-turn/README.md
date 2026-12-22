@@ -1,4 +1,4 @@
-# CK-Turn: turn-taking bench
+# CK-Turn v1.0: turn taking on scripted calls
 
 Measures how well speech-to-speech models handle the moments that decide whether a phone call feels natural:
 
@@ -7,7 +7,7 @@ Measures how well speech-to-speech models handle the moments that decide whether
 - **Stops when the caller cuts in**: a barge-in while the model is speaking (barge-in yield, stop latency).
 - **Keeps going through "mm-hmm"**: backchannels such as "mm-hmm", "okay", "got it" (backchannel continue rate).
 
-The same tests on excerpts of real customer calls, with this harness, are [CK-Turn-Real](../ck-turn-real/README.md).
+This is CK-Turn v1.0. The current version, [v2.0](../ck-turn-v2/README.md), runs the same tests on excerpts of real customer calls and uses this folder's model clients. Versions are listed in [CHANGELOG.md](CHANGELOG.md).
 
 End of turn (the first two) is scored with [Sesame's TurnBench](https://github.com/SesameAILabs/turnbench) published scorer, unchanged. Interruptions (the last two) use our own method and are reported separately; the two are never blended into one rank.
 

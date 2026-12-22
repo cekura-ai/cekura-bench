@@ -10,6 +10,8 @@ Every benchmark has a version, `vMAJOR.MINOR`, starting at v1.0.
 - **Minor (v1.0 to v1.1):** any change that moves scores on the same data, whether a method change or a fix. Rescore every model.
 - **No new version:** a new model, new provider code, a rerun, a documentation edit, or a fix that moves no score.
 
+CK-Turn is run from two folders, `ck-turn/` (v1.0 and the model clients) and `ck-turn-v2/` (v2.0), and keeps one changelog, `ck-turn/CHANGELOG.md`. A new major version whose code differs a lot can get its own folder the same way.
+
 The indexes (CK-STS-Index, CK-TTS-Index) and CK-TTS Arena are built on the website, so their versions are kept there only. An index gets a minor version when a change in one of its parts moves index scores.
 
 ## When a change needs a new version

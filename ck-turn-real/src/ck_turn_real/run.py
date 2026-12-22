@@ -39,7 +39,7 @@ HOSTS = {
     "muse-realtime": "api.meta.ai", "phonic": "api.phonic.ai", "deepslate": "app.deepslate.eu",
     "smallest-hydra": "api.smallest.ai", "rime-prism": "prism.api.rime.ai", "deepgram-voice-agent": "agent.deepgram.com",
 }
-HOST_SETTINGS = {"azure-realtime": "AZURE_VOICE_ENDPOINT", "nemotron-baseten": "NEMOTRON_BASETEN_URL", "raon": "RAON_URL"}
+HOST_SETTINGS = {"azure-realtime": "AZURE_VOICE_ENDPOINT", "nemotron-baseten": "NEMOTRON_BASETEN_URL"}
 
 
 def published() -> dict:

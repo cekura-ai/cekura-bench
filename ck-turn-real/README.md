@@ -9,7 +9,7 @@ the customer's side of the line, and are judged on two things:
 Every moment comes from a real customer, labelled and reviewed by hand. [CK-Turn](../ck-turn/README.md) runs the
 same tests on scripted, synthesized calls; CK-Turn-Real uses its harness and adds real-call scoring on top.
 
-**Results:** [results/2026-12-22](results/2026-12-22/README.md), eleven models on both splits.
+**Results:** [results/2026-12-22](results/2026-12-22/README.md), twelve models on both splits.
 
 ## Data
 
@@ -118,7 +118,7 @@ Keys are read from the environment or from a dotenv file given with `--env`; val
 |---|---|
 | `grok-voice-3.0` | `XAI_API_KEY` |
 | `muse-realtime-voice-1.0` | `META_API_KEY` |
-| `gpt-live-1.1` | `OPENAI_API_KEY` |
+| `gpt-live-1.2`, `gpt-live-1.1` | `OPENAI_API_KEY` |
 | `nemotron-glm-5.3-fast` | `BASETEN_API_KEY`, and `NEMOTRON_BASETEN_URL`: your deployment of NVIDIA's voice agent (`wss://model-<id>.api.baseten.co/environments/production/websocket`) |
 | `higgs-realtime` | `BOSON_API_KEY` |
 | `nova-2.5-sonic` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` |

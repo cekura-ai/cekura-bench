@@ -824,7 +824,7 @@
    "settings": {
     "turn_detection": "server_vad"
    },
-   "note": "Low reasoning effort, voice marin.",
+   "note": "Backend gpt-6.2-sol at low reasoning effort, voice marin.",
    "run": {
     "provider": "gpt-live",
     "model": "gpt-live-1.1"
@@ -1829,7 +1829,7 @@
      "mmHmms": 0.592,
      "cutIns": 0.696
     },
-    "rank": 10
+    "rank": 11
    },
    "private": {
     "score": {
@@ -2283,6 +2283,189 @@
    }
   },
   {
+   "id": "gpt-live-1.2",
+   "name": "GPT-Live 1.2",
+   "maker": "OpenAI",
+   "api": "OpenAI Realtime API",
+   "modelId": "gpt-live-1.2",
+   "settings": {
+    "turn_detection": "server_vad"
+   },
+   "note": "Backend gpt-6.3-astra at low reasoning effort, voice marin, speech eagerness at its default (medium).",
+   "run": {
+    "provider": "gpt-live",
+    "model": "gpt-live-1.2"
+   },
+   "public": {
+    "score": {
+     "value": 48.7,
+     "lo": 36,
+     "hi": 60
+    },
+    "turnEndCredit": {
+     "value": 0.2819,
+     "n": 43
+    },
+    "turnEndsReplied": {
+     "value": 0.7442,
+     "n": 43
+    },
+    "pausesWaited": {
+     "value": 0.6923,
+     "n": 13
+    },
+    "replyS": {
+     "p50": 1.64,
+     "p90": 2.26
+    },
+    "talkOverPerMin": {
+     "value": 2.208,
+     "lo": 1.491,
+     "hi": 3.043
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.2324,
+       "lo": 0.1252,
+       "hi": 0.3472
+      },
+      "replied": 0.6875,
+      "n": 32
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.4261,
+       "lo": 0.2988,
+       "hi": 0.5771
+      },
+      "replied": 0.9091,
+      "n": 11
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 0.8571,
+       "lo": 0.625,
+       "hi": 1.0
+      },
+      "n": 7
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.5,
+       "lo": 0.0,
+       "hi": 1.0
+      },
+      "n": 6
+     }
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.6774,
+     "n": 31,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.3429,
+     "n": 35,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.33,
+     "p90": 0.87
+    },
+    "coverage": {
+     "whenToSpeak": 0.903,
+     "mmHmms": 0.633,
+     "cutIns": 0.761
+    },
+    "rank": 10
+   },
+   "private": {
+    "score": {
+     "value": 35.4,
+     "lo": 28,
+     "hi": 44
+    },
+    "turnEndCredit": {
+     "value": 0.2837,
+     "n": 176
+    },
+    "turnEndsReplied": {
+     "value": 0.7955,
+     "n": 176
+    },
+    "pausesWaited": {
+     "value": 0.425,
+     "n": 40
+    },
+    "replyS": {
+     "p50": 1.66,
+     "p90": 2.5
+    },
+    "talkOverPerMin": {
+     "value": 2.136,
+     "lo": 1.588,
+     "hi": 2.728
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.2397,
+       "lo": 0.1876,
+       "hi": 0.2984
+      },
+      "replied": 0.7609,
+      "n": 138
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.4432,
+       "lo": 0.311,
+       "hi": 0.5611
+      },
+      "replied": 0.9211,
+      "n": 38
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 0.55,
+       "lo": 0.3158,
+       "hi": 0.75
+      },
+      "n": 20
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.3,
+       "lo": 0.0769,
+       "hi": 0.5456
+      },
+      "n": 20
+     }
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.6538,
+     "n": 78,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.1121,
+     "n": 107,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.41,
+     "p90": 0.87
+    },
+    "coverage": {
+     "whenToSpeak": 0.952,
+     "mmHmms": 0.6,
+     "cutIns": 0.759
+    },
+    "rank": 11
+   }
+  },
+  {
    "id": "azure-realtime",
    "name": "Azure Realtime",
    "maker": "Microsoft",
@@ -2378,7 +2561,7 @@
      "mmHmms": 0.878,
      "cutIns": 0.87
     },
-    "rank": 11
+    "rank": 12
    },
    "private": {
     "score": {
@@ -2462,7 +2645,7 @@
      "mmHmms": 0.823,
      "cutIns": 0.922
     },
-    "rank": 11
+    "rank": 12
    }
   }
  ],
@@ -2522,6 +2705,13 @@
     "b": "nova-2.5-sonic",
     "diff": 25.5,
     "lo": 11,
+    "hi": 40
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "gpt-live-1.2",
+    "diff": 27.9,
+    "lo": 15,
     "hi": 40
    },
    {
@@ -2589,6 +2779,13 @@
    },
    {
     "a": "muse-realtime-voice-1.0",
+    "b": "gpt-live-1.2",
+    "diff": 21.8,
+    "lo": 5,
+    "hi": 36
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
     "b": "gemini-live-duplex-1",
     "diff": 24.7,
     "lo": 5,
@@ -2645,6 +2842,13 @@
    },
    {
     "a": "gpt-live-1.1",
+    "b": "gpt-live-1.2",
+    "diff": 12.8,
+    "lo": -2,
+    "hi": 29
+   },
+   {
+    "a": "gpt-live-1.1",
     "b": "gemini-live-duplex-1",
     "diff": 15.7,
     "lo": -6,
@@ -2694,6 +2898,13 @@
    },
    {
     "a": "higgs-realtime",
+    "b": "gpt-live-1.2",
+    "diff": 12.8,
+    "lo": -1,
+    "hi": 26
+   },
+   {
+    "a": "higgs-realtime",
     "b": "gemini-live-duplex-1",
     "diff": 15.7,
     "lo": -6,
@@ -2736,6 +2947,13 @@
    },
    {
     "a": "nemotron-glm-5.3-fast",
+    "b": "gpt-live-1.2",
+    "diff": 9.9,
+    "lo": -11,
+    "hi": 32
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
     "b": "gemini-live-duplex-1",
     "diff": 12.8,
     "lo": -10,
@@ -2771,6 +2989,13 @@
    },
    {
     "a": "raon-speechchat-9b",
+    "b": "gpt-live-1.2",
+    "diff": 9.6,
+    "lo": 0,
+    "hi": 21
+   },
+   {
+    "a": "raon-speechchat-9b",
     "b": "gemini-live-duplex-1",
     "diff": 12.6,
     "lo": -3,
@@ -2799,6 +3024,13 @@
    },
    {
     "a": "gemini-live-1",
+    "b": "gpt-live-1.2",
+    "diff": 6.0,
+    "lo": -14,
+    "hi": 25
+   },
+   {
+    "a": "gemini-live-1",
     "b": "gemini-live-duplex-1",
     "diff": 8.9,
     "lo": -11,
@@ -2820,6 +3052,13 @@
    },
    {
     "a": "gemini-4-live",
+    "b": "gpt-live-1.2",
+    "diff": 2.9,
+    "lo": -17,
+    "hi": 23
+   },
+   {
+    "a": "gemini-4-live",
     "b": "gemini-live-duplex-1",
     "diff": 5.8,
     "lo": -13,
@@ -2834,6 +3073,13 @@
    },
    {
     "a": "nova-2.5-sonic",
+    "b": "gpt-live-1.2",
+    "diff": 2.5,
+    "lo": -15,
+    "hi": 21
+   },
+   {
+    "a": "nova-2.5-sonic",
     "b": "gemini-live-duplex-1",
     "diff": 5.4,
     "lo": -14,
@@ -2845,6 +3091,20 @@
     "diff": 14.2,
     "lo": -4,
     "hi": 32
+   },
+   {
+    "a": "gpt-live-1.2",
+    "b": "gemini-live-duplex-1",
+    "diff": 3.0,
+    "lo": -13,
+    "hi": 20
+   },
+   {
+    "a": "gpt-live-1.2",
+    "b": "azure-realtime",
+    "diff": 11.7,
+    "lo": -2,
+    "hi": 25
    },
    {
     "a": "gemini-live-duplex-1",
@@ -2920,6 +3180,13 @@
    },
    {
     "a": "grok-voice-3.0",
+    "b": "gpt-live-1.2",
+    "diff": 35.5,
+    "lo": 27,
+    "hi": 44
+   },
+   {
+    "a": "grok-voice-3.0",
     "b": "azure-realtime",
     "diff": 37.6,
     "lo": 29,
@@ -2983,6 +3250,13 @@
    },
    {
     "a": "muse-realtime-voice-1.0",
+    "b": "gpt-live-1.2",
+    "diff": 27.0,
+    "lo": 14,
+    "hi": 39
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
     "b": "azure-realtime",
     "diff": 29.0,
     "lo": 19,
@@ -3039,6 +3313,13 @@
    },
    {
     "a": "gpt-live-1.1",
+    "b": "gpt-live-1.2",
+    "diff": 24.6,
+    "lo": 14,
+    "hi": 34
+   },
+   {
+    "a": "gpt-live-1.1",
     "b": "azure-realtime",
     "diff": 26.7,
     "lo": 16,
@@ -3088,6 +3369,13 @@
    },
    {
     "a": "nemotron-glm-5.3-fast",
+    "b": "gpt-live-1.2",
+    "diff": 23.5,
+    "lo": 11,
+    "hi": 36
+   },
+   {
+    "a": "nemotron-glm-5.3-fast",
     "b": "azure-realtime",
     "diff": 25.6,
     "lo": 16,
@@ -3130,6 +3418,13 @@
    },
    {
     "a": "raon-speechchat-9b",
+    "b": "gpt-live-1.2",
+    "diff": 22.2,
+    "lo": 12,
+    "hi": 33
+   },
+   {
+    "a": "raon-speechchat-9b",
     "b": "azure-realtime",
     "diff": 24.2,
     "lo": 15,
@@ -3165,6 +3460,13 @@
    },
    {
     "a": "higgs-realtime",
+    "b": "gpt-live-1.2",
+    "diff": 19.8,
+    "lo": 9,
+    "hi": 30
+   },
+   {
+    "a": "higgs-realtime",
     "b": "azure-realtime",
     "diff": 21.9,
     "lo": 11,
@@ -3193,6 +3495,13 @@
    },
    {
     "a": "nova-2.5-sonic",
+    "b": "gpt-live-1.2",
+    "diff": 17.6,
+    "lo": 7,
+    "hi": 27
+   },
+   {
+    "a": "nova-2.5-sonic",
     "b": "azure-realtime",
     "diff": 19.7,
     "lo": 10,
@@ -3214,6 +3523,13 @@
    },
    {
     "a": "gemini-live-duplex-1",
+    "b": "gpt-live-1.2",
+    "diff": 11.9,
+    "lo": 3,
+    "hi": 21
+   },
+   {
+    "a": "gemini-live-duplex-1",
     "b": "azure-realtime",
     "diff": 13.9,
     "lo": 3,
@@ -3228,6 +3544,13 @@
    },
    {
     "a": "gemini-live-1",
+    "b": "gpt-live-1.2",
+    "diff": 6.0,
+    "lo": -6,
+    "hi": 18
+   },
+   {
+    "a": "gemini-live-1",
     "b": "azure-realtime",
     "diff": 8.1,
     "lo": -3,
@@ -3235,10 +3558,24 @@
    },
    {
     "a": "gemini-4-live",
+    "b": "gpt-live-1.2",
+    "diff": 5.6,
+    "lo": -6,
+    "hi": 17
+   },
+   {
+    "a": "gemini-4-live",
     "b": "azure-realtime",
     "diff": 7.6,
     "lo": -4,
     "hi": 20
+   },
+   {
+    "a": "gpt-live-1.2",
+    "b": "azure-realtime",
+    "diff": 2.0,
+    "lo": -9,
+    "hi": 14
    }
   ]
  }

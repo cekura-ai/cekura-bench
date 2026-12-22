@@ -1,6 +1,6 @@
 # CK-Turn-Real · 22 December 2026
 
-Eleven speech-to-speech models heard excerpts of real customer-service calls, played live as the customer's side of the
+Twelve speech-to-speech models heard excerpts of real customer-service calls, played live as the customer's side of the
 line. Each was judged on **when to speak** (reply when the customer has finished, stay quiet through a mid-turn
 pause) and **when to stop** (keep talking through a customer's "mm-hmm", stop when the customer cuts in). Tested
 20–22 December 2026.
@@ -21,7 +21,7 @@ Three reference rows sit under each table, scored the same way as the models. **
 calls, from their labelled speech; turn ends were picked where they replied within 2 s, so their row is a ceiling.
 The **1.3 s silence timer** replies 1.3 s after the customer goes quiet (a plain cascade: 0.8 s of silence, then
 0.5 s to first audio), with no network delay. **Never speaking** scores 50, since it waits through every pause. On
-the private split only Grok Voice 3.0 scores above the timer, and four models score below never speaking.
+the private split only Grok Voice 3.0 scores above the timer, and five models score below never speaking.
 
 *Replies over the customer* counts replies that start while the customer is talking, per minute of audio. They
 never answer a turn end. The real agents do this about once a minute, most of them briefly, so it is shown beside
@@ -42,7 +42,8 @@ indicative.
 | 8 | Gemini Live Duplex 1 | Google | 47.3 (40–55) | 0.35 | 82% | 60% | 1.61 / 2.23 s | 1.30 | 73% of 83* | 30% of 104* | 0.87 / 0.93 s |
 | 9 | Gemini Live 1 | Google | 41.5 (33–50) | 0.42 | 63% | 41% | 1.15 / 2.40 s | 0.35 | 32% of 120 | 97% of 132 | 0.29 / 0.54 s |
 | 10 | Gemini 4 Live | Google | 41.0 (32–50) | 0.43 | 63% | 39% | 1.13 / 2.20 s | 0.38 | 33% of 116 | 97% of 133 | 0.27 / 0.51 s |
-| 11 | Azure Realtime | Microsoft | 33.4 (26–41) | 0.39 | 80% | 28% | 1.46 / 2.29 s | 1.10 | 23% of 107 | 78% of 130 | 0.40 / 0.74 s |
+| 11 | GPT-Live 1.2 | OpenAI | 35.4 (28–44) | 0.28 | 80% | 42% | 1.66 / 2.50 s | 2.14 | 65% of 78* | 11% of 107* | 0.41 / 0.87 s |
+| 12 | Azure Realtime | Microsoft | 33.4 (26–41) | 0.39 | 80% | 28% | 1.46 / 2.29 s | 1.10 | 23% of 107 | 78% of 130 | 0.40 / 0.74 s |
 | | *Real agents* | | 89.9 (85–94) | 0.88 | 100% | 91% | 0.76 / 1.37 s | 1.03 | | | |
 | | *1.3 s silence timer* | | 62.6 (57–69) | 0.73 | 100% | 52% | 1.30 / 1.30 s | 0.02 | | | |
 | | *Never speaks* | | 50.0 (50–50) | 0.00 | 0% | 100% | n/a | 0.00 | | | |
@@ -60,8 +61,9 @@ indicative.
 | 7 | Gemini Live 1 | Google | 54.7 (40–70) | 0.59 | 77% | 50% | 1.02 / 1.66 s | 0.46 | 21% of 38* | 100% of 41 | 0.28 / 0.50 s |
 | 8 | Gemini 4 Live | Google | 51.6 (36–68) | 0.60 | 77% | 43% | 1.02 / 1.66 s | 0.50 | 14% of 44 | 100% of 43 | 0.28 / 0.50 s |
 | 9 | Nova 2.5 Sonic | Amazon | 51.2 (37–64) | 0.24 | 85% | 79% | 2.10 / 2.33 s | 0.52 | 17% of 46 | 100% of 44 | 0.30 / 0.39 s |
-| 10 | Gemini Live Duplex 1 | Google | 45.8 (29–63) | 0.34 | 69% | 57% | 1.41 / 2.07 s | 1.33 | 72% of 29* | 44% of 32* | 0.87 / 0.96 s |
-| 11 | Azure Realtime | Microsoft | 37.0 (26–48) | 0.67 | 84% | 7% | 1.11 / 1.40 s | 1.35 | 12% of 43 | 98% of 40 | 0.32 / 0.58 s |
+| 10 | GPT-Live 1.2 | OpenAI | 48.7 (36–60) | 0.28 | 74% | 69% | 1.64 / 2.26 s | 2.21 | 68% of 31* | 34% of 35* | 0.33 / 0.87 s |
+| 11 | Gemini Live Duplex 1 | Google | 45.8 (29–63) | 0.34 | 69% | 57% | 1.41 / 2.07 s | 1.33 | 72% of 29* | 44% of 32* | 0.87 / 0.96 s |
+| 12 | Azure Realtime | Microsoft | 37.0 (26–48) | 0.67 | 84% | 7% | 1.11 / 1.40 s | 1.35 | 12% of 43 | 98% of 40 | 0.32 / 0.58 s |
 | | *Real agents* | | 93.4 (91–96) | 0.87 | 100% | 100% | 0.81 / 1.46 s | 1.15 | | | |
 | | *1.3 s silence timer* | | 61.6 (45–78) | 0.73 | 100% | 50% | 1.30 / 1.30 s | 0.00 | | | |
 | | *Never speaks* | | 50.0 (50–50) | 0.00 | 0% | 100% | n/a | 0.00 | | | |
@@ -91,7 +93,8 @@ Private split:
 | 8 | Gemini Live Duplex 1 | 0.28 (79% replied) | 0.60 (92% replied) | 83% | 36% |
 | 9 | Gemini Live 1 | 0.33 (54% replied) | 0.73 (95% replied) | 58% | 23% |
 | 10 | Gemini 4 Live | 0.34 (54% replied) | 0.75 (97% replied) | 54% | 23% |
-| 11 | Azure Realtime | 0.42 (79% replied) | 0.27 (85% replied) | 33% | 23% |
+| 11 | GPT-Live 1.2 | 0.24 (76% replied) | 0.44 (92% replied) | 55% | 30% |
+| 12 | Azure Realtime | 0.42 (79% replied) | 0.27 (85% replied) | 33% | 23% |
 | | *Real agents* | 0.87 (100% replied) | 0.94 (100% replied) | 88% | 95% |
 | | *1.3 s silence timer* | 0.73 (100% replied) | 0.73 (100% replied) | 100% | 0% |
 
@@ -108,8 +111,9 @@ Public split:
 | 7 | Gemini Live 1 | 0.51 (70% replied) | 0.86 (100% replied) | 71% | 29% |
 | 8 | Gemini 4 Live | 0.52 (70% replied) | 0.86 (100% replied) | 57% | 29% |
 | 9 | Nova 2.5 Sonic | 0.14 (81% replied) | 0.56 (100% replied) | 86% | 71% |
-| 10 | Gemini Live Duplex 1 | 0.26 (62% replied) | 0.63 (91% replied) | 57% | 57% |
-| 11 | Azure Realtime | 0.64 (79% replied) | 0.76 (100% replied) | 0% | 14% |
+| 10 | GPT-Live 1.2 | 0.23 (69% replied) | 0.43 (91% replied) | 86% | 50% |
+| 11 | Gemini Live Duplex 1 | 0.26 (62% replied) | 0.63 (91% replied) | 57% | 57% |
+| 12 | Azure Realtime | 0.64 (79% replied) | 0.76 (100% replied) | 0% | 14% |
 | | *Real agents* | 0.87 (100% replied) | 0.86 (100% replied) | 100% | 100% |
 | | *1.3 s silence timer* | 0.73 (100% replied) | 0.73 (100% replied) | 100% | 0% |
 
@@ -117,7 +121,8 @@ Every model ran at its provider's default turn settings, with these exceptions a
 
 - **Higgs Realtime** runs with fixed turn settings (1,000 ms of silence before a reply), which puts its replies near
   the half-credit point of 1.5 s.
-- **GPT-Live 1.1**: low reasoning effort, voice marin.
+- **GPT-Live 1.1** and **GPT-Live 1.2** run behind delegated backends at low reasoning effort, voice marin:
+  gpt-6.2-sol for 1.1 and gpt-6.3-astra for 1.2. GPT-Live 1.2's speech eagerness is at its default (medium).
 - **Nemotron + GLM-5.3-Fast** is a cascade on one B200: Nemotron hears and talks, GLM-5.3-Fast answers behind it.
 - **Gemini Live Duplex 1** is full duplex: one continuous output stream, split into replies at 0.5 s of quiet.
 - **Raon-SpeechChat-9B** has open weights and was served by KRAFTON for this benchmark from Google Cloud

@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "version": "v1.0",
   "configuration": "Retell tell-1",
   "collected_on": "2026-11-10",
   "snapshot_at": "2026-11-11T01:04:33.967189+00:00",

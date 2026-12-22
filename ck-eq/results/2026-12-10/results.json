@@ -1,5 +1,6 @@
 {
  "schema_version": 1,
+ "version": "v1.0",
  "name": "CK-EQ: emotional intelligence of voice agents",
  "tested": "2026-12-04 to 2026-12-08",
  "published": "2026-12-10",

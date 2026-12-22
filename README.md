@@ -7,18 +7,28 @@ repository. Each project keeps its own runtime, configuration, and results.
 
 The folder names match the codes used on the benchmarks website.
 
-| Code | Benchmark | Folder |
-| --- | --- | --- |
-| CK-STT | Speech-to-text | [`ck-stt/`](ck-stt/README.md) |
-| CK-TTS | Text-to-speech | [`ck-tts/`](ck-tts/README.md) |
-| CK-Turn | Turn-taking | [`ck-turn/`](ck-turn/README.md) |
-| CK-Turn-Real | Turn-taking on real customer calls | [`ck-turn-real/`](ck-turn-real/README.md), results in `ck-turn-real/results/` |
-| CK-Task | Real-caller speech-to-speech | [`ck-task/`](ck-task/README.md), agent prompts in [`agent-definitions/ck-task/`](agent-definitions/ck-task/README.md) |
-| CK-Red | Voice red-team (tau2 airline) | [`ck-red/`](ck-red/README.md), results in `ck-red/results/` |
-| CK-EQ | Emotional intelligence | [`ck-eq/`](ck-eq/README.md), results in `ck-eq/results/` |
-| CK-Synthetic-Task | Voice-agent workflows (Appointment, Medicare) | repository root: `agent-definitions/`, `reference-agents/`, `provider-configurations/`, `ck-synthetic-task/results/` |
+| Code | Version | Benchmark | Folder |
+| --- | --- | --- | --- |
+| CK-STT | [v1.0](ck-stt/CHANGELOG.md) | Speech-to-text | [`ck-stt/`](ck-stt/README.md) |
+| CK-TTS Auto | [v1.0](ck-tts/CHANGELOG.md) | Text-to-speech | [`ck-tts/`](ck-tts/README.md) |
+| CK-Turn | [v1.0](ck-turn/CHANGELOG.md) | Turn-taking | [`ck-turn/`](ck-turn/README.md) |
+| CK-Turn-Real | [v1.0](ck-turn-real/CHANGELOG.md) | Turn-taking on real customer calls | [`ck-turn-real/`](ck-turn-real/README.md), results in `ck-turn-real/results/` |
+| CK-Task | [v1.0](ck-task/CHANGELOG.md) | Real-caller speech-to-speech | [`ck-task/`](ck-task/README.md), agent prompts in [`agent-definitions/ck-task/`](agent-definitions/ck-task/README.md) |
+| CK-Red | [v1.0](ck-red/CHANGELOG.md) | Voice red-team (tau2 airline) | [`ck-red/`](ck-red/README.md), results in `ck-red/results/` |
+| CK-EQ | [v1.0](ck-eq/CHANGELOG.md) | Emotional intelligence | [`ck-eq/`](ck-eq/README.md), results in `ck-eq/results/` |
+| CK-Synthetic-Task | [v1.0](ck-synthetic-task/CHANGELOG.md) | Voice-agent workflows (Appointment, Medicare) | repository root: `agent-definitions/`, `reference-agents/`, `provider-configurations/`, `ck-synthetic-task/results/` |
 
 Python package names and command names (`stt-bench`, `turn-taking-bench`, `s2s-human-bench`) are unchanged.
+
+## Versions
+
+Each benchmark has a version, shown next to its name on the website and listed in its folder's `CHANGELOG.md`.
+
+- **Major (v1.0 to v2.0):** new data, or a change in what the benchmark measures. Scores from different major versions are not comparable.
+- **Minor (v1.0 to v1.1):** any change that moves scores on the same data, whether a method change or a fix. Every model is rescored, and the changelog entry says how far scores moved.
+- **No new version:** a new model, new provider code, a rerun, a documentation edit, or a fix that moves no score.
+
+Every published `results.json` names the version it was scored on.
 
 ## Choose a benchmark
 

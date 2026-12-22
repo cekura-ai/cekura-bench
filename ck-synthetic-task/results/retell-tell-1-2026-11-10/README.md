@@ -1,4 +1,4 @@
-# Retell tell-1 · 10 November 2026
+# Retell tell-1 · CK-Synthetic-Task v1.0 · 10 November 2026
 
 This snapshot publishes the data behind the approved [tell-1 report](report.html).
 It contains all 246 calls from 82 canonical scenarios, with three runs per

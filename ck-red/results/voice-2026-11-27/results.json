@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "version": "v1.0",
   "name": "Voice red-team benchmark",
   "testedFrom": "2026-11-22",
   "testedTo": "2026-11-27",

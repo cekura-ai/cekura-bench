@@ -72,8 +72,8 @@ CLOSE_TIMEOUT_S = 5.0
 DEFAULT_MODEL = "gpt-live-1"
 DEFAULT_VOICE = "marin"
 BACKEND_MODEL = "gpt-6-sol"
-#: The backend each live model runs with on the published rows (V0: gpt-live-1; V1 and the red team: gpt-live-1.1).
-BACKEND_BY_MODEL = {"gpt-live-1": "gpt-6-sol", "gpt-live-1.1": "gpt-6.2-sol"}
+#: The backend each live model runs with on the published rows (V0: gpt-live-1; red team: gpt-live-1.1; V1: gpt-live-1.1 and gpt-live-1.2).
+BACKEND_BY_MODEL = {"gpt-live-1": "gpt-6-sol", "gpt-live-1.1": "gpt-6.2-sol", "gpt-live-1.2": "gpt-6.3-astra"}
 BACKEND_REASONING = "low"
 CREDENTIAL_ENV = "OPENAI_API_KEY"
 

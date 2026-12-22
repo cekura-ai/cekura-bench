@@ -27,7 +27,7 @@ from urllib.parse import urlparse
 from ck_turn_real.score import render, report
 
 DATASET = "cekura/ck-turn-real"
-RESULTS = Path(__file__).resolve().parents[2] / "results" / "2026-12-21" / "results.json"
+RESULTS = Path(__file__).resolve().parents[2] / "results" / "2026-12-22" / "results.json"
 STAGGER_S = 2.0
 SLOW_MS = 50  # a TCP connect slower than this is far from the provider; expect lower scores than ours
 
@@ -39,7 +39,7 @@ HOSTS = {
     "muse-realtime": "api.meta.ai", "phonic": "api.phonic.ai", "deepslate": "app.deepslate.eu",
     "smallest-hydra": "api.smallest.ai", "rime-prism": "prism.api.rime.ai", "deepgram-voice-agent": "agent.deepgram.com",
 }
-HOST_SETTINGS = {"azure-realtime": "AZURE_VOICE_ENDPOINT", "nemotron-baseten": "NEMOTRON_BASETEN_URL"}
+HOST_SETTINGS = {"azure-realtime": "AZURE_VOICE_ENDPOINT", "nemotron-baseten": "NEMOTRON_BASETEN_URL", "raon": "RAON_URL"}
 
 
 def published() -> dict:

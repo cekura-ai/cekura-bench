@@ -48,7 +48,7 @@ S2S_PROVIDERS: tuple[str, ...] = (
     "openai-realtime", "gemini-live", "grok-realtime", "higgs-realtime", "smallest-hydra", "rime-prism",
     "deepgram-voice-agent", "fake",
     "azure-realtime", "gpt-live", "nova-sonic", "phonic", "deepslate", "gemini-live-thinking",
-    "nemotron-baseten", "muse-realtime", "gemini-duplex",
+    "nemotron-baseten", "muse-realtime", "gemini-duplex", "raon",
 )
 
 MODEL_PREFIX = "s2s:"

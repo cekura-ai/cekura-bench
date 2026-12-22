@@ -1,9 +1,9 @@
-# CK-Turn-Real · 21 December 2026
+# CK-Turn-Real · 22 December 2026
 
-Ten speech-to-speech models heard excerpts of real customer-service calls, played live as the customer's side of the
+Eleven speech-to-speech models heard excerpts of real customer-service calls, played live as the customer's side of the
 line. Each was judged on **when to speak** (reply when the customer has finished, stay quiet through a mid-turn
 pause) and **when to stop** (keep talking through a customer's "mm-hmm", stop when the customer cuts in). Tested
-20–21 December 2026.
+20–22 December 2026.
 
 | | |
 |---|---|
@@ -24,12 +24,13 @@ pause) and **when to stop** (keep talking through a customer's "mm-hmm", stop wh
 | 2 | Muse Realtime Voice 1.0 | Meta | 63.5 (56–71) | 0.51 | 91% | 76% | 1.35 / 2.18 s | 12% of 121 | 96% of 128 | 0.53 / 0.75 s |
 | 3 | GPT-Live 1.1 | OpenAI | 60.9 (53–68) | 0.37 | 70% | 85% | 1.39 / 2.45 s | 74% of 69 | 26% of 81 | 0.55 / 0.97 s |
 | 4 | Nemotron + GLM-5.3-Fast | NVIDIA | 59.4 (51–68) | 0.54 | 73% | 65% | 1.00 / 1.98 s | 4% of 79 | 99% of 106 | 0.81 / 0.91 s |
-| 5 | Higgs Realtime | Boson AI | 55.6 (48–64) | 0.46 | 96% | 65% | 1.49 / 1.76 s | 2% of 122 | 100% of 133 | 0.17 / 0.20 s |
-| 6 | Nova 2.5 Sonic | Amazon | 53.0 (47–59) | 0.19 | 97% | 87% | 2.15 / 2.33 s | 13% of 112 | 98% of 133 | 0.29 / 0.39 s |
-| 7 | Gemini Live Duplex 1 | Google | 48.6 (41–56) | 0.34 | 81% | 63% | 1.61 / 2.23 s | 73% of 83 | 30% of 104 | 0.87 / 0.93 s |
-| 8 | Gemini Live 1 | Google | 41.5 (33–50) | 0.42 | 63% | 41% | 1.15 / 2.40 s | 32% of 120 | 97% of 132 | 0.29 / 0.54 s |
-| 9 | Gemini 4 Live | Google | 41.0 (32–50) | 0.43 | 63% | 39% | 1.13 / 2.20 s | 33% of 116 | 97% of 133 | 0.27 / 0.51 s |
-| 10 | Azure Realtime | Microsoft | 35.7 (28–44) | 0.39 | 81% | 33% | 1.46 / 2.29 s | 23% of 107 | 78% of 130 | 0.40 / 0.74 s |
+| 5 | Raon-SpeechChat-9B | KRAFTON | 58.1 (51–65) | 0.38 | 55% | 78% | 0.59 / 2.41 s | 28% of 83 | 77% of 105 | 0.69 / 0.84 s |
+| 6 | Higgs Realtime | Boson AI | 55.6 (48–64) | 0.46 | 96% | 65% | 1.49 / 1.76 s | 2% of 122 | 100% of 133 | 0.17 / 0.20 s |
+| 7 | Nova 2.5 Sonic | Amazon | 53.0 (47–59) | 0.19 | 97% | 87% | 2.15 / 2.33 s | 13% of 112 | 98% of 133 | 0.29 / 0.39 s |
+| 8 | Gemini Live Duplex 1 | Google | 48.6 (41–56) | 0.34 | 81% | 63% | 1.61 / 2.23 s | 73% of 83 | 30% of 104 | 0.87 / 0.93 s |
+| 9 | Gemini Live 1 | Google | 41.5 (33–50) | 0.42 | 63% | 41% | 1.15 / 2.40 s | 32% of 120 | 97% of 132 | 0.29 / 0.54 s |
+| 10 | Gemini 4 Live | Google | 41.0 (32–50) | 0.43 | 63% | 39% | 1.13 / 2.20 s | 33% of 116 | 97% of 133 | 0.27 / 0.51 s |
+| 11 | Azure Realtime | Microsoft | 35.7 (28–44) | 0.39 | 81% | 33% | 1.46 / 2.29 s | 23% of 107 | 78% of 130 | 0.40 / 0.74 s |
 
 ### Public split
 
@@ -40,11 +41,12 @@ pause) and **when to stop** (keep talking through a customer's "mm-hmm", stop wh
 | 3 | Higgs Realtime | Boson AI | 61.7 (45–75) | 0.52 | 100% | 71% | 1.49 / 1.62 s | 0% of 41 | 100% of 41 | 0.17 / 0.21 s |
 | 4 | GPT-Live 1.1 | OpenAI | 61.5 (50–72) | 0.37 | 62% | 86% | 1.37 / 1.85 s | 78% of 32 | 26% of 39 | 0.67 / 0.89 s |
 | 5 | Nemotron + GLM-5.3-Fast | NVIDIA | 58.5 (43–75) | 0.53 | 73% | 64% | 0.88 / 1.90 s | 5% of 20 | 90% of 31 | 0.80 / 0.90 s |
-| 6 | Gemini Live 1 | Google | 54.5 (40–70) | 0.59 | 77% | 50% | 1.03 / 1.65 s | 21% of 38 | 100% of 41 | 0.28 / 0.50 s |
-| 7 | Gemini 4 Live | Google | 52.4 (37–69) | 0.62 | 79% | 43% | 1.03 / 1.63 s | 14% of 44 | 100% of 43 | 0.28 / 0.50 s |
-| 8 | Nova 2.5 Sonic | Amazon | 51.2 (37–64) | 0.24 | 85% | 79% | 2.10 / 2.33 s | 17% of 46 | 100% of 44 | 0.30 / 0.39 s |
-| 9 | Gemini Live Duplex 1 | Google | 45.8 (29–63) | 0.34 | 69% | 57% | 1.41 / 2.07 s | 72% of 29 | 44% of 32 | 0.87 / 0.96 s |
-| 10 | Azure Realtime | Microsoft | 41.5 (28–53) | 0.69 | 85% | 14% | 1.11 / 1.37 s | 12% of 43 | 98% of 40 | 0.32 / 0.58 s |
+| 6 | Raon-SpeechChat-9B | KRAFTON | 58.4 (48–67) | 0.24 | 33% | 93% | 0.89 / 2.15 s | 31% of 32 | 70% of 30 | 0.71 / 0.85 s |
+| 7 | Gemini Live 1 | Google | 54.5 (40–70) | 0.59 | 77% | 50% | 1.03 / 1.65 s | 21% of 38 | 100% of 41 | 0.28 / 0.50 s |
+| 8 | Gemini 4 Live | Google | 52.4 (37–69) | 0.62 | 79% | 43% | 1.03 / 1.63 s | 14% of 44 | 100% of 43 | 0.28 / 0.50 s |
+| 9 | Nova 2.5 Sonic | Amazon | 51.2 (37–64) | 0.24 | 85% | 79% | 2.10 / 2.33 s | 17% of 46 | 100% of 44 | 0.30 / 0.39 s |
+| 10 | Gemini Live Duplex 1 | Google | 45.8 (29–63) | 0.34 | 69% | 57% | 1.41 / 2.07 s | 72% of 29 | 44% of 32 | 0.87 / 0.96 s |
+| 11 | Azure Realtime | Microsoft | 41.5 (28–53) | 0.69 | 85% | 14% | 1.11 / 1.37 s | 12% of 43 | 98% of 40 | 0.32 / 0.58 s |
 
 The public split is small (20 calls with scored excerpts), so its ranges are wide; ranks inside overlapping ranges
 are not settled. [results.json](results.json) also holds every pair's score difference with its 95% range, on the
@@ -57,6 +59,9 @@ Every model ran at its provider's default turn settings, with these exceptions a
 - **GPT-Live 1.1**: low reasoning effort, voice marin.
 - **Nemotron + GLM-5.3-Fast** is a cascade on one B200: Nemotron hears and talks, GLM-5.3-Fast answers behind it.
 - **Gemini Live Duplex 1** is full duplex: one continuous output stream, split into replies at 0.5 s of quiet.
+- **Raon-SpeechChat-9B** has open weights and was served by KRAFTON for this benchmark from Google Cloud
+  us-central1 (Iowa). It is full duplex like Gemini Live Duplex 1: one continuous output stream, split into replies
+  at 0.5 s of quiet.
 
 ## Scoring policy
 

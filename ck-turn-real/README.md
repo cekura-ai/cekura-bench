@@ -9,7 +9,7 @@ the customer's side of the line, and are judged on two things:
 Every moment comes from a real customer, labelled and reviewed by hand. [CK-Turn](../ck-turn/README.md) runs the
 same tests on scripted, synthesized calls; CK-Turn-Real uses its harness and adds real-call scoring on top.
 
-**Results:** [results/2026-12-21](results/2026-12-21/README.md), ten models on both splits.
+**Results:** [results/2026-12-22](results/2026-12-22/README.md), eleven models on both splits.
 
 ## Data
 
@@ -92,6 +92,7 @@ Keys are read from the environment or from a dotenv file given with `--env`; val
 | `nova-2.5-sonic` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` |
 | `gemini-live-duplex-1`, `gemini-live-1`, `gemini-4-live` | `GEMINI_API_KEY` (or `GEMINI_AUTHORIZATION`, `GOOGLE_API_KEY`) |
 | `azure-realtime` | `AZURE_VOICE_API_KEY`, `AZURE_VOICE_ENDPOINT` |
+| `raon-speechchat-9b` | `RAON_API_KEY`, and `RAON_URL`: a Raon-SpeechChat-9B server's websocket (`wss://<host>/ws/chat`, protocol of [Raon-SpeechChat-Demo](https://github.com/krafton-ai/Raon-SpeechChat-Demo)) |
 
 A rerun lands within the published 95% range, not on the same number: models vary from run to run, cut-ins are timed
 to each model's live reply, and providers can change a model behind the same name. Caller audio is paced in real

@@ -78,7 +78,7 @@ def _extra_providers() -> dict[str, Any]:
     from service.registry import ProviderEntry
 
     from turn_taking_bench.s2s import (azure_realtime, deepslate, gemini_duplex, gemini_thinking, gpt_live, muse_realtime,
-                                        nemotron_baseten, nova_sonic, phonic)
+                                        nemotron_baseten, nova_sonic, phonic, raon)
 
     return {
         "azure-realtime": azure_realtime.provider_entry(),
@@ -87,6 +87,7 @@ def _extra_providers() -> dict[str, Any]:
         "nemotron-baseten": nemotron_baseten.provider_entry(),
         "muse-realtime": muse_realtime.provider_entry(),
         "gemini-duplex": gemini_duplex.provider_entry(),
+        "raon": raon.provider_entry(),
         "nova-sonic": ProviderEntry(
             key="nova-sonic", adapter=nova_sonic.NovaSonicAdapter, default_model=nova_sonic.DEFAULT_MODEL,
             credential_env="AWS_ACCESS_KEY_ID", default_voice=nova_sonic.DEFAULT_VOICE,

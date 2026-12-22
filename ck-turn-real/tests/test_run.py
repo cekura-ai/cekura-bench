@@ -3,7 +3,7 @@ import json
 import pytest
 
 from ck_turn_real import run
-from ck_turn_real.score import reply_credit
+from ck_turn_real.score import over_customer, reply_credit, talked
 
 
 def test_reply_credit_curve():
@@ -11,6 +11,14 @@ def test_reply_credit_curve():
     assert round(reply_credit(1.0), 2) == 0.92
     assert round(reply_credit(2.0), 2) == 0.08
     assert reply_credit(None) == 0.0
+
+
+def test_talk_in_a_pause_and_over_the_customer():
+    pause = (1.0, 2.0)
+    assert talked([(0.2, 1.3)], *pause)  # a reply that started before the pause and runs into it
+    assert not talked([(0.2, 1.05)], *pause)  # its last frame only
+    assert not talked(None, *pause)
+    assert over_customer(1.0, [(0.0, 2.0)]) and not over_customer(1.9, [(0.0, 2.0)])  # the last 0.25 s is a turn end's
 
 
 def test_shards_balance_by_weight():

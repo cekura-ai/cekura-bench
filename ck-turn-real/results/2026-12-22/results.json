@@ -13,9 +13,16 @@
   "turnEndCredit": "1 / (1 + e^((t - 1.5) / 0.2)) for a reply t seconds after the customer stops; 0 if none",
   "halfCreditS": 1.5,
   "creditWidthS": 0.2,
-  "pause": "waited unless a reply starts in the pause or within the model's median reply time after the customer resumes",
+  "pause": "waited unless a reply starts in the pause or within the model's median reply time after the customer resumes, or the model is heard talking in the pause for 0.1 s or more",
+  "talkOverPerMin": "replies that start inside the customer's labelled speech, per minute of audio; they never answer a turn end",
+  "lateAudio": "an excerpt in which customer audio was sent more than 25 ms late is left out",
+  "lowCoverage": 0.8,
+  "stopLimitS": 1.0,
+  "timerS": 1.3,
+  "references": "never speaking; a silence timer that replies 1.3 s after the customer goes quiet; the real agents of these calls, from their labelled speech. Turn ends were picked where the real agent replied within 2 s, so the real agents are a ceiling.",
   "interval": "95% range from 2,000 bootstrap draws over calls (seed 7), the same draws for every model",
   "besideTheScore": [
+   "talkOverPerMin",
    "mmHmmsKeptTalking",
    "cutInsStopped",
    "stopS"
@@ -33,7 +40,204 @@
    "pauses": 14,
    "conversations": 41,
    "mmHmms": 49,
-   "cutIns": 46
+   "cutIns": 46,
+   "references": {
+    "silence": {
+     "name": "Never speaks",
+     "score": {
+      "value": 50.0,
+      "lo": 50,
+      "hi": 50
+     },
+     "turnEndCredit": {
+      "value": 0.0,
+      "n": 48
+     },
+     "turnEndsReplied": {
+      "value": 0.0,
+      "n": 48
+     },
+     "pausesWaited": {
+      "value": 1.0,
+      "n": 14
+     },
+     "replyS": {
+      "p50": null,
+      "p90": null
+     },
+     "talkOverPerMin": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "byMoment": {
+      "oneWordTurnEnds": {
+       "credit": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "replied": 0.0,
+       "n": 37
+      },
+      "longerTurnEnds": {
+       "credit": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "replied": 0.0,
+       "n": 11
+      },
+      "shortPauses": {
+       "waited": {
+        "value": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+       },
+       "n": 7
+      },
+      "longPauses": {
+       "waited": {
+        "value": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+       },
+       "n": 7
+      }
+     }
+    },
+    "timer": {
+     "name": "1.3 s silence timer",
+     "score": {
+      "value": 61.6,
+      "lo": 45,
+      "hi": 78
+     },
+     "turnEndCredit": {
+      "value": 0.7311,
+      "n": 48
+     },
+     "turnEndsReplied": {
+      "value": 1.0,
+      "n": 48
+     },
+     "pausesWaited": {
+      "value": 0.5,
+      "n": 14
+     },
+     "replyS": {
+      "p50": 1.3,
+      "p90": 1.3
+     },
+     "talkOverPerMin": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "byMoment": {
+      "oneWordTurnEnds": {
+       "credit": {
+        "value": 0.7311,
+        "lo": 0.7311,
+        "hi": 0.7311
+       },
+       "replied": 1.0,
+       "n": 37
+      },
+      "longerTurnEnds": {
+       "credit": {
+        "value": 0.7311,
+        "lo": 0.7311,
+        "hi": 0.7311
+       },
+       "replied": 1.0,
+       "n": 11
+      },
+      "shortPauses": {
+       "waited": {
+        "value": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+       },
+       "n": 7
+      },
+      "longPauses": {
+       "waited": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "n": 7
+      }
+     }
+    },
+    "realAgents": {
+     "name": "Real agents",
+     "score": {
+      "value": 93.4,
+      "lo": 91,
+      "hi": 96
+     },
+     "turnEndCredit": {
+      "value": 0.868,
+      "n": 48
+     },
+     "turnEndsReplied": {
+      "value": 1.0,
+      "n": 48
+     },
+     "pausesWaited": {
+      "value": 1.0,
+      "n": 14
+     },
+     "replyS": {
+      "p50": 0.81,
+      "p90": 1.46
+     },
+     "talkOverPerMin": {
+      "value": 1.148,
+      "lo": 0.615,
+      "hi": 1.696
+     },
+     "byMoment": {
+      "oneWordTurnEnds": {
+       "credit": {
+        "value": 0.8715,
+        "lo": 0.8214,
+        "hi": 0.926
+       },
+       "replied": 1.0,
+       "n": 37
+      },
+      "longerTurnEnds": {
+       "credit": {
+        "value": 0.8563,
+        "lo": 0.6713,
+        "hi": 0.9883
+       },
+       "replied": 1.0,
+       "n": 11
+      },
+      "shortPauses": {
+       "waited": {
+        "value": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+       },
+       "n": 7
+      },
+      "longPauses": {
+       "waited": {
+        "value": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+       },
+       "n": 7
+      }
+     }
+    }
+   }
   },
   "private": {
    "calls": 68,
@@ -44,7 +248,204 @@
    "pauses": 46,
    "conversations": 111,
    "mmHmms": 130,
-   "cutIns": 141
+   "cutIns": 141,
+   "references": {
+    "silence": {
+     "name": "Never speaks",
+     "score": {
+      "value": 50.0,
+      "lo": 50,
+      "hi": 50
+     },
+     "turnEndCredit": {
+      "value": 0.0,
+      "n": 181
+     },
+     "turnEndsReplied": {
+      "value": 0.0,
+      "n": 181
+     },
+     "pausesWaited": {
+      "value": 1.0,
+      "n": 46
+     },
+     "replyS": {
+      "p50": null,
+      "p90": null
+     },
+     "talkOverPerMin": {
+      "value": 0.0,
+      "lo": 0.0,
+      "hi": 0.0
+     },
+     "byMoment": {
+      "oneWordTurnEnds": {
+       "credit": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "replied": 0.0,
+       "n": 142
+      },
+      "longerTurnEnds": {
+       "credit": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "replied": 0.0,
+       "n": 39
+      },
+      "shortPauses": {
+       "waited": {
+        "value": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+       },
+       "n": 24
+      },
+      "longPauses": {
+       "waited": {
+        "value": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+       },
+       "n": 22
+      }
+     }
+    },
+    "timer": {
+     "name": "1.3 s silence timer",
+     "score": {
+      "value": 62.6,
+      "lo": 57,
+      "hi": 69
+     },
+     "turnEndCredit": {
+      "value": 0.7311,
+      "n": 181
+     },
+     "turnEndsReplied": {
+      "value": 1.0,
+      "n": 181
+     },
+     "pausesWaited": {
+      "value": 0.5217,
+      "n": 46
+     },
+     "replyS": {
+      "p50": 1.3,
+      "p90": 1.3
+     },
+     "talkOverPerMin": {
+      "value": 0.023,
+      "lo": 0.0,
+      "hi": 0.062
+     },
+     "byMoment": {
+      "oneWordTurnEnds": {
+       "credit": {
+        "value": 0.7311,
+        "lo": 0.7311,
+        "hi": 0.7311
+       },
+       "replied": 1.0,
+       "n": 142
+      },
+      "longerTurnEnds": {
+       "credit": {
+        "value": 0.7311,
+        "lo": 0.7311,
+        "hi": 0.7311
+       },
+       "replied": 1.0,
+       "n": 39
+      },
+      "shortPauses": {
+       "waited": {
+        "value": 1.0,
+        "lo": 1.0,
+        "hi": 1.0
+       },
+       "n": 24
+      },
+      "longPauses": {
+       "waited": {
+        "value": 0.0,
+        "lo": 0.0,
+        "hi": 0.0
+       },
+       "n": 22
+      }
+     }
+    },
+    "realAgents": {
+     "name": "Real agents",
+     "score": {
+      "value": 89.9,
+      "lo": 85,
+      "hi": 94
+     },
+     "turnEndCredit": {
+      "value": 0.884,
+      "n": 181
+     },
+     "turnEndsReplied": {
+      "value": 1.0,
+      "n": 181
+     },
+     "pausesWaited": {
+      "value": 0.913,
+      "n": 46
+     },
+     "replyS": {
+      "p50": 0.76,
+      "p90": 1.37
+     },
+     "talkOverPerMin": {
+      "value": 1.034,
+      "lo": 0.742,
+      "hi": 1.352
+     },
+     "byMoment": {
+      "oneWordTurnEnds": {
+       "credit": {
+        "value": 0.8673,
+        "lo": 0.8305,
+        "hi": 0.8996
+       },
+       "replied": 1.0,
+       "n": 142
+      },
+      "longerTurnEnds": {
+       "credit": {
+        "value": 0.9449,
+        "lo": 0.8981,
+        "hi": 0.9864
+       },
+       "replied": 1.0,
+       "n": 39
+      },
+      "shortPauses": {
+       "waited": {
+        "value": 0.875,
+        "lo": 0.72,
+        "hi": 1.0
+       },
+       "n": 24
+      },
+      "longPauses": {
+       "waited": {
+        "value": 0.9545,
+        "lo": 0.85,
+        "hi": 1.0
+       },
+       "n": 22
+      }
+     }
+    }
+   }
   }
  },
  "models": [
@@ -64,49 +465,40 @@
    },
    "public": {
     "score": {
-     "value": 78.1,
-     "lo": 72,
-     "hi": 84
+     "value": 76.7,
+     "lo": 71,
+     "hi": 83
     },
     "turnEndCredit": {
-     "value": 0.5617,
-     "n": 48
+     "value": 0.5332,
+     "n": 44
     },
     "turnEndsReplied": {
-     "value": 0.8958,
-     "n": 48
+     "value": 0.8864,
+     "n": 44
     },
     "pausesWaited": {
      "value": 1.0,
      "n": 14
     },
     "replyS": {
-     "p50": 1.17,
-     "p90": 2.06
+     "p50": 1.19,
+     "p90": 2.08
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.7955,
-     "n": 44,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 0.878,
-     "n": 41,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.79,
-     "p90": 0.92
+    "talkOverPerMin": {
+     "value": 0.077,
+     "lo": 0.0,
+     "hi": 0.244
     },
     "byMoment": {
      "oneWordTurnEnds": {
       "credit": {
-       "value": 0.5587,
-       "lo": 0.3942,
-       "hi": 0.7062
+       "value": 0.5203,
+       "lo": 0.3608,
+       "hi": 0.6743
       },
-      "replied": 0.8649,
-      "n": 37
+      "replied": 0.8485,
+      "n": 33
      },
      "longerTurnEnds": {
       "credit": {
@@ -134,21 +526,40 @@
       "n": 7
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.7955,
+     "n": 44,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.878,
+     "n": 41,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.79,
+     "p90": 0.92
+    },
+    "coverage": {
+     "whenToSpeak": 0.935,
+     "mmHmms": 0.898,
+     "cutIns": 0.891
+    },
     "rank": 1
    },
    "private": {
     "score": {
-     "value": 71.1,
+     "value": 71.0,
      "lo": 67,
      "hi": 75
     },
     "turnEndCredit": {
-     "value": 0.4645,
-     "n": 181
+     "value": 0.4626,
+     "n": 180
     },
     "turnEndsReplied": {
-     "value": 0.8564,
-     "n": 181
+     "value": 0.8556,
+     "n": 180
     },
     "pausesWaited": {
      "value": 0.9565,
@@ -156,31 +567,22 @@
     },
     "replyS": {
      "p50": 1.36,
-     "p90": 2.21
+     "p90": 2.22
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.6,
-     "n": 115,
-     "planned": 130
-    },
-    "cutInsStopped": {
-     "value": 0.9695,
-     "n": 131,
-     "planned": 141
-    },
-    "stopS": {
-     "p50": 0.78,
-     "p90": 0.88
+    "talkOverPerMin": {
+     "value": 0.161,
+     "lo": 0.078,
+     "hi": 0.264
     },
     "byMoment": {
      "oneWordTurnEnds": {
       "credit": {
-       "value": 0.4701,
-       "lo": 0.4047,
-       "hi": 0.5404
+       "value": 0.4677,
+       "lo": 0.4019,
+       "hi": 0.5389
       },
-      "replied": 0.8521,
-      "n": 142
+      "replied": 0.8511,
+      "n": 141
      },
      "longerTurnEnds": {
       "credit": {
@@ -208,6 +610,25 @@
       "n": 22
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.6,
+     "n": 115,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9695,
+     "n": 131,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.78,
+     "p90": 0.88
+    },
+    "coverage": {
+     "whenToSpeak": 0.996,
+     "mmHmms": 0.885,
+     "cutIns": 0.929
+    },
     "rank": 1
    }
   },
@@ -232,44 +653,35 @@
      "hi": 82
     },
     "turnEndCredit": {
-     "value": 0.5525,
-     "n": 48
+     "value": 0.5528,
+     "n": 44
     },
     "turnEndsReplied": {
-     "value": 0.8958,
-     "n": 48
+     "value": 0.8864,
+     "n": 44
     },
     "pausesWaited": {
      "value": 0.8571,
      "n": 14
     },
     "replyS": {
-     "p50": 1.22,
-     "p90": 2.0
+     "p50": 1.19,
+     "p90": 2.02
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.1,
-     "n": 40,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 1.0,
-     "n": 43,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.55,
-     "p90": 0.76
+    "talkOverPerMin": {
+     "value": 0.615,
+     "lo": 0.214,
+     "hi": 1.058
     },
     "byMoment": {
      "oneWordTurnEnds": {
       "credit": {
-       "value": 0.4871,
-       "lo": 0.3279,
-       "hi": 0.6618
+       "value": 0.4796,
+       "lo": 0.3121,
+       "hi": 0.6817
       },
-      "replied": 0.8649,
-      "n": 37
+      "replied": 0.8485,
+      "n": 33
      },
      "longerTurnEnds": {
       "credit": {
@@ -297,13 +709,32 @@
       "n": 7
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.1,
+     "n": 40,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 43,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.55,
+     "p90": 0.76
+    },
+    "coverage": {
+     "whenToSpeak": 0.935,
+     "mmHmms": 0.816,
+     "cutIns": 0.935
+    },
     "rank": 2
    },
    "private": {
     "score": {
-     "value": 63.5,
-     "lo": 56,
-     "hi": 71
+     "value": 62.4,
+     "lo": 55,
+     "hi": 70
     },
     "turnEndCredit": {
      "value": 0.5096,
@@ -314,26 +745,17 @@
      "n": 181
     },
     "pausesWaited": {
-     "value": 0.7609,
+     "value": 0.7391,
      "n": 46
     },
     "replyS": {
      "p50": 1.35,
      "p90": 2.18
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.1157,
-     "n": 121,
-     "planned": 130
-    },
-    "cutInsStopped": {
-     "value": 0.9609,
-     "n": 128,
-     "planned": 141
-    },
-    "stopS": {
-     "p50": 0.53,
-     "p90": 0.75
+    "talkOverPerMin": {
+     "value": 0.648,
+     "lo": 0.471,
+     "hi": 0.839
     },
     "byMoment": {
      "oneWordTurnEnds": {
@@ -364,12 +786,31 @@
      },
      "longPauses": {
       "waited": {
-       "value": 0.5909,
-       "lo": 0.3529,
-       "hi": 0.8095
+       "value": 0.5455,
+       "lo": 0.2941,
+       "hi": 0.7895
       },
       "n": 22
      }
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.1157,
+     "n": 121,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9609,
+     "n": 128,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.53,
+     "p90": 0.75
+    },
+    "coverage": {
+     "whenToSpeak": 1.0,
+     "mmHmms": 0.931,
+     "cutIns": 0.908
     },
     "rank": 2
    }
@@ -410,19 +851,10 @@
      "p50": 1.37,
      "p90": 1.85
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.7812,
-     "n": 32,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 0.2564,
-     "n": 39,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.67,
-     "p90": 0.89
+    "talkOverPerMin": {
+     "value": 0.926,
+     "lo": 0.424,
+     "hi": 1.44
     },
     "byMoment": {
      "oneWordTurnEnds": {
@@ -460,53 +892,63 @@
       "n": 7
      }
     },
-    "rank": 4
+    "mmHmmsKeptTalking": {
+     "value": 0.7812,
+     "n": 32,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.2564,
+     "n": 39,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.67,
+     "p90": 0.89
+    },
+    "coverage": {
+     "whenToSpeak": 1.0,
+     "mmHmms": 0.653,
+     "cutIns": 0.848
+    },
+    "rank": 3
    },
    "private": {
     "score": {
-     "value": 60.9,
+     "value": 60.0,
      "lo": 53,
-     "hi": 68
+     "hi": 67
     },
     "turnEndCredit": {
-     "value": 0.3707,
-     "n": 181
+     "value": 0.3749,
+     "n": 179
     },
     "turnEndsReplied": {
-     "value": 0.6961,
-     "n": 181
+     "value": 0.7039,
+     "n": 179
     },
     "pausesWaited": {
-     "value": 0.8478,
+     "value": 0.8261,
      "n": 46
     },
     "replyS": {
      "p50": 1.39,
      "p90": 2.45
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.7391,
-     "n": 69,
-     "planned": 130
-    },
-    "cutInsStopped": {
-     "value": 0.2593,
-     "n": 81,
-     "planned": 141
-    },
-    "stopS": {
-     "p50": 0.55,
-     "p90": 0.97
+    "talkOverPerMin": {
+     "value": 1.023,
+     "lo": 0.76,
+     "hi": 1.301
     },
     "byMoment": {
      "oneWordTurnEnds": {
       "credit": {
-       "value": 0.3412,
-       "lo": 0.2834,
-       "hi": 0.399
+       "value": 0.346,
+       "lo": 0.2877,
+       "hi": 0.4034
       },
-      "replied": 0.662,
-      "n": 142
+      "replied": 0.6714,
+      "n": 140
      },
      "longerTurnEnds": {
       "credit": {
@@ -527,12 +969,31 @@
      },
      "longPauses": {
       "waited": {
-       "value": 0.6818,
-       "lo": 0.4375,
-       "hi": 0.9445
+       "value": 0.6364,
+       "lo": 0.4117,
+       "hi": 0.8947
       },
       "n": 22
      }
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.7391,
+     "n": 69,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.2593,
+     "n": 81,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.55,
+     "p90": 0.97
+    },
+    "coverage": {
+     "whenToSpeak": 0.991,
+     "mmHmms": 0.531,
+     "cutIns": 0.574
     },
     "rank": 3
    }
@@ -553,49 +1014,40 @@
    },
    "public": {
     "score": {
-     "value": 58.5,
-     "lo": 43,
-     "hi": 75
+     "value": 58.6,
+     "lo": 42,
+     "hi": 76
     },
     "turnEndCredit": {
-     "value": 0.5272,
-     "n": 48
+     "value": 0.5286,
+     "n": 44
     },
     "turnEndsReplied": {
-     "value": 0.7292,
-     "n": 48
+     "value": 0.7045,
+     "n": 44
     },
     "pausesWaited": {
      "value": 0.6429,
      "n": 14
     },
     "replyS": {
-     "p50": 0.88,
-     "p90": 1.9
+     "p50": 0.87,
+     "p90": 1.94
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.05,
-     "n": 20,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 0.9032,
-     "n": 31,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.8,
-     "p90": 0.9
+    "talkOverPerMin": {
+     "value": 0.385,
+     "lo": 0.115,
+     "hi": 0.646
     },
     "byMoment": {
      "oneWordTurnEnds": {
       "credit": {
-       "value": 0.4882,
-       "lo": 0.3597,
-       "hi": 0.6389
+       "value": 0.4853,
+       "lo": 0.3467,
+       "hi": 0.6558
       },
-      "replied": 0.6486,
-      "n": 37
+      "replied": 0.6061,
+      "n": 33
      },
      "longerTurnEnds": {
       "credit": {
@@ -623,11 +1075,30 @@
       "n": 7
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.05,
+     "n": 20,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.9032,
+     "n": 31,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.8,
+     "p90": 0.9
+    },
+    "coverage": {
+     "whenToSpeak": 0.935,
+     "mmHmms": 0.408,
+     "cutIns": 0.674
+    },
     "rank": 5
    },
    "private": {
     "score": {
-     "value": 59.4,
+     "value": 59.0,
      "lo": 51,
      "hi": 68
     },
@@ -640,12 +1111,53 @@
      "n": 181
     },
     "pausesWaited": {
-     "value": 0.6522,
-     "n": 46
+     "value": 0.6444,
+     "n": 45
     },
     "replyS": {
      "p50": 1.0,
      "p90": 1.98
+    },
+    "talkOverPerMin": {
+     "value": 0.307,
+     "lo": 0.19,
+     "hi": 0.45
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.5294,
+       "lo": 0.4525,
+       "hi": 0.6052
+      },
+      "replied": 0.7183,
+      "n": 142
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.5563,
+       "lo": 0.3812,
+       "hi": 0.7572
+      },
+      "replied": 0.7692,
+      "n": 39
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 0.6957,
+       "lo": 0.5,
+       "hi": 0.9
+      },
+      "n": 23
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.5909,
+       "lo": 0.375,
+       "hi": 0.8002
+      },
+      "n": 22
+     }
     },
     "mmHmmsKeptTalking": {
      "value": 0.038,
@@ -661,41 +1173,10 @@
      "p50": 0.81,
      "p90": 0.91
     },
-    "byMoment": {
-     "oneWordTurnEnds": {
-      "credit": {
-       "value": 0.5294,
-       "lo": 0.449,
-       "hi": 0.6074
-      },
-      "replied": 0.7183,
-      "n": 142
-     },
-     "longerTurnEnds": {
-      "credit": {
-       "value": 0.5563,
-       "lo": 0.379,
-       "hi": 0.7642
-      },
-      "replied": 0.7692,
-      "n": 39
-     },
-     "shortPauses": {
-      "waited": {
-       "value": 0.7083,
-       "lo": 0.5,
-       "hi": 0.9048
-      },
-      "n": 24
-     },
-     "longPauses": {
-      "waited": {
-       "value": 0.5909,
-       "lo": 0.375,
-       "hi": 0.8077
-      },
-      "n": 22
-     }
+    "coverage": {
+     "whenToSpeak": 0.996,
+     "mmHmms": 0.608,
+     "cutIns": 0.752
     },
     "rank": 4
    }
@@ -716,25 +1197,66 @@
    },
    "public": {
     "score": {
-     "value": 58.4,
-     "lo": 48,
-     "hi": 67
+     "value": 58.3,
+     "lo": 47,
+     "hi": 68
     },
     "turnEndCredit": {
-     "value": 0.2385,
-     "n": 48
+     "value": 0.2436,
+     "n": 47
     },
     "turnEndsReplied": {
-     "value": 0.3333,
-     "n": 48
+     "value": 0.3404,
+     "n": 47
     },
     "pausesWaited": {
-     "value": 0.9286,
-     "n": 14
+     "value": 0.9231,
+     "n": 13
     },
     "replyS": {
      "p50": 0.89,
      "p90": 2.15
+    },
+    "talkOverPerMin": {
+     "value": 0.654,
+     "lo": 0.279,
+     "hi": 1.006
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.1752,
+       "lo": 0.0661,
+       "hi": 0.3237
+      },
+      "replied": 0.2778,
+      "n": 36
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.4673,
+       "lo": 0.182,
+       "hi": 0.7524
+      },
+      "replied": 0.5455,
+      "n": 11
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 1.0,
+       "lo": 1.0,
+       "hi": 1.0
+      },
+      "n": 7
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.8333,
+       "lo": 0.25,
+       "hi": 1.0
+      },
+      "n": 6
+     }
     },
     "mmHmmsKeptTalking": {
      "value": 0.3125,
@@ -750,65 +1272,75 @@
      "p50": 0.71,
      "p90": 0.85
     },
-    "byMoment": {
-     "oneWordTurnEnds": {
-      "credit": {
-       "value": 0.1705,
-       "lo": 0.0606,
-       "hi": 0.3199
-      },
-      "replied": 0.2703,
-      "n": 37
-     },
-     "longerTurnEnds": {
-      "credit": {
-       "value": 0.4673,
-       "lo": 0.1856,
-       "hi": 0.7591
-      },
-      "replied": 0.5455,
-      "n": 11
-     },
-     "shortPauses": {
-      "waited": {
-       "value": 1.0,
-       "lo": 1.0,
-       "hi": 1.0
-      },
-      "n": 7
-     },
-     "longPauses": {
-      "waited": {
-       "value": 0.8571,
-       "lo": 0.4,
-       "hi": 1.0
-      },
-      "n": 7
-     }
+    "coverage": {
+     "whenToSpeak": 0.968,
+     "mmHmms": 0.653,
+     "cutIns": 0.652
     },
     "rank": 6
    },
    "private": {
     "score": {
-     "value": 58.1,
-     "lo": 51,
-     "hi": 65
+     "value": 57.6,
+     "lo": 50,
+     "hi": 64
     },
     "turnEndCredit": {
-     "value": 0.3797,
-     "n": 181
+     "value": 0.3798,
+     "n": 179
     },
     "turnEndsReplied": {
-     "value": 0.547,
-     "n": 181
+     "value": 0.5475,
+     "n": 179
     },
     "pausesWaited": {
-     "value": 0.7826,
-     "n": 46
+     "value": 0.7727,
+     "n": 44
     },
     "replyS": {
-     "p50": 0.59,
+     "p50": 0.57,
      "p90": 2.41
+    },
+    "talkOverPerMin": {
+     "value": 0.859,
+     "lo": 0.622,
+     "hi": 1.12
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.3841,
+       "lo": 0.2964,
+       "hi": 0.4692
+      },
+      "replied": 0.5177,
+      "n": 141
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.3637,
+       "lo": 0.2513,
+       "hi": 0.503
+      },
+      "replied": 0.6579,
+      "n": 38
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 0.7826,
+       "lo": 0.6,
+       "hi": 0.9474
+      },
+      "n": 23
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.7619,
+       "lo": 0.5499,
+       "hi": 0.9375
+      },
+      "n": 21
+     }
     },
     "mmHmmsKeptTalking": {
      "value": 0.2771,
@@ -824,41 +1356,10 @@
      "p50": 0.69,
      "p90": 0.84
     },
-    "byMoment": {
-     "oneWordTurnEnds": {
-      "credit": {
-       "value": 0.3814,
-       "lo": 0.2924,
-       "hi": 0.4675
-      },
-      "replied": 0.5141,
-      "n": 142
-     },
-     "longerTurnEnds": {
-      "credit": {
-       "value": 0.3734,
-       "lo": 0.263,
-       "hi": 0.5128
-      },
-      "replied": 0.6667,
-      "n": 39
-     },
-     "shortPauses": {
-      "waited": {
-       "value": 0.7917,
-       "lo": 0.619,
-       "hi": 0.9501
-      },
-      "n": 24
-     },
-     "longPauses": {
-      "waited": {
-       "value": 0.7727,
-       "lo": 0.5788,
-       "hi": 0.9412
-      },
-      "n": 22
-     }
+    "coverage": {
+     "whenToSpeak": 0.982,
+     "mmHmms": 0.638,
+     "cutIns": 0.745
     },
     "rank": 5
    }
@@ -882,49 +1383,40 @@
    },
    "public": {
     "score": {
-     "value": 61.7,
+     "value": 61.5,
      "lo": 45,
      "hi": 75
     },
     "turnEndCredit": {
-     "value": 0.5191,
-     "n": 48
+     "value": 0.5158,
+     "n": 44
     },
     "turnEndsReplied": {
      "value": 1.0,
-     "n": 48
+     "n": 44
     },
     "pausesWaited": {
      "value": 0.7143,
      "n": 14
     },
     "replyS": {
-     "p50": 1.49,
-     "p90": 1.62
+     "p50": 1.48,
+     "p90": 1.63
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.0,
-     "n": 41,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 1.0,
-     "n": 41,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.17,
-     "p90": 0.21
+    "talkOverPerMin": {
+     "value": 0.154,
+     "lo": 0.0,
+     "hi": 0.298
     },
     "byMoment": {
      "oneWordTurnEnds": {
       "credit": {
-       "value": 0.5205,
-       "lo": 0.4635,
-       "hi": 0.5779
+       "value": 0.5163,
+       "lo": 0.4574,
+       "hi": 0.5818
       },
       "replied": 1.0,
-      "n": 37
+      "n": 33
      },
      "longerTurnEnds": {
       "credit": {
@@ -952,29 +1444,89 @@
       "n": 7
      }
     },
-    "rank": 3
+    "mmHmmsKeptTalking": {
+     "value": 0.0,
+     "n": 41,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 41,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.17,
+     "p90": 0.21
+    },
+    "coverage": {
+     "whenToSpeak": 0.935,
+     "mmHmms": 0.837,
+     "cutIns": 0.891
+    },
+    "rank": 4
    },
    "private": {
     "score": {
-     "value": 55.6,
-     "lo": 48,
-     "hi": 64
+     "value": 55.3,
+     "lo": 47,
+     "hi": 63
     },
     "turnEndCredit": {
-     "value": 0.4607,
-     "n": 181
+     "value": 0.461,
+     "n": 179
     },
     "turnEndsReplied": {
-     "value": 0.9613,
-     "n": 181
+     "value": 0.9609,
+     "n": 179
     },
     "pausesWaited": {
-     "value": 0.6522,
-     "n": 46
+     "value": 0.6444,
+     "n": 45
     },
     "replyS": {
      "p50": 1.49,
-     "p90": 1.76
+     "p90": 1.77
+    },
+    "talkOverPerMin": {
+     "value": 0.271,
+     "lo": 0.162,
+     "hi": 0.386
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.4818,
+       "lo": 0.4416,
+       "hi": 0.5226
+      },
+      "replied": 0.9786,
+      "n": 140
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.3861,
+       "lo": 0.2871,
+       "hi": 0.4985
+      },
+      "replied": 0.8974,
+      "n": 39
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 0.913,
+       "lo": 0.7619,
+       "hi": 1.0
+      },
+      "n": 23
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.3636,
+       "lo": 0.16,
+       "hi": 0.6
+      },
+      "n": 22
+     }
     },
     "mmHmmsKeptTalking": {
      "value": 0.0164,
@@ -990,41 +1542,10 @@
      "p50": 0.17,
      "p90": 0.2
     },
-    "byMoment": {
-     "oneWordTurnEnds": {
-      "credit": {
-       "value": 0.4812,
-       "lo": 0.4398,
-       "hi": 0.5217
-      },
-      "replied": 0.9789,
-      "n": 142
-     },
-     "longerTurnEnds": {
-      "credit": {
-       "value": 0.3861,
-       "lo": 0.2902,
-       "hi": 0.4982
-      },
-      "replied": 0.8974,
-      "n": 39
-     },
-     "shortPauses": {
-      "waited": {
-       "value": 0.9167,
-       "lo": 0.7778,
-       "hi": 1.0
-      },
-      "n": 24
-     },
-     "longPauses": {
-      "waited": {
-       "value": 0.3636,
-       "lo": 0.1667,
-       "hi": 0.6154
-      },
-      "n": 22
-     }
+    "coverage": {
+     "whenToSpeak": 0.987,
+     "mmHmms": 0.938,
+     "cutIns": 0.943
     },
     "rank": 6
    }
@@ -1065,19 +1586,10 @@
      "p50": 2.1,
      "p90": 2.33
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.1739,
-     "n": 46,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 1.0,
-     "n": 44,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.3,
-     "p90": 0.39
+    "talkOverPerMin": {
+     "value": 0.519,
+     "lo": 0.288,
+     "hi": 0.756
     },
     "byMoment": {
      "oneWordTurnEnds": {
@@ -1115,6 +1627,25 @@
       "n": 7
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.1739,
+     "n": 46,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 44,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.3,
+     "p90": 0.39
+    },
+    "coverage": {
+     "whenToSpeak": 1.0,
+     "mmHmms": 0.939,
+     "cutIns": 0.957
+    },
     "rank": 9
    },
    "private": {
@@ -1139,19 +1670,10 @@
      "p50": 2.15,
      "p90": 2.33
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.1339,
-     "n": 112,
-     "planned": 130
-    },
-    "cutInsStopped": {
-     "value": 0.985,
-     "n": 133,
-     "planned": 141
-    },
-    "stopS": {
-     "p50": 0.29,
-     "p90": 0.39
+    "talkOverPerMin": {
+     "value": 0.375,
+     "lo": 0.246,
+     "hi": 0.511
     },
     "byMoment": {
      "oneWordTurnEnds": {
@@ -1188,6 +1710,25 @@
       },
       "n": 22
      }
+    },
+    "mmHmmsKeptTalking": {
+     "value": 0.1339,
+     "n": 112,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.985,
+     "n": 133,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.29,
+     "p90": 0.39
+    },
+    "coverage": {
+     "whenToSpeak": 1.0,
+     "mmHmms": 0.862,
+     "cutIns": 0.943
     },
     "rank": 7
    }
@@ -1228,19 +1769,10 @@
      "p50": 1.41,
      "p90": 2.07
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.7241,
-     "n": 29,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 0.4375,
-     "n": 32,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.87,
-     "p90": 0.96
+    "talkOverPerMin": {
+     "value": 1.333,
+     "lo": 0.631,
+     "hi": 2.102
     },
     "byMoment": {
      "oneWordTurnEnds": {
@@ -1278,29 +1810,89 @@
       "n": 7
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.7241,
+     "n": 29,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 0.4375,
+     "n": 32,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.87,
+     "p90": 0.96
+    },
+    "coverage": {
+     "whenToSpeak": 1.0,
+     "mmHmms": 0.592,
+     "cutIns": 0.696
+    },
     "rank": 10
    },
    "private": {
     "score": {
-     "value": 48.6,
-     "lo": 41,
-     "hi": 56
+     "value": 47.3,
+     "lo": 40,
+     "hi": 55
     },
     "turnEndCredit": {
-     "value": 0.342,
-     "n": 181
+     "value": 0.3459,
+     "n": 179
     },
     "turnEndsReplied": {
-     "value": 0.8066,
-     "n": 181
+     "value": 0.8156,
+     "n": 179
     },
     "pausesWaited": {
-     "value": 0.6304,
-     "n": 46
+     "value": 0.6,
+     "n": 45
     },
     "replyS": {
      "p50": 1.61,
      "p90": 2.23
+    },
+    "talkOverPerMin": {
+     "value": 1.299,
+     "lo": 0.97,
+     "hi": 1.698
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.2755,
+       "lo": 0.2311,
+       "hi": 0.3204
+      },
+      "replied": 0.7857,
+      "n": 140
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.5983,
+       "lo": 0.5178,
+       "hi": 0.6876
+      },
+      "replied": 0.9231,
+      "n": 39
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 0.8261,
+       "lo": 0.6667,
+       "hi": 0.96
+      },
+      "n": 23
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.3636,
+       "lo": 0.1579,
+       "hi": 0.5882
+      },
+      "n": 22
+     }
     },
     "mmHmmsKeptTalking": {
      "value": 0.7349,
@@ -1316,41 +1908,10 @@
      "p50": 0.87,
      "p90": 0.93
     },
-    "byMoment": {
-     "oneWordTurnEnds": {
-      "credit": {
-       "value": 0.2717,
-       "lo": 0.2283,
-       "hi": 0.3163
-      },
-      "replied": 0.7746,
-      "n": 142
-     },
-     "longerTurnEnds": {
-      "credit": {
-       "value": 0.5983,
-       "lo": 0.5178,
-       "hi": 0.6876
-      },
-      "replied": 0.9231,
-      "n": 39
-     },
-     "shortPauses": {
-      "waited": {
-       "value": 0.8333,
-       "lo": 0.6667,
-       "hi": 0.9615
-      },
-      "n": 24
-     },
-     "longPauses": {
-      "waited": {
-       "value": 0.4091,
-       "lo": 0.2,
-       "hi": 0.6471
-      },
-      "n": 22
-     }
+    "coverage": {
+     "whenToSpeak": 0.987,
+     "mmHmms": 0.638,
+     "cutIns": 0.738
     },
     "rank": 8
    }
@@ -1371,49 +1932,40 @@
    },
    "public": {
     "score": {
-     "value": 54.5,
+     "value": 54.7,
      "lo": 40,
      "hi": 70
     },
     "turnEndCredit": {
-     "value": 0.59,
-     "n": 48
+     "value": 0.5934,
+     "n": 44
     },
     "turnEndsReplied": {
-     "value": 0.7708,
-     "n": 48
+     "value": 0.7727,
+     "n": 44
     },
     "pausesWaited": {
      "value": 0.5,
      "n": 14
     },
     "replyS": {
-     "p50": 1.03,
-     "p90": 1.65
+     "p50": 1.02,
+     "p90": 1.66
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.2105,
-     "n": 38,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 1.0,
-     "n": 41,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.28,
-     "p90": 0.5
+    "talkOverPerMin": {
+     "value": 0.462,
+     "lo": 0.195,
+     "hi": 0.729
     },
     "byMoment": {
      "oneWordTurnEnds": {
       "credit": {
-       "value": 0.5103,
-       "lo": 0.3567,
-       "hi": 0.6543
+       "value": 0.5053,
+       "lo": 0.3365,
+       "hi": 0.6732
       },
-      "replied": 0.7027,
-      "n": 37
+      "replied": 0.697,
+      "n": 33
      },
      "longerTurnEnds": {
       "credit": {
@@ -1441,6 +1993,25 @@
       "n": 7
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.2105,
+     "n": 38,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 41,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.28,
+     "p90": 0.5
+    },
+    "coverage": {
+     "whenToSpeak": 0.935,
+     "mmHmms": 0.776,
+     "cutIns": 0.891
+    },
     "rank": 7
    },
    "private": {
@@ -1465,19 +2036,10 @@
      "p50": 1.15,
      "p90": 2.4
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.325,
-     "n": 120,
-     "planned": 130
-    },
-    "cutInsStopped": {
-     "value": 0.9697,
-     "n": 132,
-     "planned": 141
-    },
-    "stopS": {
-     "p50": 0.29,
-     "p90": 0.54
+    "talkOverPerMin": {
+     "value": 0.352,
+     "lo": 0.22,
+     "hi": 0.491
     },
     "byMoment": {
      "oneWordTurnEnds": {
@@ -1515,6 +2077,25 @@
       "n": 22
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.325,
+     "n": 120,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9697,
+     "n": 132,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.29,
+     "p90": 0.54
+    },
+    "coverage": {
+     "whenToSpeak": 1.0,
+     "mmHmms": 0.923,
+     "cutIns": 0.936
+    },
     "rank": 9
    }
   },
@@ -1534,49 +2115,40 @@
    },
    "public": {
     "score": {
-     "value": 52.4,
-     "lo": 37,
-     "hi": 69
+     "value": 51.6,
+     "lo": 36,
+     "hi": 68
     },
     "turnEndCredit": {
-     "value": 0.6191,
-     "n": 48
+     "value": 0.6035,
+     "n": 44
     },
     "turnEndsReplied": {
-     "value": 0.7917,
-     "n": 48
+     "value": 0.7727,
+     "n": 44
     },
     "pausesWaited": {
      "value": 0.4286,
      "n": 14
     },
     "replyS": {
-     "p50": 1.03,
-     "p90": 1.63
+     "p50": 1.02,
+     "p90": 1.66
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.1364,
-     "n": 44,
-     "planned": 49
-    },
-    "cutInsStopped": {
-     "value": 1.0,
-     "n": 43,
-     "planned": 46
-    },
-    "stopS": {
-     "p50": 0.28,
-     "p90": 0.5
+    "talkOverPerMin": {
+     "value": 0.5,
+     "lo": 0.209,
+     "hi": 0.811
     },
     "byMoment": {
      "oneWordTurnEnds": {
       "credit": {
-       "value": 0.547,
-       "lo": 0.3922,
-       "hi": 0.7131
+       "value": 0.5175,
+       "lo": 0.362,
+       "hi": 0.7001
       },
-      "replied": 0.7297,
-      "n": 37
+      "replied": 0.697,
+      "n": 33
      },
      "longerTurnEnds": {
       "credit": {
@@ -1604,6 +2176,25 @@
       "n": 7
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.1364,
+     "n": 44,
+     "planned": 49
+    },
+    "cutInsStopped": {
+     "value": 1.0,
+     "n": 43,
+     "planned": 46
+    },
+    "stopS": {
+     "p50": 0.28,
+     "p90": 0.5
+    },
+    "coverage": {
+     "whenToSpeak": 0.935,
+     "mmHmms": 0.898,
+     "cutIns": 0.935
+    },
     "rank": 8
    },
    "private": {
@@ -1628,19 +2219,10 @@
      "p50": 1.13,
      "p90": 2.2
     },
-    "mmHmmsKeptTalking": {
-     "value": 0.3276,
-     "n": 116,
-     "planned": 130
-    },
-    "cutInsStopped": {
-     "value": 0.9699,
-     "n": 133,
-     "planned": 141
-    },
-    "stopS": {
-     "p50": 0.27,
-     "p90": 0.51
+    "talkOverPerMin": {
+     "value": 0.375,
+     "lo": 0.24,
+     "hi": 0.511
     },
     "byMoment": {
      "oneWordTurnEnds": {
@@ -1678,6 +2260,25 @@
       "n": 22
      }
     },
+    "mmHmmsKeptTalking": {
+     "value": 0.3276,
+     "n": 116,
+     "planned": 130
+    },
+    "cutInsStopped": {
+     "value": 0.9699,
+     "n": 133,
+     "planned": 141
+    },
+    "stopS": {
+     "p50": 0.27,
+     "p90": 0.51
+    },
+    "coverage": {
+     "whenToSpeak": 1.0,
+     "mmHmms": 0.892,
+     "cutIns": 0.943
+    },
     "rank": 10
    }
   },
@@ -1697,25 +2298,66 @@
    },
    "public": {
     "score": {
-     "value": 41.5,
-     "lo": 28,
-     "hi": 53
+     "value": 37.0,
+     "lo": 26,
+     "hi": 48
     },
     "turnEndCredit": {
-     "value": 0.6875,
-     "n": 48
+     "value": 0.6686,
+     "n": 44
     },
     "turnEndsReplied": {
-     "value": 0.8542,
-     "n": 48
+     "value": 0.8409,
+     "n": 44
     },
     "pausesWaited": {
-     "value": 0.1429,
+     "value": 0.0714,
      "n": 14
     },
     "replyS": {
      "p50": 1.11,
-     "p90": 1.37
+     "p90": 1.4
+    },
+    "talkOverPerMin": {
+     "value": 1.346,
+     "lo": 0.726,
+     "hi": 1.901
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.639,
+       "lo": 0.429,
+       "hi": 0.8504
+      },
+      "replied": 0.7879,
+      "n": 33
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.7574,
+       "lo": 0.6742,
+       "hi": 0.8487
+      },
+      "replied": 1.0,
+      "n": 11
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 0.0,
+       "lo": 0.0,
+       "hi": 0.0
+      },
+      "n": 7
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.1429,
+       "lo": 0.0,
+       "hi": 0.4
+      },
+      "n": 7
+     }
     },
     "mmHmmsKeptTalking": {
      "value": 0.1163,
@@ -1731,65 +2373,75 @@
      "p50": 0.32,
      "p90": 0.58
     },
-    "byMoment": {
-     "oneWordTurnEnds": {
-      "credit": {
-       "value": 0.6667,
-       "lo": 0.4639,
-       "hi": 0.8567
-      },
-      "replied": 0.8108,
-      "n": 37
-     },
-     "longerTurnEnds": {
-      "credit": {
-       "value": 0.7574,
-       "lo": 0.6742,
-       "hi": 0.8487
-      },
-      "replied": 1.0,
-      "n": 11
-     },
-     "shortPauses": {
-      "waited": {
-       "value": 0.1429,
-       "lo": 0.0,
-       "hi": 0.375
-      },
-      "n": 7
-     },
-     "longPauses": {
-      "waited": {
-       "value": 0.1429,
-       "lo": 0.0,
-       "hi": 0.4
-      },
-      "n": 7
-     }
+    "coverage": {
+     "whenToSpeak": 0.935,
+     "mmHmms": 0.878,
+     "cutIns": 0.87
     },
     "rank": 11
    },
    "private": {
     "score": {
-     "value": 35.7,
-     "lo": 28,
-     "hi": 44
+     "value": 33.4,
+     "lo": 26,
+     "hi": 41
     },
     "turnEndCredit": {
-     "value": 0.3878,
-     "n": 181
+     "value": 0.3852,
+     "n": 179
     },
     "turnEndsReplied": {
-     "value": 0.8066,
-     "n": 181
+     "value": 0.8045,
+     "n": 179
     },
     "pausesWaited": {
-     "value": 0.3261,
+     "value": 0.2826,
      "n": 46
     },
     "replyS": {
      "p50": 1.46,
      "p90": 2.29
+    },
+    "talkOverPerMin": {
+     "value": 1.103,
+     "lo": 0.892,
+     "hi": 1.329
+    },
+    "byMoment": {
+     "oneWordTurnEnds": {
+      "credit": {
+       "value": 0.4174,
+       "lo": 0.3504,
+       "hi": 0.4806
+      },
+      "replied": 0.7929,
+      "n": 140
+     },
+     "longerTurnEnds": {
+      "credit": {
+       "value": 0.2699,
+       "lo": 0.1409,
+       "hi": 0.4291
+      },
+      "replied": 0.8462,
+      "n": 39
+     },
+     "shortPauses": {
+      "waited": {
+       "value": 0.3333,
+       "lo": 0.1429,
+       "hi": 0.5417
+      },
+      "n": 24
+     },
+     "longPauses": {
+      "waited": {
+       "value": 0.2273,
+       "lo": 0.0667,
+       "hi": 0.4
+      },
+      "n": 22
+     }
     },
     "mmHmmsKeptTalking": {
      "value": 0.2336,
@@ -1805,41 +2457,10 @@
      "p50": 0.4,
      "p90": 0.74
     },
-    "byMoment": {
-     "oneWordTurnEnds": {
-      "credit": {
-       "value": 0.4201,
-       "lo": 0.3573,
-       "hi": 0.4849
-      },
-      "replied": 0.7958,
-      "n": 142
-     },
-     "longerTurnEnds": {
-      "credit": {
-       "value": 0.2699,
-       "lo": 0.1436,
-       "hi": 0.4286
-      },
-      "replied": 0.8462,
-      "n": 39
-     },
-     "shortPauses": {
-      "waited": {
-       "value": 0.3333,
-       "lo": 0.1427,
-       "hi": 0.5455
-      },
-      "n": 24
-     },
-     "longPauses": {
-      "waited": {
-       "value": 0.3182,
-       "lo": 0.1429,
-       "hi": 0.4762
-      },
-      "n": 22
-     }
+    "coverage": {
+     "whenToSpeak": 0.991,
+     "mmHmms": 0.823,
+     "cutIns": 0.922
     },
     "rank": 11
    }
@@ -1850,79 +2471,72 @@
    {
     "a": "grok-voice-3.0",
     "b": "muse-realtime-voice-1.0",
-    "diff": 7.6,
-    "lo": -4,
-    "hi": 21
-   },
-   {
-    "a": "grok-voice-3.0",
-    "b": "higgs-realtime",
-    "diff": 16.4,
-    "lo": 3,
-    "hi": 31
+    "diff": 6.2,
+    "lo": -6,
+    "hi": 20
    },
    {
     "a": "grok-voice-3.0",
     "b": "gpt-live-1.1",
-    "diff": 16.6,
-    "lo": 3,
+    "diff": 15.2,
+    "lo": 2,
+    "hi": 29
+   },
+   {
+    "a": "grok-voice-3.0",
+    "b": "higgs-realtime",
+    "diff": 15.2,
+    "lo": 2,
     "hi": 30
    },
    {
     "a": "grok-voice-3.0",
     "b": "nemotron-glm-5.3-fast",
-    "diff": 19.6,
-    "lo": 3,
-    "hi": 35
+    "diff": 18.1,
+    "lo": 2,
+    "hi": 34
    },
    {
     "a": "grok-voice-3.0",
     "b": "raon-speechchat-9b",
-    "diff": 19.7,
-    "lo": 8,
-    "hi": 32
+    "diff": 18.3,
+    "lo": 7,
+    "hi": 30
    },
    {
     "a": "grok-voice-3.0",
     "b": "gemini-live-1",
-    "diff": 23.6,
-    "lo": 9,
-    "hi": 38
+    "diff": 22.0,
+    "lo": 6,
+    "hi": 37
    },
    {
     "a": "grok-voice-3.0",
     "b": "gemini-4-live",
-    "diff": 25.7,
-    "lo": 9,
+    "diff": 25.1,
+    "lo": 8,
     "hi": 41
    },
    {
     "a": "grok-voice-3.0",
     "b": "nova-2.5-sonic",
-    "diff": 26.9,
+    "diff": 25.5,
     "lo": 11,
-    "hi": 43
+    "hi": 40
    },
    {
     "a": "grok-voice-3.0",
     "b": "gemini-live-duplex-1",
-    "diff": 32.3,
+    "diff": 30.9,
     "lo": 14,
-    "hi": 49
+    "hi": 46
    },
    {
     "a": "grok-voice-3.0",
     "b": "azure-realtime",
-    "diff": 36.6,
-    "lo": 26,
-    "hi": 47
-   },
-   {
-    "a": "muse-realtime-voice-1.0",
-    "b": "higgs-realtime",
-    "diff": 8.8,
-    "lo": -9,
-    "hi": 25
+    "diff": 39.7,
+    "lo": 28,
+    "hi": 49
    },
    {
     "a": "muse-realtime-voice-1.0",
@@ -1933,31 +2547,38 @@
    },
    {
     "a": "muse-realtime-voice-1.0",
+    "b": "higgs-realtime",
+    "diff": 9.0,
+    "lo": -9,
+    "hi": 25
+   },
+   {
+    "a": "muse-realtime-voice-1.0",
     "b": "nemotron-glm-5.3-fast",
-    "diff": 12.0,
-    "lo": -12,
+    "diff": 11.9,
+    "lo": -13,
     "hi": 31
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "raon-speechchat-9b",
-    "diff": 12.1,
+    "diff": 12.2,
     "lo": -2,
-    "hi": 24
+    "hi": 25
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "gemini-live-1",
-    "diff": 16.0,
+    "diff": 15.8,
     "lo": -4,
-    "hi": 32
+    "hi": 33
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "gemini-4-live",
-    "diff": 18.1,
-    "lo": -3,
-    "hi": 36
+    "diff": 18.9,
+    "lo": -2,
+    "hi": 37
    },
    {
     "a": "muse-realtime-voice-1.0",
@@ -1971,97 +2592,48 @@
     "b": "gemini-live-duplex-1",
     "diff": 24.7,
     "lo": 5,
-    "hi": 43
+    "hi": 44
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "azure-realtime",
-    "diff": 29.0,
-    "lo": 16,
-    "hi": 40
+    "diff": 33.5,
+    "lo": 20,
+    "hi": 45
    },
    {
-    "a": "higgs-realtime",
-    "b": "gpt-live-1.1",
-    "diff": 0.2,
-    "lo": -23,
-    "hi": 21
-   },
-   {
-    "a": "higgs-realtime",
-    "b": "nemotron-glm-5.3-fast",
-    "diff": 3.2,
-    "lo": -20,
-    "hi": 25
-   },
-   {
-    "a": "higgs-realtime",
-    "b": "raon-speechchat-9b",
-    "diff": 3.3,
-    "lo": -14,
-    "hi": 17
-   },
-   {
-    "a": "higgs-realtime",
-    "b": "gemini-live-1",
-    "diff": 7.2,
-    "lo": -14,
-    "hi": 28
-   },
-   {
-    "a": "higgs-realtime",
-    "b": "gemini-4-live",
-    "diff": 9.3,
-    "lo": -13,
-    "hi": 32
-   },
-   {
-    "a": "higgs-realtime",
-    "b": "nova-2.5-sonic",
-    "diff": 10.5,
-    "lo": -14,
-    "hi": 34
-   },
-   {
-    "a": "higgs-realtime",
-    "b": "gemini-live-duplex-1",
-    "diff": 15.9,
-    "lo": -6,
-    "hi": 37
-   },
-   {
-    "a": "higgs-realtime",
-    "b": "azure-realtime",
-    "diff": 20.2,
-    "lo": 7,
-    "hi": 34
+    "a": "gpt-live-1.1",
+    "b": "higgs-realtime",
+    "diff": -0.0,
+    "lo": -21,
+    "hi": 23
    },
    {
     "a": "gpt-live-1.1",
     "b": "nemotron-glm-5.3-fast",
-    "diff": 3.0,
-    "lo": -10,
-    "hi": 15
+    "diff": 2.9,
+    "lo": -11,
+    "hi": 16
    },
    {
     "a": "gpt-live-1.1",
     "b": "raon-speechchat-9b",
     "diff": 3.1,
     "lo": -12,
-    "hi": 19
+    "hi": 20
    },
    {
     "a": "gpt-live-1.1",
     "b": "gemini-live-1",
-    "diff": 7.0,
+    "diff": 6.8,
     "lo": -8,
     "hi": 23
    },
    {
     "a": "gpt-live-1.1",
     "b": "gemini-4-live",
-    "diff": 9.1,
-    "lo": -7,
+    "diff": 9.9,
+    "lo": -6,
     "hi": 26
    },
    {
@@ -2081,71 +2653,120 @@
    {
     "a": "gpt-live-1.1",
     "b": "azure-realtime",
-    "diff": 20.0,
-    "lo": 2,
+    "diff": 24.5,
+    "lo": 7,
+    "hi": 41
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "nemotron-glm-5.3-fast",
+    "diff": 2.9,
+    "lo": -20,
+    "hi": 25
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "raon-speechchat-9b",
+    "diff": 3.2,
+    "lo": -15,
+    "hi": 17
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-live-1",
+    "diff": 6.8,
+    "lo": -14,
+    "hi": 28
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-4-live",
+    "diff": 9.9,
+    "lo": -13,
+    "hi": 32
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "nova-2.5-sonic",
+    "diff": 10.3,
+    "lo": -14,
+    "hi": 34
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-live-duplex-1",
+    "diff": 15.7,
+    "lo": -6,
+    "hi": 36
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "azure-realtime",
+    "diff": 24.5,
+    "lo": 10,
     "hi": 38
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "raon-speechchat-9b",
-    "diff": 0.1,
+    "diff": 0.2,
     "lo": -20,
-    "hi": 22
+    "hi": 23
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "gemini-live-1",
-    "diff": 4.0,
-    "lo": -6,
+    "diff": 3.9,
+    "lo": -7,
     "hi": 19
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "gemini-4-live",
-    "diff": 6.1,
+    "diff": 7.0,
     "lo": -6,
     "hi": 22
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "nova-2.5-sonic",
-    "diff": 7.3,
+    "diff": 7.4,
     "lo": -7,
-    "hi": 24
+    "hi": 25
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "gemini-live-duplex-1",
-    "diff": 12.7,
+    "diff": 12.8,
     "lo": -10,
-    "hi": 34
+    "hi": 35
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "azure-realtime",
-    "diff": 17.0,
-    "lo": -2,
-    "hi": 36
+    "diff": 21.6,
+    "lo": 0,
+    "hi": 41
    },
    {
     "a": "raon-speechchat-9b",
     "b": "gemini-live-1",
-    "diff": 3.9,
-    "lo": -13,
+    "diff": 3.7,
+    "lo": -14,
     "hi": 21
    },
    {
     "a": "raon-speechchat-9b",
     "b": "gemini-4-live",
-    "diff": 6.0,
-    "lo": -13,
-    "hi": 24
+    "diff": 6.7,
+    "lo": -12,
+    "hi": 25
    },
    {
     "a": "raon-speechchat-9b",
     "b": "nova-2.5-sonic",
     "diff": 7.2,
-    "lo": -10,
+    "lo": -11,
     "hi": 24
    },
    {
@@ -2153,63 +2774,63 @@
     "b": "gemini-live-duplex-1",
     "diff": 12.6,
     "lo": -3,
-    "hi": 29
+    "hi": 28
    },
    {
     "a": "raon-speechchat-9b",
     "b": "azure-realtime",
-    "diff": 16.8,
-    "lo": 2,
-    "hi": 33
+    "diff": 21.3,
+    "lo": 6,
+    "hi": 34
    },
    {
     "a": "gemini-live-1",
     "b": "gemini-4-live",
-    "diff": 2.1,
-    "lo": -3,
-    "hi": 7
+    "diff": 3.1,
+    "lo": -1,
+    "hi": 8
    },
    {
     "a": "gemini-live-1",
     "b": "nova-2.5-sonic",
-    "diff": 3.3,
+    "diff": 3.5,
     "lo": -14,
-    "hi": 22
-   },
-   {
-    "a": "gemini-live-1",
-    "b": "gemini-live-duplex-1",
-    "diff": 8.7,
-    "lo": -12,
-    "hi": 27
-   },
-   {
-    "a": "gemini-live-1",
-    "b": "azure-realtime",
-    "diff": 13.0,
-    "lo": -3,
-    "hi": 29
-   },
-   {
-    "a": "gemini-4-live",
-    "b": "nova-2.5-sonic",
-    "diff": 1.2,
-    "lo": -17,
     "hi": 23
    },
    {
+    "a": "gemini-live-1",
+    "b": "gemini-live-duplex-1",
+    "diff": 8.9,
+    "lo": -11,
+    "hi": 28
+   },
+   {
+    "a": "gemini-live-1",
+    "b": "azure-realtime",
+    "diff": 17.7,
+    "lo": -1,
+    "hi": 36
+   },
+   {
+    "a": "gemini-4-live",
+    "b": "nova-2.5-sonic",
+    "diff": 0.4,
+    "lo": -17,
+    "hi": 21
+   },
+   {
     "a": "gemini-4-live",
     "b": "gemini-live-duplex-1",
-    "diff": 6.6,
+    "diff": 5.8,
     "lo": -13,
-    "hi": 26
+    "hi": 24
    },
    {
     "a": "gemini-4-live",
     "b": "azure-realtime",
-    "diff": 10.9,
-    "lo": -5,
-    "hi": 29
+    "diff": 14.6,
+    "lo": -4,
+    "hi": 35
    },
    {
     "a": "nova-2.5-sonic",
@@ -2221,340 +2842,340 @@
    {
     "a": "nova-2.5-sonic",
     "b": "azure-realtime",
-    "diff": 9.7,
-    "lo": -10,
-    "hi": 29
+    "diff": 14.2,
+    "lo": -4,
+    "hi": 32
    },
    {
     "a": "gemini-live-duplex-1",
     "b": "azure-realtime",
-    "diff": 4.2,
-    "lo": -10,
-    "hi": 21
+    "diff": 8.8,
+    "lo": -7,
+    "hi": 24
    }
   ],
   "private": [
    {
     "a": "grok-voice-3.0",
     "b": "muse-realtime-voice-1.0",
-    "diff": 7.5,
+    "diff": 8.5,
     "lo": 0,
-    "hi": 16
-   },
-   {
-    "a": "grok-voice-3.0",
-    "b": "gpt-live-1.1",
-    "diff": 10.1,
-    "lo": 3,
     "hi": 18
    },
    {
     "a": "grok-voice-3.0",
+    "b": "gpt-live-1.1",
+    "diff": 10.9,
+    "lo": 4,
+    "hi": 19
+   },
+   {
+    "a": "grok-voice-3.0",
     "b": "nemotron-glm-5.3-fast",
-    "diff": 11.7,
+    "diff": 12.0,
     "lo": 2,
-    "hi": 21
+    "hi": 22
    },
    {
     "a": "grok-voice-3.0",
     "b": "raon-speechchat-9b",
-    "diff": 12.9,
+    "diff": 13.3,
     "lo": 6,
-    "hi": 21
+    "hi": 22
    },
    {
     "a": "grok-voice-3.0",
     "b": "higgs-realtime",
-    "diff": 15.4,
-    "lo": 7,
-    "hi": 24
+    "diff": 15.7,
+    "lo": 8,
+    "hi": 25
    },
    {
     "a": "grok-voice-3.0",
     "b": "nova-2.5-sonic",
-    "diff": 18.0,
+    "diff": 17.9,
     "lo": 11,
     "hi": 26
    },
    {
     "a": "grok-voice-3.0",
     "b": "gemini-live-duplex-1",
-    "diff": 22.4,
-    "lo": 14,
-    "hi": 31
+    "diff": 23.7,
+    "lo": 16,
+    "hi": 33
    },
    {
     "a": "grok-voice-3.0",
     "b": "gemini-live-1",
-    "diff": 29.6,
+    "diff": 29.5,
     "lo": 20,
     "hi": 39
    },
    {
     "a": "grok-voice-3.0",
     "b": "gemini-4-live",
-    "diff": 30.1,
+    "diff": 30.0,
     "lo": 20,
     "hi": 40
    },
    {
     "a": "grok-voice-3.0",
     "b": "azure-realtime",
-    "diff": 35.4,
-    "lo": 27,
-    "hi": 45
+    "diff": 37.6,
+    "lo": 29,
+    "hi": 46
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "gpt-live-1.1",
-    "diff": 2.6,
+    "diff": 2.4,
     "lo": -7,
     "hi": 12
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "nemotron-glm-5.3-fast",
-    "diff": 4.2,
-    "lo": -7,
+    "diff": 3.5,
+    "lo": -8,
     "hi": 15
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "raon-speechchat-9b",
-    "diff": 5.4,
-    "lo": -4,
+    "diff": 4.8,
+    "lo": -6,
     "hi": 15
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "higgs-realtime",
-    "diff": 7.9,
-    "lo": -1,
-    "hi": 17
+    "diff": 7.2,
+    "lo": -2,
+    "hi": 16
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "nova-2.5-sonic",
-    "diff": 10.5,
-    "lo": 2,
-    "hi": 18
+    "diff": 9.4,
+    "lo": 1,
+    "hi": 17
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "gemini-live-duplex-1",
-    "diff": 14.9,
+    "diff": 15.1,
     "lo": 4,
     "hi": 25
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "gemini-live-1",
-    "diff": 22.0,
-    "lo": 11,
+    "diff": 21.0,
+    "lo": 10,
     "hi": 32
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "gemini-4-live",
-    "diff": 22.5,
-    "lo": 11,
+    "diff": 21.4,
+    "lo": 10,
     "hi": 33
    },
    {
     "a": "muse-realtime-voice-1.0",
     "b": "azure-realtime",
-    "diff": 27.8,
-    "lo": 17,
-    "hi": 38
+    "diff": 29.0,
+    "lo": 19,
+    "hi": 39
    },
    {
     "a": "gpt-live-1.1",
     "b": "nemotron-glm-5.3-fast",
-    "diff": 1.6,
+    "diff": 1.1,
     "lo": -10,
     "hi": 12
    },
    {
     "a": "gpt-live-1.1",
     "b": "raon-speechchat-9b",
-    "diff": 2.8,
-    "lo": -7,
-    "hi": 13
+    "diff": 2.4,
+    "lo": -8,
+    "hi": 14
    },
    {
     "a": "gpt-live-1.1",
     "b": "higgs-realtime",
-    "diff": 5.3,
+    "diff": 4.8,
     "lo": -2,
-    "hi": 13
+    "hi": 12
    },
    {
     "a": "gpt-live-1.1",
     "b": "nova-2.5-sonic",
-    "diff": 7.9,
-    "lo": 1,
+    "diff": 7.0,
+    "lo": 0,
     "hi": 14
    },
    {
     "a": "gpt-live-1.1",
     "b": "gemini-live-duplex-1",
-    "diff": 12.3,
+    "diff": 12.8,
     "lo": 6,
-    "hi": 19
+    "hi": 20
    },
    {
     "a": "gpt-live-1.1",
     "b": "gemini-live-1",
-    "diff": 19.5,
-    "lo": 10,
+    "diff": 18.6,
+    "lo": 9,
     "hi": 29
    },
    {
     "a": "gpt-live-1.1",
     "b": "gemini-4-live",
-    "diff": 19.9,
+    "diff": 19.1,
     "lo": 10,
-    "hi": 30
+    "hi": 29
    },
    {
     "a": "gpt-live-1.1",
     "b": "azure-realtime",
-    "diff": 25.2,
-    "lo": 14,
+    "diff": 26.7,
+    "lo": 16,
     "hi": 37
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "raon-speechchat-9b",
-    "diff": 1.3,
-    "lo": -10,
+    "diff": 1.4,
+    "lo": -11,
     "hi": 14
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "higgs-realtime",
     "diff": 3.7,
-    "lo": -7,
+    "lo": -8,
     "hi": 15
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "nova-2.5-sonic",
-    "diff": 6.3,
-    "lo": -3,
+    "diff": 5.9,
+    "lo": -4,
     "hi": 15
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "gemini-live-duplex-1",
-    "diff": 10.7,
+    "diff": 11.7,
     "lo": 1,
-    "hi": 22
+    "hi": 23
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "gemini-live-1",
-    "diff": 17.9,
-    "lo": 7,
+    "diff": 17.5,
+    "lo": 6,
     "hi": 30
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "gemini-4-live",
-    "diff": 18.4,
-    "lo": 7,
+    "diff": 18.0,
+    "lo": 6,
     "hi": 31
    },
    {
     "a": "nemotron-glm-5.3-fast",
     "b": "azure-realtime",
-    "diff": 23.7,
-    "lo": 13,
-    "hi": 35
+    "diff": 25.6,
+    "lo": 16,
+    "hi": 36
    },
    {
     "a": "raon-speechchat-9b",
     "b": "higgs-realtime",
-    "diff": 2.5,
+    "diff": 2.4,
     "lo": -9,
     "hi": 13
    },
    {
     "a": "raon-speechchat-9b",
     "b": "nova-2.5-sonic",
-    "diff": 5.1,
+    "diff": 4.6,
     "lo": -5,
-    "hi": 15
+    "hi": 14
    },
    {
     "a": "raon-speechchat-9b",
     "b": "gemini-live-duplex-1",
-    "diff": 9.5,
+    "diff": 10.3,
     "lo": 0,
-    "hi": 19
+    "hi": 20
    },
    {
     "a": "raon-speechchat-9b",
     "b": "gemini-live-1",
-    "diff": 16.6,
+    "diff": 16.2,
     "lo": 6,
     "hi": 27
    },
    {
     "a": "raon-speechchat-9b",
     "b": "gemini-4-live",
-    "diff": 17.1,
+    "diff": 16.6,
     "lo": 6,
     "hi": 28
    },
    {
     "a": "raon-speechchat-9b",
     "b": "azure-realtime",
-    "diff": 22.4,
-    "lo": 13,
-    "hi": 31
+    "diff": 24.2,
+    "lo": 15,
+    "hi": 33
    },
    {
     "a": "higgs-realtime",
     "b": "nova-2.5-sonic",
-    "diff": 2.6,
+    "diff": 2.2,
     "lo": -5,
-    "hi": 10
+    "hi": 9
    },
    {
     "a": "higgs-realtime",
     "b": "gemini-live-duplex-1",
-    "diff": 7.0,
+    "diff": 8.0,
     "lo": -2,
-    "hi": 16
+    "hi": 17
    },
    {
     "a": "higgs-realtime",
     "b": "gemini-live-1",
-    "diff": 14.2,
+    "diff": 13.8,
+    "lo": 5,
+    "hi": 23
+   },
+   {
+    "a": "higgs-realtime",
+    "b": "gemini-4-live",
+    "diff": 14.3,
     "lo": 5,
     "hi": 24
    },
    {
     "a": "higgs-realtime",
-    "b": "gemini-4-live",
-    "diff": 14.6,
-    "lo": 6,
-    "hi": 24
-   },
-   {
-    "a": "higgs-realtime",
     "b": "azure-realtime",
-    "diff": 20.0,
-    "lo": 8,
-    "hi": 32
+    "diff": 21.9,
+    "lo": 11,
+    "hi": 33
    },
    {
     "a": "nova-2.5-sonic",
     "b": "gemini-live-duplex-1",
-    "diff": 4.4,
-    "lo": -3,
-    "hi": 12
+    "diff": 5.8,
+    "lo": -2,
+    "hi": 14
    },
    {
     "a": "nova-2.5-sonic",
@@ -2573,29 +3194,29 @@
    {
     "a": "nova-2.5-sonic",
     "b": "azure-realtime",
-    "diff": 17.4,
-    "lo": 7,
-    "hi": 28
+    "diff": 19.7,
+    "lo": 10,
+    "hi": 29
    },
    {
     "a": "gemini-live-duplex-1",
     "b": "gemini-live-1",
-    "diff": 7.1,
-    "lo": 0,
-    "hi": 15
+    "diff": 5.8,
+    "lo": -2,
+    "hi": 14
    },
    {
     "a": "gemini-live-duplex-1",
     "b": "gemini-4-live",
-    "diff": 7.6,
-    "lo": 1,
-    "hi": 15
+    "diff": 6.3,
+    "lo": -2,
+    "hi": 14
    },
    {
     "a": "gemini-live-duplex-1",
     "b": "azure-realtime",
-    "diff": 12.9,
-    "lo": 2,
+    "diff": 13.9,
+    "lo": 3,
     "hi": 24
    },
    {
@@ -2608,16 +3229,16 @@
    {
     "a": "gemini-live-1",
     "b": "azure-realtime",
-    "diff": 5.8,
-    "lo": -6,
-    "hi": 18
+    "diff": 8.1,
+    "lo": -3,
+    "hi": 20
    },
    {
     "a": "gemini-4-live",
     "b": "azure-realtime",
-    "diff": 5.3,
-    "lo": -7,
-    "hi": 18
+    "diff": 7.6,
+    "lo": -4,
+    "hi": 20
    }
   ]
  }

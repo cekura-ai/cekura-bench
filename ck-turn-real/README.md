@@ -63,13 +63,22 @@ Every sound a model hears is the real customer, from the call's own recording; n
 - A **turn end** answered *t* seconds after the customer stops earns 1 / (1 + e^((t − 1.5) / 0.2)): about 0.92 at
   1 s, 0.5 at 1.5 s, 0.08 at 2 s, and 0 for no reply. 9 in 10 of the real agents in these calls replied within 1.5 s.
 - A **pause** is waited unless the model starts speaking in it, or after the customer resumes up to the model's
-  median reply time (a reply decided in the pause that lands on the resumed customer is still a cut-in).
+  median reply time (a reply decided in the pause that lands on the resumed customer is still a cut-in), or is heard
+  talking in it for 0.1 s or more, a reply that started earlier included.
 - **Score** = 100 × (mean turn-end credit + share of pauses waited) / 2, with a 95% range from 2,000 resamples of
   whole calls (seed 7).
-- A **mm-hmm** passes if the model keeps talking; a **cut-in** passes if it stops, and stop time runs from the start
-  of the customer's audio to the end of the model's. These are shown beside the score, not in it.
+- A **mm-hmm** passes if the model keeps talking; a **cut-in** passes if it goes quiet within 1 s of the customer's
+  audio starting, and stop time runs from the start of the customer's audio to the end of the model's. These are
+  shown beside the score, not in it, with **replies over the customer**: replies that start while the customer is
+  talking, per minute of audio. They never answer a turn end.
 - The report also splits the same turn ends and pauses **by kind**: turn ends where the customer only says "yes" or
   "okay" (the words of a mm-hmm) and longer ones, pauses under 1.3 s and pauses of 1.3 s or longer.
+- Every report puts three **reference rows** beside the model, scored the same way on the same excerpts: never
+  speaking (50, since it waits through every pause), a silence timer that replies 1.3 s after the customer goes
+  quiet, and the real agents of these calls from their labelled speech. Turn ends were picked where the real agent
+  replied within 2 s, so the real agents are a ceiling.
+- An excerpt in which the customer's audio was sent more than 25 ms late is left out, as are the mm-hmms and cut-ins
+  near such a delay. A result that scores fewer than 80% of its listed or planned moments is marked indicative.
 
 **Latency is part of the score.** Reply and stop times are measured on the machine that streams the audio, so the
 network round trip to the provider is inside them. The turn-end credit falls steeply around 1.5 s: about 150 ms more
@@ -119,7 +128,7 @@ Keys are read from the environment or from a dotenv file given with `--env`; val
 
 A rerun lands within the published 95% range, not on the same number: models vary from run to run, cut-ins are timed
 to each model's live reply, and providers can change a model behind the same name. Caller audio is paced in real
-time, and a send more than 25 ms late drops the moments around it, so use a machine that is not short of CPU.
+time, and a send more than 25 ms late leaves moments out, so use a machine that is not short of CPU.
 
 ## Run a new model
 

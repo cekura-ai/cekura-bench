@@ -9,7 +9,7 @@ the customer's side of the line, and are judged on two things:
 Every moment comes from a real customer, labelled and reviewed by hand. [CK-Turn](../ck-turn/README.md) runs the
 same tests on scripted, synthesized calls; CK-Turn-Real uses its harness and adds real-call scoring on top.
 
-**Results:** [results/2026-12-22](results/2026-12-22/README.md), twelve models on both splits.
+**Results:** [results/2026-12-22](results/2026-12-22/README.md), ten models on both splits.
 
 ## Data
 
@@ -73,10 +73,8 @@ Every sound a model hears is the real customer, from the call's own recording; n
   talking, per minute of audio. They never answer a turn end.
 - The report also splits the same turn ends and pauses **by kind**: turn ends where the customer only says "yes" or
   "okay" (the words of a mm-hmm) and longer ones, pauses under 1.3 s and pauses of 1.3 s or longer.
-- Every report puts three **reference rows** beside the model, scored the same way on the same excerpts: never
-  speaking (50, since it waits through every pause), a silence timer that replies 1.3 s after the customer goes
-  quiet, and the real agents of these calls from their labelled speech. Turn ends were picked where the real agent
-  replied within 2 s, so the real agents are a ceiling.
+- Every report puts the **real agents** of these calls beside the model, scored the same way on the same excerpts
+  from their labelled speech. Turn ends were picked where the real agent replied within 2 s, so they are a ceiling.
 - An excerpt in which the customer's audio was sent more than 25 ms late is left out, as are the mm-hmms and cut-ins
   near such a delay. A result that scores fewer than 80% of its listed or planned moments is marked indicative.
 
@@ -119,12 +117,10 @@ Keys are read from the environment or from a dotenv file given with `--env`; val
 | `grok-voice-3.0` | `XAI_API_KEY` |
 | `muse-realtime-voice-1.0` | `META_API_KEY` |
 | `gpt-live-1.2`, `gpt-live-1.1` | `OPENAI_API_KEY` |
-| `nemotron-glm-5.3-fast` | `BASETEN_API_KEY`, and `NEMOTRON_BASETEN_URL`: your deployment of NVIDIA's voice agent (`wss://model-<id>.api.baseten.co/environments/production/websocket`) |
 | `higgs-realtime` | `BOSON_API_KEY` |
 | `nova-2.5-sonic` | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION` |
 | `gemini-live-duplex-1`, `gemini-live-1`, `gemini-4-live` | `GEMINI_API_KEY` (or `GEMINI_AUTHORIZATION`, `GOOGLE_API_KEY`) |
 | `azure-realtime` | `AZURE_VOICE_API_KEY`, `AZURE_VOICE_ENDPOINT` |
-| `raon-speechchat-9b` | `RAON_API_KEY`, and `RAON_URL`: a Raon-SpeechChat-9B server's websocket (`wss://<host>/ws/chat`, protocol of [Raon-SpeechChat-Demo](https://github.com/krafton-ai/Raon-SpeechChat-Demo)) |
 
 A rerun lands within the published 95% range, not on the same number: models vary from run to run, cut-ins are timed
 to each model's live reply, and providers can change a model behind the same name. Caller audio is paced in real

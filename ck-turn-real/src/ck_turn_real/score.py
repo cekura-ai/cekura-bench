@@ -26,8 +26,8 @@ on top, because the excerpts are cut from real calls:
 Score = 100 x (mean turn-end credit + share of pauses waited) / 2. Mm-hmms and cut-ins are reported beside it; a
 cut-in passes only if the model goes quiet within 1 s of the customer's audio starting.
 
-`references` scores three answers that need no model the same way: never speaking (50 by construction), a silence
-timer that replies 1.3 s after the customer goes quiet, and the call's real agent from its labelled speech.
+`real_agents` scores the calls' real agents the same way, from their labelled speech. Turn ends were picked where the
+real agent replied within 2 s, so they are a ceiling.
 
 The same moments are also reported by kind (`MOMENT_KINDS`): turn ends where the customer only says "yes" or "okay"
 (the words of a mm-hmm) and longer ones, and pauses shorter or longer than 1.3 s, which splits the 1 to 2 s pauses
@@ -57,7 +57,6 @@ HALF_CREDIT_S, CREDIT_WIDTH_S = 1.5, 0.2
 LONG_PAUSE_S = 1.3
 HEARD_DBFS, HEARD_GAP_S = -50.0, 0.2  # Track 2's speech level; gaps shorter than its 200 ms speech-free rule
 TALK_MIN_S = 0.1  # heard speech in a pause that fails it, so a reply's last frame is not a cut-in
-TIMER_S = 1.3  # a plain cascade: 0.8 s of silence, then 0.5 s to first audio
 LOW_COVERAGE = 0.8  # CK-Turn's line: below it a result is indicative
 ONE_WORD = "just okay/yeah"  # hard_moments.json's tag for a turn that is only "okay", "yes" or the like
 MOMENT_KINDS = {
@@ -293,31 +292,17 @@ def track1(run_dir: Path, eot_dir: Path) -> dict:
     }
 
 
-def references(eot_dir: Path, ids: list[str] | None = None) -> dict:
-    """The same scoring for three answers that need no model: never speaking; a silence timer that replies
-    `TIMER_S` after the customer goes quiet; and the call's real agent (its labelled speech, on a line with no
-    network delay). Turn ends were picked where the real agent replied within 2 s, so its row is a ceiling."""
+def real_agents(eot_dir: Path, ids: list[str] | None = None) -> dict:
+    """The same scoring for the calls' real agents (their labelled speech, on a line with no network delay). Turn
+    ends were picked where the real agent replied within 2 s, so their row is a ceiling."""
     listed_all, call_of = split_listing(eot_dir)
     ids = [c for c in (ids or call_of) if c in listed_all["turn_ends"]]
     dataset = subset(load_local_dataset(eot_dir), ids)
     convs = {cid: conversation(dataset, cid) for cid in ids}
-    tail = 3.0
-    silence = {cid: ([], []) for cid in ids}
-    timer = {}
-    for cid, conv in convs.items():
-        merged: list[list[float]] = []
-        for a, b in sorted(customer_speech(conv)):
-            if merged and a <= merged[-1][1]:
-                merged[-1][1] = max(merged[-1][1], b)
-            else:
-                merged.append([a, b])
-        nexts = [a for a, _b in merged[1:]] + [conv.duration_s + tail]
-        timer[cid] = ([b + TIMER_S for (_a, b), nxt in zip(merged, nexts) if nxt - b >= TIMER_S], None)
     agents = {cid: ([a for a, b, label, _text in conv.annotations[(2, "a")] if label != "Non-Speech Noise"],
                     [(a, b) for a, b, label, _text in conv.annotations[(2, "a")] if label != "Non-Speech Noise"])
               for cid, conv in convs.items()}
-    return {name: score_moments(convs, call_of, listed_all, replies, tail)
-            for name, replies in (("silence", silence), ("timer", timer), ("real_agents", agents))}
+    return score_moments(convs, call_of, listed_all, agents, 3.0)
 
 
 def track2(run_dir: Path) -> dict:
@@ -345,13 +330,12 @@ def pct(entry: dict | None) -> str:
 
 
 def render(report: dict) -> str:
-    t1, t2, refs = report["track1"], report["track2"], report["references"]
+    t1, t2, agents = report["track1"], report["track2"], report["real_agents"]
     s, reply, stop, over = t1["score"], t1["reply_ms"], t2["stop_ms"], t1["talk_over_per_min"]
     lines = [
         f"# CK-Turn-Real: {report['model']}", "",
         f"Score {s['value']:.1f} [{s['ci95']['lo']:.0f}–{s['ci95']['hi']:.0f}] over {t1['calls']} calls. On the same excerpts, "
-        f"never speaking scores {refs['silence']['score']['value']:.1f}, a {TIMER_S:g} s silence timer "
-        f"{refs['timer']['score']['value']:.1f} and the real agents {refs['real_agents']['score']['value']:.1f}.", "",
+        f"the real agents of these calls score {agents['score']['value']:.1f}.", "",
         "| | Result [95%] |", "|---|---|",
         f"| Turn-end credit (half at {HALF_CREDIT_S:g} s) | {pct(t1['turn_end_credit'])} |",
         f"| Turn ends replied (within 3 s) | {pct(t1['turn_ends_replied'])} |",
@@ -388,7 +372,6 @@ def render(report: dict) -> str:
 
 def report(track1_dir: Path, track2_dir: Path, split_dir: Path) -> dict:
     t1 = track1(track1_dir, split_dir / "eot")
-    refs = references(split_dir / "eot", t1["excerpt_ids"])
+    agents = real_agents(split_dir / "eot", t1["excerpt_ids"])
     return {"model": t1["model"], "track1": t1, "track2": track2(track2_dir),
-            "references": {name: {k: ref[k] for k in ("score", "turn_end_credit", "pauses_waited", "talk_over_per_min")}
-                           for name, ref in refs.items()}}
+            "real_agents": {k: agents[k] for k in ("score", "turn_end_credit", "pauses_waited", "talk_over_per_min")}}

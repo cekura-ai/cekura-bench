@@ -55,12 +55,9 @@ def main():
                 require(abs(mean - r[total]["value"]) < 1e-3, f"{name}: {part} kinds average to the total")
                 for v in parts:
                     require(v[part]["lo"] <= v[part]["value"] <= v[part]["hi"], f"{name}: a kind outside its range")
-        refs = facts["references"]
-        require(refs["silence"]["score"]["value"] == 50.0, f"{split}: never speaking scores 50")
-        for ref in refs.values():
-            require(ref["turnEndCredit"]["n"] == facts["turnEnds"] and ref["pausesWaited"]["n"] == facts["pauses"], f"{split} {ref['name']}: moments")
-            require(abs(ref["score"]["value"] - 50 * (ref["turnEndCredit"]["value"] + ref["pausesWaited"]["value"])) < 0.06, f"{split} {ref['name']}: score formula")
-        require(abs(refs["timer"]["turnEndCredit"]["value"] - credit(data["scoring"]["timerS"])) < 1e-4, f"{split}: timer credit")
+        agents = facts["realAgents"]
+        require(agents["turnEndCredit"]["n"] == facts["turnEnds"] and agents["pausesWaited"]["n"] == facts["pauses"], f"{split} real agents: moments")
+        require(abs(agents["score"]["value"] - 50 * (agents["turnEndCredit"]["value"] + agents["pausesWaited"]["value"])) < 0.06, f"{split} real agents: score formula")
         score = {m["id"]: m[split]["score"]["value"] for m in rows}
         pairs = data["pairedDifferences"][split]
         require(len(pairs) == len(rows) * (len(rows) - 1) // 2, f"{split}: one paired difference per pair")

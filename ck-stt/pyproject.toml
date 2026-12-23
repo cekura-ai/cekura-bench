@@ -15,6 +15,7 @@ dependencies = [
   "matplotlib==3.10.3",
   "datasets==4.8.5",
   "google-cloud-speech==2.40.0",
+  "azure-cognitiveservices-speech==1.52.0",
 ]
 
 [dependency-groups]

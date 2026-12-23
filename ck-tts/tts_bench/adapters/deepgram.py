@@ -27,7 +27,9 @@ class DeepgramSpeakAdapter(WebSocketAdapter):
     @property
     def url(self) -> str:  # type: ignore[override]
         # The voice *is* the model string on this API (aura-2-<name>-en).
-        return f"{self.base}?model={self.config.voice}&encoding=linear16&sample_rate={self.config.sample_rate}"
+        # mip_opt_out keeps the text and audio out of Deepgram's model training; it is opt-out per request.
+        return (f"{self.base}?model={self.config.voice}&encoding=linear16&sample_rate={self.config.sample_rate}"
+                "&mip_opt_out=true")
 
     def _headers(self) -> dict[str, str]:
         return {"Authorization": f"Token {self.api_key}"}

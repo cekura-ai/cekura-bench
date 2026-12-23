@@ -1,5 +1,6 @@
 {
  "schema_version": 1,
+ "version": "v1.0",
  "configuration": "ElevenLabs Agents",
  "collected_on": "2026-11-17",
  "snapshot_at": "2026-11-17T22:08:00.598824+00:00",

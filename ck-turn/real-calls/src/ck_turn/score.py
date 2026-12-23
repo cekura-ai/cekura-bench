@@ -1,4 +1,4 @@
-"""CK-Turn-Real scoring of one speech-to-speech run: when to speak (turn ends and pauses) and when to stop
+"""CK-Turn v2.0 scoring of one speech-to-speech run: when to speak (turn ends and pauses) and when to stop
 (mm-hmms and cut-ins).
 
 Every number comes from TurnBench's scorer (customer = speaker 1) or CK-Turn's Track 2 summary, with these rules
@@ -270,7 +270,7 @@ def track1(run_dir: Path, eot_dir: Path) -> dict:
     """When to speak: a `turn-taking-bench run --realtime` output directory against the split's `eot/`."""
     run = json.loads((run_dir / "run.json").read_text())
     if not run["model"]["name"].startswith("s2s:"):
-        raise ValueError(f"{run_dir}: CK-Turn-Real scores speech-to-speech runs")
+        raise ValueError(f"{run_dir}: CK-Turn v2.0 scores speech-to-speech runs")
     listed_all, call_of = split_listing(eot_dir)
     ok = [c["conversation_id"] for c in run["conversations"] if c.get("status") == "ok" and c["conversation_id"] in call_of]
     wanted = set(run.get("ids") or call_of) & set(call_of)  # a run of some calls only misses its own excerpts
@@ -333,7 +333,7 @@ def render(report: dict) -> str:
     t1, t2, agents = report["track1"], report["track2"], report["real_agents"]
     s, reply, stop, over = t1["score"], t1["reply_ms"], t2["stop_ms"], t1["talk_over_per_min"]
     lines = [
-        f"# CK-Turn-Real: {report['model']}", "",
+        f"# CK-Turn v2.0: {report['model']}", "",
         f"Score {s['value']:.1f} [{s['ci95']['lo']:.0f}–{s['ci95']['hi']:.0f}] over {t1['calls']} calls. On the same excerpts, "
         f"the real agents of these calls score {agents['score']['value']:.1f}.", "",
         "| | Result [95%] |", "|---|---|",

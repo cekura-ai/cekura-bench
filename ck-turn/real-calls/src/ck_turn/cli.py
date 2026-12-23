@@ -1,4 +1,4 @@
-"""ck-turn-real run | score | models"""
+"""ck-turn run | score | models"""
 
 from __future__ import annotations
 
@@ -6,11 +6,11 @@ import argparse
 import sys
 from pathlib import Path
 
-from ck_turn_real import run as runner
+from ck_turn import run as runner
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="ck-turn-real", description=__doc__)
+    parser = argparse.ArgumentParser(prog="ck-turn", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
     p = sub.add_parser("run", help="Run a model on the public split and score it (live provider sessions)")

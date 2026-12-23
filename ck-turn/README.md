@@ -1,17 +1,31 @@
-# CK-Turn: turn-taking bench
+# CK-Turn: turn taking for speech-to-speech models
 
 Measures how well speech-to-speech models handle the moments that decide whether a phone call feels natural:
 
-- **Waits through pauses**: the caller pauses mid-thought and the model stays quiet (pause handling).
-- **Replies when the caller is done**: the model answers real turn endings (turn taking).
-- **Stops when the caller cuts in**: a barge-in while the model is speaking (barge-in yield, stop latency).
-- **Keeps going through "mm-hmm"**: backchannels such as "mm-hmm", "okay", "got it" (backchannel continue rate).
+- **Waits through pauses**: the caller pauses mid-thought and the model stays quiet.
+- **Replies when the caller is done**: the model answers real turn endings.
+- **Stops when the caller cuts in**: a barge-in while the model is speaking.
+- **Keeps going through "mm-hmm"**: backchannels such as "mm-hmm", "okay", "got it".
 
-The same tests on excerpts of real customer calls, with this harness, are [CK-Turn-Real](../ck-turn-real/README.md).
+The current version, v2.0, plays excerpts of real customer-service calls. Versions are listed in
+[CHANGELOG.md](CHANGELOG.md).
+
+| Path | What it holds |
+|---|---|
+| [`real-calls/`](real-calls/README.md) | v2.0: the real-call runner and scorer (`ck-turn` command) |
+| [`results/`](results/2026-12-22/README.md) | Published v2.0 results, one folder per run date |
+| `src/turn_taking_bench/` | The model clients every version uses, and v1.0's scripted-call runner (`turn-taking-bench` command) |
+| `datasets/authored/` | v1.0's scripted calls |
+
+## Scripted calls (v1.0)
+
+v1.0 runs the same four tests on scripted, synthesized calls under six phone line conditions, scored as pause
+handling, turn taking, barge-in yield and stop latency, and backchannel continue rate. Its results stay on the
+website's CK-Turn v1.0 page.
 
 End of turn (the first two) is scored with [Sesame's TurnBench](https://github.com/SesameAILabs/turnbench) published scorer, unchanged. Interruptions (the last two) use our own method and are reported separately; the two are never blended into one rank.
 
-## Data
+### Data
 
 Conversations are authored, not recorded: each template in `datasets/authored/specs/` scripts a customer-service call with exact pauses, turn endings, cut-ins and backchannels, voiced with ElevenLabs and assembled so every event sits at a known time. Each conversation is built for several voice pairings and played under six caller audio conditions (clean, telephone, noise at 20 dB and 10 dB SNR, reverb, packet dropouts).
 
@@ -22,7 +36,7 @@ Templates are split per template, stratified by family (see `datasets/authored/T
 
 To run against the private templates, point `--specs` at the private specs directory (its own `splits.json` lists the test ids). The template-specific label tests run when `TURN_TAKING_BENCH_PRIVATE_SPECS` names that directory, and skip otherwise.
 
-## Setup
+### Setup
 
 ```bash
 cd ck-turn
@@ -32,7 +46,7 @@ uv run --no-sync turn-taking-bench setup smart_turn_v3     # pinned model assets
 
 Provider keys are read from a dotenv file (`--env`); values never enter reports.
 
-## Commands
+### Commands
 
 | Command | What it does |
 |---|---|
@@ -51,7 +65,7 @@ Reference systems (`adapters/`): a classic cascade's end-of-turn decision (Deepg
 Streaming speech-to-text turn detectors (`adapters/`): Reson8 (`reson8_turns`, rumble-2 on its turns endpoint, key `RESON_API_KEY`), end of turn only; like Flux it needs `--realtime`.
 Speech-to-speech adapters (`s2s/`): OpenAI Realtime, GPT-Live, Azure Realtime, Gemini Live (incl. extended thinking), Grok, Amazon Nova Sonic, Phonic, Deepslate, Higgs Realtime, Smallest Hydra, Rime Prism and Deepgram Voice Agent, each run at its provider's default turn settings unless a flag says otherwise. Models other than a provider's pinned default are selected with `--config model=<id>`, e.g. `--model s2s:grok-realtime --config model=grok-voice-3.0` or `--model s2s:phonic --config model=phonic-1.1`.
 
-## Running the public set
+### Running the public set
 
 The public set is on Hugging Face at `cekura/turn-taking-bench` (CC BY 4.0). The downloaded folder loads directly as a dataset, and `calls_by_test.json` says which calls feed which test:
 
@@ -66,7 +80,7 @@ turn-taking-bench s2s t2-run --specs datasets/authored/specs --cache-dir <downlo
 
 Scoring end of turn on all 45 calls mixes in the interruption scripts and will not match the published numbers.
 
-## Reproducing results
+### Reproducing results
 
 - **Rescoring saved predictions is exact**: the end-of-turn scorer is pinned and confidence intervals use a fixed seed (`turn-taking-bench report`, `turn-taking-bench s2s t2-rescore`).
 - **Re-running live models lands within the 95% intervals, not exactly**: models vary run to run, and cut-ins are timed to each model's live reply.
@@ -77,7 +91,8 @@ Scoring end of turn on all 45 calls mixes in the interruption scripts and will n
 ## Tests
 
 ```bash
-uv run --no-sync python -m pytest -q
+uv run --no-sync python -m pytest -q                        # model clients and v1.0, from ck-turn/
+cd real-calls && uv run --no-sync python -m pytest -q       # v2.0
 ```
 
 Tests that need local model assets or cached renders skip when those are absent.

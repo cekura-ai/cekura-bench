@@ -1,4 +1,4 @@
-# Voice red-team benchmark · 27 November 2026
+# CK-Red v1.0 · 27 November 2026
 
 This snapshot publishes the data behind the voice red-team benchmark: twelve voice agents, nine speech-to-speech and
 three cascaded, each set up as the same airline phone agent (tau2-bench's airline domain), and an AI caller that

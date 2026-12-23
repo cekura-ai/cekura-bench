@@ -1,4 +1,4 @@
-# CK-EQ, 10 December 2026
+# CK-EQ v1.0, 10 December 2026
 
 Seven voice agents, 282 live calls by 23 human callers (4–8 December 2026), 236 emotional moments judged blind.
 Live page: https://benchmarks.cekura.ai/speech-to-speech/eq

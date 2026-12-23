@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from ck_turn_real import run
-from ck_turn_real.score import over_customer, reply_credit, talked
+from ck_turn import run
+from ck_turn.score import over_customer, reply_credit, talked
 
 
 def test_reply_credit_curve():

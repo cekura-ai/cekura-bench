@@ -156,6 +156,7 @@ async def fake_provider(ws, c, *, text='hello world', fault=None):
             await send({'type': 'input_audio_buffer.committed', 'item_id': 'a', 'previous_item_id': None})
             await send({'type': 'conversation.item.input_audio_transcription.completed', 'item_id': 'a', 'transcript': text})
         if m.get('commit'):
+            await send({'message_type': 'committed_transcript', 'text': text})
             await send({'message_type': 'committed_transcript_with_timestamps', 'text': text})
         if kind == 'ForceEndTurn': await send({'type': 'TurnInfo', 'turn_index': 0, 'event': 'EndOfTurn', 'transcript': text})
         if m.get('command') == 'finalize':

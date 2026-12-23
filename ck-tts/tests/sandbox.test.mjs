@@ -1,10 +1,11 @@
 // The launcher's local decisions: grouping by account, names, and reading keys. No remote calls.
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { campaignArgs, dotenv, groups, sandboxName } from '../scripts/sandbox.mjs';
+import { REMOTE, campaignArgs, dotenv, groups, sandboxName } from '../scripts/sandbox.mjs';
 
 const entries = [
   { provider: 'elevenlabs', model: 'flash', credential: 'ELEVENLABS_API_KEY', host: 'api.elevenlabs.io' },
@@ -21,6 +22,11 @@ test('two protocols on one key share a sandbox and run in sequence', () => {
 
 test('a provider filter keeps only its models', () => {
   assert.deepEqual(groups(entries, ['elevenlabs-dialogue'])[0].models, [{ provider: 'elevenlabs-dialogue', model: 'v3' }]);
+});
+
+test('the sandbox works in the folder this project has in the repository', () => {
+  const folder = execFileSync('git', ['rev-parse', '--show-prefix'], { cwd: join(import.meta.dirname, '..'), encoding: 'utf8' }).trim();
+  assert.equal(`${REMOTE}/`, `/vercel/sandbox/${folder}`);
 });
 
 test('sandbox names are stable and safe', () => {

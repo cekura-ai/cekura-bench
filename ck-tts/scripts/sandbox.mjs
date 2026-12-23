@@ -25,7 +25,7 @@ import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createReadStream, readFileSync, statfsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 
@@ -34,7 +34,9 @@ import { parseArgs } from 'node:util';
 const SNAPSHOT_RETENTION = { count: 1, expiration: 5 * 24 * 3600 * 1000 };
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const REMOTE = '/vercel/sandbox/tts-bench';
+// The sandbox clones the whole repository, so this project sits there under the same folder name as here.
+const FOLDER = basename(HERE);
+export const REMOTE = `/vercel/sandbox/${FOLDER}`;
 const REMOTE_STORE = '/vercel/sandbox/runs';
 const REMOTE_OUT = '/vercel/sandbox/out';
 const PY = join(HERE, '.venv/bin/python');
@@ -48,7 +50,7 @@ function git(...args) {
 
 export function cleanPushedCommit() {
   const commit = git('rev-parse', 'HEAD');
-  if (git('status', '--porcelain', '--', '.')) throw new Error('tts-bench has uncommitted changes; a campaign runs on a commit');
+  if (git('status', '--porcelain', '--', '.')) throw new Error(`${FOLDER} has uncommitted changes; a campaign runs on a commit`);
   if (!git('branch', '-r', '--contains', commit)) throw new Error('HEAD is not pushed; the sandbox clones it from the remote');
   return commit;
 }

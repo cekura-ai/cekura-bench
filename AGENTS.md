@@ -25,7 +25,8 @@ The indexes (CK-STS-Index, CK-TTS-Index) and CK-TTS Arena are built on the websi
 2. Set `"version"` in every `results.json` scored under the new version, and in the heading of its results README.
 3. Update the website with the same change: the version in `lib/bench-versions.ts` of cekura-benchmarks-website, and a changelog entry there that names the benchmark and the new version.
 4. Update the version in the `README.md` table.
-5. After the PR merges, tag the merge commit on `main` as `<folder>-vX.Y` (for example `ck-turn-v2.1`) and push the tag.
+
+CI runs `python3 bin/versions.py check` on every PR: it fails when a folder's newest `CHANGELOG.md` entry, its newest dated `results.json` and the `README.md` table disagree. Run it before you push. Once the PR merges, CI tags the commit that added the entry as `<folder>-vX.Y` (for example `ck-turn-v2.1`).
 
 ## When you add a model
 

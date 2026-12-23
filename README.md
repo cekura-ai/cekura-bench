@@ -27,7 +27,7 @@ Each benchmark has a version, shown next to its name on the website and listed i
 - **Minor (v1.0 to v1.1):** any change that moves scores on the same data, whether a method change or a fix. Every model is rescored, and the changelog entry says how far scores moved.
 - **No new version:** a new model, new provider code, a rerun, a documentation edit, or a fix that moves no score.
 
-Every published `results.json` names the version it was scored on. Each version is tagged in git as `<folder>-vX.Y`
+Every published `results.json` names the version it was scored on. Each version is tagged in git as `<folder>-vX.Y` when it reaches `main`
 (for example `ck-turn-v2.0`), so the code behind any published score can be checked out.
 
 ## Choose a benchmark

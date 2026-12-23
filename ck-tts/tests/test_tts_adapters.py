@@ -17,6 +17,7 @@ from tts_bench import corpus
 from tts_bench.adapters import heygen
 from tts_bench.adapters.base import AdapterError, TTSConfig, is_refusal
 from tts_bench.adapters.boson_live import ACCOUNT_REFUSALS, BosonLiveAdapter
+from tts_bench.adapters.deepgram import DeepgramSpeakAdapter
 from tts_bench.adapters.deepgram_flux import DeepgramFluxAdapter
 from tts_bench.adapters.elevenlabs_dialogue import ElevenLabsDialogueAdapter
 from tts_bench.adapters.elevenlabs_dialogue_multi import ElevenLabsDialogueMultiAdapter
@@ -64,6 +65,11 @@ class TestDeepgramFlux:
     def test_the_url_is_v2(self):
         flux, _ = adapter(DeepgramFluxAdapter, "flux-haley-en", "flux-haley-en")
         assert flux.url.startswith("wss://api.deepgram.com/v2/speak?model=flux-haley-en")
+
+    @pytest.mark.parametrize("kind", [DeepgramSpeakAdapter, DeepgramFluxAdapter])
+    def test_deepgram_voices_opt_out_of_model_training(self, kind):
+        voice, _ = adapter(kind, "voice-en", "voice-en")
+        assert "mip_opt_out=true" in voice.url.split("?", 1)[1].split("&")
 
 
 class TestElevenLabsDialogue:

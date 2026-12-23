@@ -1,11 +1,15 @@
 """Round-trip scoring: either rendering of the text is correct, identifiers compare by their parts, digits are checked apart."""
 
 from dataclasses import asdict
+from unittest.mock import AsyncMock, MagicMock
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
 from tts_bench import corpus
-from tts_bench.score import _with_current_readings, hard_part_verdicts, name_positions, score_spans, score_transcript, word_verdict
+from tts_bench.score import (
+    DeepgramInstrument, _with_current_readings, hard_part_verdicts, name_positions, score_spans, score_transcript, word_verdict,
+)
 
 
 def test_written_and_spoken_renderings_both_score_clean():
@@ -209,3 +213,13 @@ def test_an_ordinary_word_in_a_name_sentence_still_goes_to_the_majority():
 def test_name_positions_follow_the_normaliser():
     assert sorted(_names("names.siobhan")) == [0, 1, 2]      # siobhan o'brien -> siobhan 0 brien
     assert sorted(_names("names.place")) == [4, 7]
+
+
+async def test_deepgram_transcription_opts_out_of_model_training(tmp_path):
+    clip = tmp_path / "clip.wav"
+    clip.write_bytes(b"")
+    response = MagicMock(status=200, json=AsyncMock(return_value={"results": {"channels": [{"alternatives": [{"transcript": "hello"}]}]}}))
+    session = MagicMock()
+    session.post.return_value.__aenter__.return_value = response
+    assert await DeepgramInstrument("key").transcribe(session, clip) == "hello"
+    assert parse_qs(urlsplit(session.post.call_args.args[0]).query)["mip_opt_out"] == ["true"]

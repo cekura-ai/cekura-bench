@@ -360,7 +360,8 @@ class DeepgramInstrument(Instrument):
     model = "nova-3"
 
     async def transcribe(self, session: aiohttp.ClientSession, wav_path: Path) -> str:
-        url = f"https://api.deepgram.com/v1/listen?model={self.model}&language=en&smart_format=false&punctuate=false"
+        # mip_opt_out keeps the audio out of Deepgram's model training; it is opt-out per request.
+        url = f"https://api.deepgram.com/v1/listen?model={self.model}&language=en&smart_format=false&punctuate=false&mip_opt_out=true"
         content_type = "audio/flac" if wav_path.suffix == ".flac" else "audio/wav"
         async with session.post(url, data=wav_path.read_bytes(),
                                 headers={"Authorization": f"Token {self.api_key}", "Content-Type": content_type}) as response:

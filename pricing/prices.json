@@ -206,6 +206,24 @@
       "source": null,
       "components": []
     },
+    "qwen-live": {
+      "read_on": "2026-12-21",
+      "verified": true,
+      "source": "https://www.alibabacloud.com/help/en/model-studio/qwen-audio-3-1-live (Singapore: $0.000710 per session second)",
+      "components": [
+        {
+          "name": "qwen-audio-4.0-realtime-preview",
+          "basis": "per_minute",
+          "measure": "live_audio_seconds",
+          "rates": {
+            "minute": 0.0426
+          }
+        }
+      ],
+      "unmetered": [
+        "qwen4-max backend tokens ($1.50 input, $4.50 output per million)"
+      ]
+    },
     "phonic": {
       "read_on": "2026-10-22",
       "verified": true,

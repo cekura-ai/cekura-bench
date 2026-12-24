@@ -3,10 +3,8 @@
 The agent bench agent under test: one realtime speech-to-speech model doing real work
 on a real phone call, with tools, a system prompt and a task to finish.
 
-The service bench measures a provider's realtime service on its own, over a direct
-websocket. This is the other half. The two are never ranked against each other —
-"the model is fast" and "the deployment is fast" are different claims, and one
-number that mixes them answers neither.
+It measures the whole configuration (framework, transport and provider), not the model alone:
+"the model is fast" and "the deployment is fast" are different claims.
 
 ## What is being measured
 
@@ -46,7 +44,7 @@ laptop work unchanged and lets a deployment carry a default:
 | `qwen_workspace_id` | **required for `qwen-realtime`** | names the Alibaba workspace whose endpoint answers |
 | `deepslate_tts` | `elevenlabs` | `deepslate` only: what voices Opal's replies; also `hosted`, which needs `s2s_voice` set to a Deepslate voice (catalog or cloned) |
 | `cascade_tts_voice` | fixed voice id | cascade rows only |
-| `agent_dir` | **required** | a directory under `agent-definitions/`; no default on purpose |
+| `agent_dir` | **required** | a definition directory under `agent-definitions/` (for example `appointments`, found in `agent-definitions/ck-synthetic-task/`); no default on purpose |
 | `cekura_mode` | `track` | `observe` also uploads audio and starts evaluation |
 
 Only those keys are read from a session. The platform flattens a scenario's own
@@ -226,6 +224,11 @@ it; its module docstring covers the protocol, and why the row's text model runs 
 our own OpenAI account.
 
 ### Qwen
+
+The `qwen-live` row runs Qwen-Audio-3.1-Live through `qwen_live.py`: a
+full-duplex voice model (`qwen-audio-4.0-realtime-preview`) that can delegate to
+a background model (`qwen4-max`). The row uses the Singapore endpoint and takes the
+same `DASHSCOPE_API_KEY` and `QWEN_WORKSPACE_ID` as `qwen-realtime`.
 
 `qwen_realtime.py` speaks Qwen's protocol directly. It is not a
 subclass of the OpenAI Realtime service: Qwen follows the earlier shape of that
@@ -463,8 +466,8 @@ is also what installs the tools on the session.
 
 ## Tools
 
-Answered from the published contract in `agent-definitions/<agent_dir>/`, served
-by `mock_tools/`, which is shared with the service bench rather than reimplemented here. Two
+Answered from the published contract in `agent-definitions/<code>/<agent_dir>/`, served
+by `mock_tools/`, which is shared across the benchmarks rather than reimplemented here. Two
 implementations of one contract would drift, and a difference between lanes could
 then be our two servers disagreeing rather than anything about the agents.
 

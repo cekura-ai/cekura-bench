@@ -32,6 +32,7 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'soniox-stt-rt-v5',
     'smallest-pulse',
     'sarvam-saaras-v3-realtime',
+    'sarvam-saaras-v4-fast',
     'inworld-stt-1',
     'zoom-scribe-live',
     'zoom-scribe-pro-live',
@@ -59,6 +60,14 @@ def model_config(name):
     if name not in MODELS:
         raise ValueError(f'Unknown model {name!r}; available: {", ".join(MODELS)}')
     return MODELS[name]
+
+
+def compute_region(configs):
+    """The Vercel region that runs these models: next to the provider's servers, iad1 unless a config says otherwise."""
+    regions = {c.get('compute_region', 'iad1') for c in configs.values()}
+    if len(regions) != 1:
+        raise ValueError('Models measured from different regions need separate plans')
+    return regions.pop()
 
 
 def dataset_root(definition):

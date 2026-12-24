@@ -74,7 +74,7 @@ A provider may require additional account access for a particular model.
 | AssemblyAI | Universal 3.5 Pro, Universal 3.6 Pro, STT 3.7 Realtime Agent | `ASSEMBLYAI_API_KEY` |
 | Soniox | STT RT v5 | `SONIOX_API_KEY` |
 | Smallest AI | Pulse | `SMALLEST_API_KEY` |
-| Sarvam | Saaras v3 Realtime | `SARVAM_API_KEY` |
+| Sarvam | Saaras v3 Realtime, Saaras v4 (fast partials, word-for-word finals; run from Vercel bom1) | `SARVAM_API_KEY` |
 | Inworld | STT-1 | `INWORLD_API_KEY` |
 | Gradium | Default | `GRADIUM_API_KEY` |
 | Reson8 | rumble-2 (US/global endpoint) | `RESON_API_KEY` |

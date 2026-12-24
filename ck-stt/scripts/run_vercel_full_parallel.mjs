@@ -5,7 +5,7 @@ import {promisify} from 'node:util';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
-import {digestFile,upload,dispatchOnce, SNAPSHOT_RETENTION} from './vercel_models.mjs';
+import {baseReceipt,computeRegion,digestFile,upload,dispatchOnce, SNAPSHOT_RETENTION} from './vercel_models.mjs';
 import {waitForCompletion} from './vercel_command_wait.mjs';
 import {workerPolicy} from './run_vercel_turns.mjs';
 
@@ -119,8 +119,8 @@ export async function main(argv=process.argv.slice(2)){
   if(runtime&&runtime.parent_plan_sha256!==identity.plan_sha256)throw new Error('Runtime belongs to another plan');
   plan.private_variants=runtime?.private_variants||{};
   if(await digestFile(join(root,'plan.json'))!==identity.plan_sha256||await digestFile(join(root,'input.tar.gz'))!==identity.bundle_sha256)throw new Error('Frozen input changed');
-  const accountPlan=JSON.parse(await readFile('config/vercel-models.json','utf8'));
-  const base=JSON.parse(await readFile('reports/vercel-models/preparation.json','utf8'));
+  const region=computeRegion(plan),accountPlan=JSON.parse(await readFile('config/vercel-models.json','utf8'));
+  const base=JSON.parse(await readFile(baseReceipt(region),'utf8'));
   if(base.status!=='ready'||base.teamId!==accountPlan.teamId||base.projectId!==accountPlan.projectId)throw new Error('Baseline account mismatch');
   const sdk=process.env.VERCEL_SANDBOX_SDK_DIR;if(!sdk)throw new Error('VERCEL_SANDBOX_SDK_DIR required');
   const {Sandbox}=await import(pathToFileURL(join(sdk,'dist/index.js')));
@@ -163,7 +163,7 @@ export async function main(argv=process.argv.slice(2)){
     if(w.stage==='new'){
       w.stage='creating';await save();
       const sb=await Sandbox.create({...await account(),name:w.name,source:{type:'snapshot',snapshotId},
-        region:'iad1',resources:{vcpus:2},timeout:86400000,persistent:true,keepLastSnapshots:SNAPSHOT_RETENTION,ports:[],env:{},networkPolicy});
+        region,resources:{vcpus:2},timeout:86400000,persistent:true,keepLastSnapshots:SNAPSHOT_RETENTION,ports:[],env:{},networkPolicy});
       w.stage='created';w.sessionId=sb.currentSession().sessionId;await save();return sb;
     }
     let sb=await get(w.name);
@@ -296,7 +296,7 @@ print('Full inputs and adapters verified; no provider calls')`;
           }
           const policy=workerPolicy(plan.configs[model]);
           let sb=await ensureCreate(w,prep.snapshotId,policy);
-          if(sb.region!=='iad1'||sb.vcpus!==2||sb.memory!==4096)throw new Error('Worker resource mismatch');
+          if(sb.region!==region||sb.vcpus!==2||sb.memory!==4096)throw new Error('Worker resource mismatch');
           if(b.status==='assigned'){
             await sb.update({networkPolicy:policy});
             if(runtimeHash&&amendUndispatched(b,w.command,runtimeHash)){m.active[w.id]=b.assignment;await save();}

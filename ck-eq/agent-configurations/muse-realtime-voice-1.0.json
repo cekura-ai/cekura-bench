@@ -1,0 +1,24 @@
+{
+  "agent": "Muse Realtime Voice 1.0",
+  "architecture": "speech-to-speech",
+  "runs_on": "Pipecat harness (reference-agents/pipecat-s2s) on Pipecat Cloud, us-west, at commit 562b035 with cekura[pipecat] 1.6.10, with a provider module for Meta's realtime voice API",
+  "s2s_provider": "meta-realtime",
+  "model": "muse-realtime-voice-1.0",
+  "backend_model": "muse-ember-1.0",
+  "voice": "jade (the service default)",
+  "reasoning": "backend reasoning max",
+  "turn_detection": "the service's own",
+  "audio": "24 kHz in, 24 kHz out",
+  "transport": "the caller joins the agent's Daily room",
+  "instructions": "agent-definitions/<agent>/system-prompt.txt, a blank line, then SHARED_RULES from reference-agents/pipecat-s2s/bot.py, word for word",
+  "greeting": "agent-definitions/<agent>/first-message.txt",
+  "tools": "agent-definitions/<agent>/tool-definitions.json, answered from mock-tools.json; plus end_call",
+  "call_end": "the agent's own end_call, or the caller hanging up; the harness never hangs up on the agent's behalf",
+  "agents": [
+    "northfield-bank",
+    "riverside-medical",
+    "brightline-sales",
+    "ava-assistant-inbound"
+  ],
+  "backend_note": "the voice model hands tool work to the backend, which gets the same instructions"
+}

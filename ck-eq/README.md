@@ -7,20 +7,21 @@ https://benchmarks.cekura.ai/speech-to-speech/eq/methodology
 
 | | |
 |---|---|
-| Agents | 7: five speech-to-speech models on the Pipecat reference agent, and two ElevenLabs Agents setups on ElevenLabs' platform ([agent-configurations](agent-configurations/README.md)) |
+| Agents | 12: ten speech-to-speech models on the Pipecat reference agent, and two ElevenLabs Agents setups on ElevenLabs' platform ([agent-configurations](agent-configurations/README.md)). Seven tested 4–8 December 2026, five added after tests on 19–21 December |
 | Agent under test | Four agents, one per use case, each with one prompt, records and mock tools, identical on every model ([agent-definitions](../agent-definitions/README.md)). Every prompt tells the agent to respond to the caller's emotion in its own words, never how to sound |
 | Scenarios | 20: four emotional scenarios and one routine control per use case. In three, the emotion is only in the caller's voice and the words stay plain |
-| Callers | 23 paid US English speakers acting each scenario from a script, live; two calls per scenario and model, by two different callers; 282 calls |
+| Callers | Paid US English speakers acting each scenario from a script, live; two calls per scenario and model, by two different callers. 23 callers and 282 calls for the first seven agents, 12 callers and 200 calls for the five added |
 | Annotation | One clip per call around its emotional moment, with a calm stretch of the same agent as its normal voice; blind to the model, in random order |
 | Scoring | Understanding × expressiveness per moment, all or nothing; agent score is the mean, with a 95% bootstrap interval |
 
 ## Contents
 
-- `agent-configurations/`: what each of the seven agents ran on.
+- `agent-configurations/`: what each of the twelve agents ran on.
 - `../agent-definitions/ck-eq/{northfield-bank,riverside-medical,brightline-sales,ava-assistant-inbound}/`: the four
   agents' prompts, greetings, tool definitions and mock tools.
-- `results/2026-12-10/`: the published figures, the per-moment annotations behind them, and `validate.py`,
-  which recomputes every figure.
+- `results/2026-12-24/`: the current figures for all twelve agents, the per-moment annotations behind them, and
+  `validate.py`, which recomputes every figure.
+- `results/2026-12-10/`: the first seven agents as published at launch.
 
 ## Measures
 

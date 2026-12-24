@@ -6,9 +6,10 @@ the customer's side of the line, and are judged on two things:
 - **When to speak**: reply when the customer has finished; stay quiet through a pause in the middle of a turn.
 - **When to stop**: keep talking through a customer's "mm-hmm"; stop when the customer cuts in.
 
-Every moment comes from a real customer, labelled and reviewed by hand. This is CK-Turn's current version, v2.0. It
-runs models through the clients in [`ck-turn/`](../README.md), which also holds v1.0 (the same tests on scripted,
-synthesized calls), and adds real-call scoring on top. Versions are listed in [CHANGELOG.md](../CHANGELOG.md).
+Every moment comes from a real customer. Labels come from an automated pipeline; on random samples, people hearing
+moments blind agreed with 108 of 109 labels, and every scored pause was checked by ear. This is CK-Turn's current
+version, v2.0. It runs models through the clients in [`ck-turn/`](../README.md), which also holds v1.0 (the same
+tests on scripted, synthesized calls), and adds real-call scoring on top. Versions are listed in [CHANGELOG.md](../CHANGELOG.md).
 
 **Results:** [results/2026-12-22](../results/2026-12-22/README.md), ten models on both splits.
 

@@ -1,0 +1,23 @@
+{
+  "agent": "Nova 2.5 Sonic",
+  "architecture": "speech-to-speech",
+  "runs_on": "Pipecat harness (reference-agents/pipecat-s2s) on Pipecat Cloud, us-west, at commit 562b035 with cekura[pipecat] 1.6.10",
+  "s2s_provider": "nova-sonic",
+  "model": "amazon.nova-2-5-sonic",
+  "region": "us-west-2",
+  "voice": "matthew",
+  "reasoning": "none offered",
+  "turn_detection": "the service's own, endpointing sensitivity MEDIUM",
+  "audio": "16 kHz in, 16 kHz out",
+  "transport": "the caller joins the agent's Daily room",
+  "instructions": "agent-definitions/<agent>/system-prompt.txt, a blank line, then SHARED_RULES from reference-agents/pipecat-s2s/bot.py, word for word",
+  "greeting": "agent-definitions/<agent>/first-message.txt",
+  "tools": "agent-definitions/<agent>/tool-definitions.json, answered from mock-tools.json; plus end_call",
+  "call_end": "the agent's own end_call, or the caller hanging up; the harness never hangs up on the agent's behalf",
+  "agents": [
+    "northfield-bank",
+    "riverside-medical",
+    "brightline-sales",
+    "ava-assistant-inbound"
+  ]
+}

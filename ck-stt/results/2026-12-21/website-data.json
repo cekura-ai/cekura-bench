@@ -1,0 +1,2059 @@
+{
+  "benchmark": {
+    "clips": 206,
+    "conversations": 4,
+    "failed": 65,
+    "firstAttempts": 6592,
+    "models": 32,
+    "pricesCheckedOn": "2026-11-21",
+    "privateRecordings": 8,
+    "privateTurns": 300,
+    "publicClips": 1000,
+    "recovered": 11,
+    "results": [
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "amazon-transcribe-turbo",
+        "model": "Amazon Transcribe Turbo",
+        "overallIncluded": 1007,
+        "overallPlanned": 1008,
+        "overallWer": 2.869708631115998,
+        "priceCheckedOn": "2026-11-28",
+        "priceNote": "No published price for Transcribe Turbo, which is in preview in US East (Ohio) only. Amazon\u2019s pricing page lists streaming transcription by region; its worked example uses $0.01 a minute in US East (N. Virginia).",
+        "priceSource": "https://aws.amazon.com/transcribe/pricing/",
+        "priceUsdPerHour": null,
+        "privateErrors": {
+          "deletions": 188,
+          "insertions": 79,
+          "referenceWords": 12561,
+          "substitutions": 171
+        },
+        "privateUsable": 8,
+        "privateWer": 3.4869835204203485,
+        "privateWerCi95": [
+          2.923,
+          4.036
+        ],
+        "publicErrors": {
+          "deletions": 176,
+          "insertions": 93,
+          "referenceWords": 23812,
+          "substitutions": 324
+        },
+        "publicUsable": 999,
+        "publicWer": 2.4903410045355283,
+        "publicWerCi95": [
+          2.223,
+          2.76
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 603,
+        "ttftN": 206,
+        "ttftP50": 676,
+        "turnWer": 2.822008513321772,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "assemblyai-stt-3-7-realtime-agent-min-latency",
+        "model": "AssemblyAI STT 3.7 Realtime Agent",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.4140393276941667,
+        "priceCheckedOn": "2026-11-21",
+        "priceNote": "Pay as you go, billed while the session is open.",
+        "priceSource": "https://www.assemblyai.com/pricing",
+        "priceUsdPerHour": 0.45,
+        "privateErrors": {
+          "deletions": 323,
+          "insertions": 30,
+          "referenceWords": 12561,
+          "substitutions": 126
+        },
+        "privateUsable": 8,
+        "privateWer": 3.8133906536103814,
+        "privateWerCi95": [
+          3.441,
+          4.302
+        ],
+        "publicErrors": {
+          "deletions": 111,
+          "insertions": 67,
+          "referenceWords": 23844,
+          "substitutions": 210
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.6272437510484818,
+        "publicWerCi95": [
+          1.423,
+          1.842
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 47,
+        "ttftN": 206,
+        "ttftP50": 493,
+        "turnWer": 3.421094119501813,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 1,
+        "id": "assemblyai-universal-3-5-pro-min-latency",
+        "model": "AssemblyAI Universal 3.5 Pro",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.721630231791717,
+        "priceNote": "AssemblyAI's standard real-time rate, billed while the session is open. AssemblyAI retires this model on Feb 1, 2027.",
+        "priceSource": "https://www.assemblyai.com/blog/universal-3-5-pro-realtime-vapi",
+        "priceUsdPerHour": 0.45,
+        "privateErrors": {
+          "deletions": 322,
+          "insertions": 68,
+          "referenceWords": 12561,
+          "substitutions": 141
+        },
+        "privateUsable": 8,
+        "privateWer": 4.227370432290423,
+        "privateWerCi95": [
+          3.573,
+          4.681
+        ],
+        "publicErrors": {
+          "deletions": 138,
+          "insertions": 78,
+          "referenceWords": 23844,
+          "substitutions": 229
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.8662976010736454,
+        "publicWerCi95": [
+          1.638,
+          2.105
+        ],
+        "referenceWords": 6342,
+        "ttfsN": 205,
+        "ttfsP50": 180,
+        "ttftN": 205,
+        "ttftP50": 489,
+        "turnWer": 3.7842951750236518,
+        "valid": 205,
+        "priceCheckedOn": "2026-11-23"
+      },
+      {
+        "attempted": 206,
+        "failed": 2,
+        "id": "assemblyai-universal-3-6-pro-min-latency",
+        "model": "AssemblyAI Universal 3.6 Pro",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.710644842359662,
+        "priceNote": "Pay as you go, billed while the session is open.",
+        "priceSource": "https://www.assemblyai.com/pricing",
+        "priceUsdPerHour": 0.45,
+        "privateErrors": {
+          "deletions": 363,
+          "insertions": 67,
+          "referenceWords": 12561,
+          "substitutions": 135
+        },
+        "privateUsable": 8,
+        "privateWer": 4.49804951835045,
+        "privateWerCi95": [
+          3.657,
+          5.342
+        ],
+        "publicErrors": {
+          "deletions": 118,
+          "insertions": 77,
+          "referenceWords": 23844,
+          "substitutions": 220
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.7404797852709277,
+        "publicWerCi95": [
+          1.531,
+          1.964
+        ],
+        "referenceWords": 6338,
+        "struggle": {
+          "examples": [
+            {
+              "audio": "/stt/clips/pipecat-ee49bba6-ad9f-6328-8d52-87700558bc9f.mp3",
+              "clipId": "pipecat-ee49bba6-ad9f-6328-8d52-87700558bc9f",
+              "heard": "I just received a suspicious text message that claims my bank account has been locked due to some suspicious activity. And it includes a strange link. But I mess it up.",
+              "kind": "Wrong words",
+              "others": [
+                {
+                  "correct": true,
+                  "id": "zoom-scribe-pro-v2-1-live"
+                },
+                {
+                  "correct": true,
+                  "id": "soniox-stt-rt-v5"
+                }
+              ],
+              "reference": [
+                {
+                  "text": "I just received a suspicious text message that claims my bank account has been locked due to some suspicious activity and it includes a strange link but "
+                },
+                {
+                  "heard": "I mess it up",
+                  "missed": true,
+                  "text": "I'm hesitant"
+                }
+              ],
+              "seconds": 12.2
+            },
+            {
+              "audio": "/stt/clips/pipecat-e531272b-cdf6-5862-9400-1f439f03af13.mp3",
+              "clipId": "pipecat-e531272b-cdf6-5862-9400-1f439f03af13",
+              "heard": "Please add organic Gala apples, 2% whole milk, and a loaf of sort of bread to my main shopping list.",
+              "kind": "Wrong words",
+              "others": [
+                {
+                  "correct": false,
+                  "heard": "gale",
+                  "id": "zoom-scribe-pro-v2-1-live"
+                },
+                {
+                  "correct": true,
+                  "id": "soniox-stt-rt-v5"
+                }
+              ],
+              "reference": [
+                {
+                  "text": "Please add organic "
+                },
+                {
+                  "heard": "Gala",
+                  "missed": true,
+                  "text": "kale"
+                },
+                {
+                  "text": ", apples, 2% whole milk, and a loaf of "
+                },
+                {
+                  "heard": "sort of",
+                  "missed": true,
+                  "text": "sourdough"
+                },
+                {
+                  "text": " bread to my main shopping list"
+                }
+              ],
+              "seconds": 10.1
+            }
+          ]
+        },
+        "ttfsN": 206,
+        "ttfsP50": 91,
+        "ttftN": 206,
+        "ttftP50": 485,
+        "turnWer": 4.023351214894288,
+        "valid": 204
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "cartesia-ink-2",
+        "model": "Cartesia Ink 2",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.6282544216192463,
+        "priceNote": "No per-hour rate: Ink 2 is paid in subscription credits, 3 per second of audio.",
+        "priceSource": "https://cartesia.ai/pricing",
+        "priceUsdPerHour": null,
+        "privateErrors": {
+          "deletions": 204,
+          "insertions": 51,
+          "referenceWords": 12561,
+          "substitutions": 133
+        },
+        "privateUsable": 8,
+        "privateWer": 3.0889260409203088,
+        "privateWerCi95": [
+          2.433,
+          3.837
+        ],
+        "publicErrors": {
+          "deletions": 103,
+          "insertions": 102,
+          "referenceWords": 23844,
+          "substitutions": 296
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.101157523905385,
+        "publicWerCi95": [
+          1.855,
+          2.361
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 198,
+        "ttfsP50": 123,
+        "ttftN": 198,
+        "ttftP50": 1511,
+        "turnWer": 2.3805770140312155,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 8,
+        "id": "deepgram-flux-en",
+        "model": "Deepgram Flux English",
+        "overallIncluded": 1007,
+        "overallPlanned": 1008,
+        "overallWer": 3.9987915739748976,
+        "priceNote": "Pay as you go, current promotional rate; regular $0.462/hr.",
+        "priceSource": "https://deepgram.com/pricing",
+        "priceUsdPerHour": 0.39,
+        "privateErrors": {
+          "deletions": 214,
+          "insertions": 100,
+          "referenceWords": 12561,
+          "substitutions": 211
+        },
+        "privateUsable": 8,
+        "privateWer": 4.179603534750418,
+        "privateWerCi95": [
+          3.076,
+          5.229
+        ],
+        "publicErrors": {
+          "deletions": 256,
+          "insertions": 106,
+          "referenceWords": 23843,
+          "substitutions": 555
+        },
+        "publicUsable": 999,
+        "publicWer": 3.845992534496498,
+        "publicWerCi95": [
+          3.481,
+          4.231
+        ],
+        "referenceWords": 6300,
+        "ttfsN": 199,
+        "ttfsP50": 108,
+        "ttftN": 199,
+        "ttftP50": 791,
+        "turnWer": 3.4444444444444446,
+        "valid": 198
+      },
+      {
+        "attempted": 206,
+        "failed": 8,
+        "id": "deepgram-flux-multilingual",
+        "model": "Deepgram Flux Multilingual",
+        "overallIncluded": 1007,
+        "overallPlanned": 1008,
+        "overallWer": 4.81160057124025,
+        "priceNote": "Pay as you go.",
+        "priceSource": "https://deepgram.com/pricing",
+        "priceUsdPerHour": 0.468,
+        "privateErrors": {
+          "deletions": 214,
+          "insertions": 113,
+          "referenceWords": 12561,
+          "substitutions": 242
+        },
+        "privateUsable": 8,
+        "privateWer": 4.5298941167104525,
+        "privateWerCi95": [
+          3.293,
+          5.689
+        ],
+        "publicErrors": {
+          "deletions": 248,
+          "insertions": 126,
+          "referenceWords": 23844,
+          "substitutions": 787
+        },
+        "publicUsable": 999,
+        "publicWer": 4.869149471565174,
+        "publicWerCi95": [
+          4.385,
+          5.363
+        ],
+        "referenceWords": 6316,
+        "ttfsN": 175,
+        "ttfsP50": 114,
+        "ttftN": 175,
+        "ttftP50": 793,
+        "turnWer": 3.720709309689677,
+        "valid": 198
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "deepgram-nova-3",
+        "model": "Deepgram Nova-3",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 3.7844666593430736,
+        "priceNote": "Pay as you go, current promotional rate; regular $0.462/hr.",
+        "priceSource": "https://deepgram.com/pricing",
+        "priceUsdPerHour": 0.288,
+        "privateErrors": {
+          "deletions": 289,
+          "insertions": 98,
+          "referenceWords": 12561,
+          "substitutions": 165
+        },
+        "privateUsable": 8,
+        "privateWer": 4.3945545736804394,
+        "privateWerCi95": [
+          3.416,
+          5.245
+        ],
+        "publicErrors": {
+          "deletions": 255,
+          "insertions": 131,
+          "referenceWords": 23844,
+          "substitutions": 428
+        },
+        "publicUsable": 1000,
+        "publicWer": 3.4138567354470726,
+        "publicWerCi95": [
+          3.116,
+          3.717
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 202,
+        "ttfsP50": 103,
+        "ttftN": 203,
+        "ttftP50": 1064,
+        "turnWer": 3.3265016553681224,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "fish-transcribe-stream-1",
+        "model": "Fish Audio Transcribe Stream 1",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.205680382354557,
+        "priceNote": "Fish Audio's published Realtime ASR rate, $0.36 per session hour, billed per second.",
+        "priceSource": "https://docs.fish.audio/developer-guide/models-pricing/pricing-and-rate-limits",
+        "priceUsdPerHour": 0.36,
+        "privateErrors": {
+          "deletions": 122,
+          "insertions": 86,
+          "referenceWords": 12555,
+          "substitutions": 141
+        },
+        "privateUsable": 8,
+        "privateWer": 2.779769016328156,
+        "privateWerCi95": [
+          2.051,
+          3.58
+        ],
+        "publicErrors": {
+          "deletions": 54,
+          "insertions": 151,
+          "referenceWords": 23844,
+          "substitutions": 239
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.8621036738802215,
+        "publicWerCi95": [
+          1.644,
+          2.086
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 123,
+        "ttftN": 206,
+        "ttftP50": 730,
+        "turnWer": 2.1913920857638343,
+        "valid": 206,
+        "priceCheckedOn": "2026-11-23"
+      },
+      {
+        "attempted": 206,
+        "failed": 1,
+        "id": "fish-transcribe-stream-2",
+        "measurementNote": "A pre-launch version, streamed on 1 Dec 2026 with primary-speaker mode: the model transcribes only the speaker it picks as the main one and leaves out background voices, without seeing the correct transcript. Run with the settings Fish recommends for benchmarks: manual turns ended at speech end, written text, no sound tags, an English language hint, speaker labels off and primary-speaker mode on. With background talkers this checkpoint scores 17.6% on TV and 13.2% on babble; its 30 Nov checkpoint, which wrote every voice it heard, scored 35.7% and 17.2%.",
+        "model": "Fish Audio Transcribe Stream 2",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.0245584155152048,
+        "priceCheckedOn": "2026-12-16",
+        "priceNote": "Fish Audio's launch price per session hour through 31 Dec 2026; $0.26 from 1 Jan 2027.",
+        "priceSource": "https://docs.fish.audio/developer-guide/models-pricing/pricing-and-rate-limits",
+        "priceUsdPerHour": 0.12,
+        "privateErrors": {
+          "deletions": 115,
+          "insertions": 49,
+          "referenceWords": 12552,
+          "substitutions": 140
+        },
+        "privateUsable": 8,
+        "privateWer": 2.421924792861695,
+        "privateWerCi95": [
+          1.707,
+          3.148
+        ],
+        "publicErrors": {
+          "deletions": 56,
+          "insertions": 127,
+          "referenceWords": 23844,
+          "substitutions": 239
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.7698372756248952,
+        "publicWerCi95": [
+          1.554,
+          1.999
+        ],
+        "referenceWords": 6342,
+        "speakerLabels": {
+          "runOn": "2026-11-30",
+          "conditions": [
+            {
+              "key": "tv",
+              "turns": 197,
+              "splitTurns": 65,
+              "asScored": 35.74,
+              "firstSpeaker": 26.13,
+              "bestSpeaker": 16.12,
+              "cpwer": 36.51
+            },
+            {
+              "key": "babble",
+              "turns": 198,
+              "splitTurns": 26,
+              "asScored": 17.24,
+              "firstSpeaker": 12.79,
+              "bestSpeaker": 10.29,
+              "cpwer": 17.77
+            }
+          ]
+        },
+        "ttfsN": 204,
+        "ttfsP50": 120,
+        "ttftN": 205,
+        "ttftP50": 401,
+        "turnWer": 1.7344686218858405,
+        "valid": 205
+      },
+      {
+        "attempted": 206,
+        "failed": 4,
+        "id": "gemini-transcribe-live-1",
+        "measurementNote": "Gemini Transcribe Live 1 stops transcribing a manual activity at 220 seconds of audio, so each 15-minute Ocular recording was streamed as consecutive sessions of 100 to 200 seconds, each cut in the middle of a pause, as Rime's recordings are; context resets at each cut. 4 of the 206 clean turns, all short backchannels such as \"Mm\" and \"Mm-hmm\", got no transcript: Gemini closed the turn and sent no text.",
+        "model": "Google Gemini Transcribe Live 1",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.0460287817203118,
+        "priceCheckedOn": "2026-12-10",
+        "priceNote": "Google's published Gemini API paid-tier estimate: $2.50 per million audio input tokens and $15.00 per million text output tokens, about $0.0064 per minute.",
+        "priceSource": "https://ai.google.dev/gemini-api/docs/models/gemini-transcribe-live-1",
+        "priceUsdPerHour": 0.38,
+        "privateErrors": {
+          "deletions": 204,
+          "insertions": 37,
+          "referenceWords": 12561,
+          "substitutions": 129
+        },
+        "privateUsable": 8,
+        "privateWer": 2.9456253483002945,
+        "privateWerCi95": [
+          2.212,
+          3.665
+        ],
+        "publicErrors": {
+          "deletions": 132,
+          "insertions": 59,
+          "referenceWords": 23844,
+          "substitutions": 173
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.5265894984063078,
+        "publicWerCi95": [
+          1.303,
+          1.776
+        ],
+        "referenceWords": 6342,
+        "ttfsN": 202,
+        "ttfsP50": 284,
+        "ttftN": 202,
+        "ttftP50": 985,
+        "turnWer": 2.727846105329549,
+        "valid": 202
+      },
+      {
+        "attempted": 206,
+        "failed": 2,
+        "id": "google-chirp-2",
+        "model": "Google Chirp 2",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 3.0072503570251565,
+        "priceNote": "V2 Standard rate for the first 500,000 minutes a month; Chirp is billed as a Standard model.",
+        "priceSource": "https://cloud.google.com/speech-to-text/pricing",
+        "priceUsdPerHour": 0.96,
+        "privateErrors": {
+          "deletions": 217,
+          "insertions": 67,
+          "referenceWords": 12561,
+          "substitutions": 193
+        },
+        "privateUsable": 8,
+        "privateWer": 3.79746835443038,
+        "privateWerCi95": [
+          2.929,
+          4.601
+        ],
+        "publicErrors": {
+          "deletions": 133,
+          "insertions": 107,
+          "referenceWords": 23844,
+          "substitutions": 363
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.528938097634625,
+        "publicWerCi95": [
+          2.244,
+          2.832
+        ],
+        "referenceWords": 6214,
+        "ttfsN": 205,
+        "ttfsObserved": true,
+        "ttfsP50": 568,
+        "ttftN": 205,
+        "ttftP50": 4497,
+        "turnWer": 3.2024460894753783,
+        "valid": 204
+      },
+      {
+        "attempted": 206,
+        "failed": 1,
+        "id": "google-chirp-3",
+        "model": "Google Chirp 3",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.757332747445897,
+        "priceNote": "V2 Standard rate for the first 500,000 minutes a month; Chirp is billed as a Standard model.",
+        "priceSource": "https://cloud.google.com/speech-to-text/pricing",
+        "priceUsdPerHour": 0.96,
+        "privateErrors": {
+          "deletions": 245,
+          "insertions": 75,
+          "referenceWords": 12561,
+          "substitutions": 206
+        },
+        "privateUsable": 8,
+        "privateWer": 4.187564684340419,
+        "privateWerCi95": [
+          2.968,
+          5.271
+        ],
+        "publicErrors": {
+          "deletions": 109,
+          "insertions": 83,
+          "referenceWords": 23844,
+          "substitutions": 273
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.9501761449421238,
+        "publicWerCi95": [
+          1.714,
+          2.201
+        ],
+        "referenceWords": 6338,
+        "ttfsN": 206,
+        "ttfsObserved": true,
+        "ttfsP50": 475,
+        "ttftN": 206,
+        "ttftP50": 4480,
+        "turnWer": 3.3922372988324394,
+        "valid": 205
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "gradium-default",
+        "measurementNote": "Gradium updates the model behind its default endpoint in place. WER, timings and ELO here all come from 933b5345@150, the model it has served since 10 Nov 2026.",
+        "model": "Gradium",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 3.833900911787323,
+        "priceNote": "No per-hour rate: speech-to-text is paid in plan credits, 3 per second of audio.",
+        "priceSource": "https://gradium.ai/pricing",
+        "priceUsdPerHour": null,
+        "privateErrors": {
+          "deletions": 262,
+          "insertions": 37,
+          "referenceWords": 12561,
+          "substitutions": 137
+        },
+        "privateUsable": 8,
+        "privateWer": 3.471061221240347,
+        "privateWerCi95": [
+          2.551,
+          4.366
+        ],
+        "publicErrors": {
+          "deletions": 218,
+          "insertions": 81,
+          "referenceWords": 23844,
+          "substitutions": 640
+        },
+        "publicUsable": 1000,
+        "publicWer": 3.938097634625063,
+        "publicWerCi95": [
+          3.559,
+          4.335
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 200,
+        "ttfsP50": 219,
+        "ttftN": 200,
+        "ttftP50": 1776,
+        "turnWer": 2.963897209522308,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "inworld-stt-1",
+        "model": "Inworld STT-1",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 5.437767768867406,
+        "priceCheckedOn": "2026-12-18",
+        "priceNote": "Same $0.10/hr rate on-demand and on paid plans.",
+        "priceSource": "https://inworld.ai/pricing",
+        "priceUsdPerHour": 0.10,
+        "privateErrors": {
+          "deletions": 195,
+          "insertions": 965,
+          "referenceWords": 12561,
+          "substitutions": 172
+        },
+        "privateUsable": 8,
+        "privateWer": 10.60425125388106,
+        "privateWerCi95": [
+          3.847,
+          22.759
+        ],
+        "publicErrors": {
+          "deletions": 115,
+          "insertions": 107,
+          "referenceWords": 23844,
+          "substitutions": 238
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.9292065089750041,
+        "publicWerCi95": [
+          1.699,
+          2.168
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 41,
+        "ttftN": 206,
+        "ttftP50": 1063,
+        "turnWer": 2.790477691943875,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "mistral-voxtral-realtime-3",
+        "measurementNote": "Run with Mistral's verbatim setting on: it is off by default and drops repeated words, stutters and false starts, and the references are word-for-word. Streamed to Mistral's US endpoint with its 480 ms streaming delay, the delay Mistral recommends for voice agents.",
+        "model": "Mistral Voxtral Mini Transcribe Realtime 3",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 3.537295397121828,
+        "priceCheckedOn": "2026-11-21",
+        "priceNote": "Mistral's published rate of $0.008 per minute of input audio, billed at 1.1x on the US regional endpoint the benchmark uses.",
+        "priceSource": "https://docs.mistral.ai/models/voxtral-mini-transcribe-realtime-3-0",
+        "priceUsdPerHour": 0.528,
+        "privateErrors": {
+          "deletions": 441,
+          "insertions": 43,
+          "referenceWords": 12561,
+          "substitutions": 131
+        },
+        "privateUsable": 8,
+        "privateWer": 4.89610699785049,
+        "privateWerCi95": [
+          4.221,
+          6.084
+        ],
+        "publicErrors": {
+          "deletions": 86,
+          "insertions": 169,
+          "referenceWords": 23844,
+          "substitutions": 402
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.7554101660795167,
+        "publicWerCi95": [
+          2.456,
+          3.063
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 349,
+        "ttftN": 206,
+        "ttftP50": 1346,
+        "turnWer": 2.270219139208576,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "murf-finch-global",
+        "model": "Murf Finch-Global",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 3.3258266505547622,
+        "priceCheckedOn": "2026-11-21",
+        "priceNote": "Murf's published Speech to Text rate of $0.12 per hour of audio, billed per second.",
+        "priceSource": "https://murf.ai/api/docs/speech-to-text/streaming.md",
+        "priceUsdPerHour": 0.12,
+        "privateErrors": {
+          "deletions": 178,
+          "insertions": 88,
+          "referenceWords": 12561,
+          "substitutions": 189
+        },
+        "privateUsable": 8,
+        "privateWer": 3.622323063450362,
+        "privateWerCi95": [
+          2.729,
+          4.491
+        ],
+        "publicErrors": {
+          "deletions": 145,
+          "insertions": 133,
+          "referenceWords": 23844,
+          "substitutions": 468
+        },
+        "publicUsable": 1000,
+        "publicWer": 3.128669686294246,
+        "publicWerCi95": [
+          2.802,
+          3.466
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 205,
+        "ttfsP50": 51,
+        "ttftN": 205,
+        "ttftP50": 1833,
+        "turnWer": 3.1215513164117925,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "nvidia-nemotron-3-5-transcribe",
+        "measurementNote": "Every request used the verbatim transcription prompt from NVIDIA's model card, with reasoning off, and each 15-minute Ocular recording went in as a single request.",
+        "model": "NVIDIA Nemotron 3.5 Transcribe",
+        "openWeights": "OpenMDW-1.1",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.2822146545095023,
+        "priceCheckedOn": "2026-11-23",
+        "priceNote": "DeepInfra's hosted rate, $2 per 1,000 minutes, for the model run offline: DeepInfra does not offer it as a streaming service. The scores come from a deployment hosted by NVIDIA, not DeepInfra's.",
+        "priceSource": "https://deepinfra.com/nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+        "priceUsdPerHour": 0.12,
+        "privateErrors": {
+          "deletions": 141,
+          "insertions": 108,
+          "referenceWords": 12561,
+          "substitutions": 132
+        },
+        "privateUsable": 8,
+        "privateWer": 3.0331979937903033,
+        "privateWerCi95": [
+          2.261,
+          3.785
+        ],
+        "publicErrors": {
+          "deletions": 111,
+          "insertions": 109,
+          "referenceWords": 23851,
+          "substitutions": 230
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.8867133453523963,
+        "publicWerCi95": [
+          1.627,
+          2.168
+        ],
+        "referenceWords": 6383,
+        "ttfsN": 0,
+        "ttfsP50": null,
+        "ttftN": 0,
+        "ttftP50": null,
+        "turnWer": 5.937646874510418,
+        "valid": 206,
+        "wholeFile": true
+      },
+      {
+        "attempted": 206,
+        "failed": 3,
+        "id": "openai-gpt-4o-mini-transcribe",
+        "model": "GPT-4o Mini Transcribe",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 3.7322860595408103,
+        "priceNote": "OpenAI's estimated cost per minute; billed per token.",
+        "priceSource": "https://developers.openai.com/api/docs/pricing",
+        "priceUsdPerHour": 0.18,
+        "privateErrors": {
+          "deletions": 304,
+          "insertions": 71,
+          "referenceWords": 12561,
+          "substitutions": 184
+        },
+        "privateUsable": 8,
+        "privateWer": 4.450282620810445,
+        "privateWerCi95": [
+          3.224,
+          5.55
+        ],
+        "publicErrors": {
+          "deletions": 164,
+          "insertions": 99,
+          "referenceWords": 23844,
+          "substitutions": 228
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.0592182519711457,
+        "publicWerCi95": [
+          1.785,
+          2.363
+        ],
+        "referenceWords": 6125,
+        "ttfsN": 206,
+        "ttfsP50": 630,
+        "ttftAtSpeechEnd": true,
+        "ttftN": 206,
+        "ttftP50": 10075,
+        "turnWer": 3.3469387755102042,
+        "valid": 203
+      },
+      {
+        "attempted": 206,
+        "failed": 4,
+        "id": "openai-gpt-4o-transcribe",
+        "model": "GPT-4o Transcribe",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 6.852136658244534,
+        "priceNote": "OpenAI's estimated cost per minute; billed per token.",
+        "priceSource": "https://developers.openai.com/api/docs/pricing",
+        "priceUsdPerHour": 0.36,
+        "privateErrors": {
+          "deletions": 1349,
+          "insertions": 62,
+          "referenceWords": 12561,
+          "substitutions": 153
+        },
+        "privateUsable": 8,
+        "privateWer": 12.451237958761245,
+        "privateWerCi95": [
+          7.234,
+          19.583
+        ],
+        "publicErrors": {
+          "deletions": 585,
+          "insertions": 45,
+          "referenceWords": 23844,
+          "substitutions": 223
+        },
+        "publicUsable": 1000,
+        "publicWer": 3.5774198959906056,
+        "publicWerCi95": [
+          3.077,
+          4.139
+        ],
+        "referenceWords": 6069,
+        "ttfsN": 206,
+        "ttfsP50": 652,
+        "ttftAtSpeechEnd": true,
+        "ttftN": 206,
+        "ttftP50": 10005,
+        "turnWer": 12.160158180919426,
+        "valid": 202
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "openai-gpt-realtime-whisper",
+        "model": "GPT Realtime Whisper",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.6282544216192463,
+        "priceNote": "OpenAI's estimated cost per minute for live transcription.",
+        "priceSource": "https://developers.openai.com/api/docs/pricing",
+        "priceUsdPerHour": 1.02,
+        "privateErrors": {
+          "deletions": 217,
+          "insertions": 67,
+          "referenceWords": 12561,
+          "substitutions": 159
+        },
+        "privateUsable": 8,
+        "privateWer": 3.5267892683703526,
+        "privateWerCi95": [
+          2.58,
+          4.509
+        ],
+        "publicErrors": {
+          "deletions": 122,
+          "insertions": 82,
+          "referenceWords": 23844,
+          "substitutions": 302
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.1221271598725044,
+        "publicWerCi95": [
+          1.873,
+          2.389
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 543,
+        "ttftN": 206,
+        "ttftP50": 1379,
+        "turnWer": 3.1215513164117925,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "polyai-dialog-owl-1-0",
+        "measurementNote": "Owl's partial text often stops partway through a turn, and never runs past about 30 s; the rest arrives with the final transcript.",
+        "model": "PolyAI Owl",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 1.9883554872020213,
+        "priceCheckedOn": "2026-11-22",
+        "priceNote": "PolyAI's price for Owl as of 22 Nov 2026; not on its public pricing page.",
+        "priceSource": null,
+        "priceUsdPerHour": 0.15,
+        "privateErrors": {
+          "deletions": 134,
+          "insertions": 50,
+          "referenceWords": 12561,
+          "substitutions": 143
+        },
+        "privateUsable": 8,
+        "privateWer": 2.60329591593026,
+        "privateWerCi95": [
+          1.883,
+          3.41
+        ],
+        "publicErrors": {
+          "deletions": 74,
+          "insertions": 99,
+          "referenceWords": 23844,
+          "substitutions": 214
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.623049823855058,
+        "publicWerCi95": [
+          1.41,
+          1.854
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 19,
+        "ttftN": 206,
+        "ttftP50": 1295,
+        "turnWer": 1.907614693362762,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "reson8-realtime",
+        "measurementNote": "Measured on Reson8's EU endpoint from our US East runners, so its timings include the extra network distance. Reson8 Rumble-2 runs on its US endpoint.",
+        "model": "Reson8 Resonant-1",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.3838295067560145,
+        "priceNote": "Reson8's price for Resonant-1 as of 28 Oct 2026; Reson8's public price list now shows only Rumble-2 and Rumble-2-Flash.",
+        "priceSource": null,
+        "priceUsdPerHour": 0.12,
+        "privateErrors": {
+          "deletions": 170,
+          "insertions": 58,
+          "referenceWords": 12561,
+          "substitutions": 140
+        },
+        "privateUsable": 8,
+        "privateWer": 2.929703049120293,
+        "privateWerCi95": [
+          2.286,
+          3.681
+        ],
+        "publicErrors": {
+          "deletions": 93,
+          "insertions": 112,
+          "referenceWords": 23844,
+          "substitutions": 283
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.046636470390874,
+        "publicWerCi95": [
+          1.805,
+          2.3
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 201,
+        "ttfsP50": 235,
+        "ttftN": 201,
+        "ttftP50": 2400,
+        "turnWer": 2.1913920857638343,
+        "valid": 206,
+        "priceCheckedOn": "2026-10-28"
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "rime-stt",
+        "model": "Rime",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.9330989783587826,
+        "priceNote": "Rime's published Flex rate of $0.002 per minute, in effect since Nov 20, 2026.",
+        "priceSource": "https://www.rime.ai/pricing",
+        "priceUsdPerHour": 0.12,
+        "privateErrors": {
+          "deletions": 134,
+          "insertions": 134,
+          "referenceWords": 12561,
+          "substitutions": 179
+        },
+        "privateUsable": 8,
+        "privateWer": 3.558633866730356,
+        "privateWerCi95": [
+          2.422,
+          4.694
+        ],
+        "publicErrors": {
+          "deletions": 91,
+          "insertions": 158,
+          "referenceWords": 23844,
+          "substitutions": 339
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.4660291897332662,
+        "publicWerCi95": [
+          2.205,
+          2.734
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 172,
+        "ttftN": 206,
+        "ttftP50": 2094,
+        "turnWer": 2.4121078354091123,
+        "valid": 206,
+        "priceCheckedOn": "2026-11-25"
+      },
+      {
+        "attempted": 206,
+        "failed": 1,
+        "id": "reson8-rumble-2",
+        "model": "Reson8 Rumble-2",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.054606383563149,
+        "priceNote": "Reson8's price as of 3 Dec 2026, the same as Resonant-1.",
+        "priceSource": null,
+        "priceUsdPerHour": 0.12,
+        "privateErrors": {
+          "deletions": 183,
+          "insertions": 43,
+          "referenceWords": 12555,
+          "substitutions": 119
+        },
+        "privateUsable": 8,
+        "privateWer": 2.7479091995221028,
+        "privateWerCi95": [
+          1.945,
+          3.612
+        ],
+        "publicErrors": {
+          "deletions": 89,
+          "insertions": 84,
+          "referenceWords": 23844,
+          "substitutions": 221
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.6524073142090254,
+        "publicWerCi95": [
+          1.441,
+          1.873
+        ],
+        "referenceWords": 6333,
+        "ttfsN": 205,
+        "ttfsP50": 18,
+        "ttftN": 205,
+        "ttftP50": 486,
+        "turnWer": 2.479077846202432,
+        "valid": 205,
+        "priceCheckedOn": "2026-12-03"
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "sarvam-saaras-v4-fast",
+        "measurementNote": "Measured from Mumbai, close to Sarvam's servers: its public endpoint runs in AWS Mumbai. Other models' timings were measured from US East. Run with language en-IN, the only English setting in Sarvam's API, and in verbatim mode, because the references are word for word. Partial text uses Sarvam's fast setting. With manual turns Sarvam closes a segment about every 18 seconds, sometimes mid-sentence, so long turns and the 15-minute Ocular recordings can lose a word at the cut.",
+        "model": "Sarvam Saaras v4",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.4579808854223884,
+        "priceCheckedOn": "2026-12-17",
+        "priceNote": "Sarvam's pay-as-you-go list price for realtime streaming, \u20b90.49 per minute excluding GST (\u20b929.40 per audio hour), at \u20b992.21 per US dollar (FBIL reference rate, 15 Dec 2026).",
+        "priceSource": "https://docs.sarvam.ai/api/getting-started/pricing",
+        "priceUsdPerHour": 0.32,
+        "privateErrors": {
+          "deletions": 205,
+          "insertions": 88,
+          "referenceWords": 12561,
+          "substitutions": 154
+        },
+        "privateUsable": 8,
+        "privateWer": 3.558633866730356,
+        "privateWerCi95": [
+          2.81,
+          4.575
+        ],
+        "publicErrors": {
+          "deletions": 107,
+          "insertions": 88,
+          "referenceWords": 23844,
+          "substitutions": 247
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.8537158194933736,
+        "publicWerCi95": [
+          1.623,
+          2.098
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 205,
+        "ttfsP50": 94,
+        "ttftN": 206,
+        "ttftP50": 941,
+        "turnWer": 2.5697619422985967,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "smallest-pulse",
+        "model": "Smallest Pulse",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 3.586729649566077,
+        "priceNote": "Pay as you go, published as about $0.004 a minute.",
+        "priceSource": "https://smallest.ai/pricing/models",
+        "priceUsdPerHour": 0.24,
+        "privateErrors": {
+          "deletions": 196,
+          "insertions": 61,
+          "referenceWords": 12561,
+          "substitutions": 177
+        },
+        "privateUsable": 8,
+        "privateWer": 3.4551389220603452,
+        "privateWerCi95": [
+          2.664,
+          4.224
+        ],
+        "publicErrors": {
+          "deletions": 108,
+          "insertions": 202,
+          "referenceWords": 23844,
+          "substitutions": 467
+        },
+        "publicUsable": 1000,
+        "publicWer": 3.2586814292903874,
+        "publicWerCi95": [
+          2.947,
+          3.576
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 201,
+        "ttftN": 206,
+        "ttftP50": 1057,
+        "turnWer": 3.421094119501813,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "soniox-stt-rt-v5",
+        "model": "Soniox STT-RT v5",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 3.020982093815226,
+        "priceNote": "Real-time rate; billed per audio and text token. Soniox removes this model on Dec 15, 2026; STT-RT v6 has the same rate.",
+        "priceSource": "https://soniox.com/pricing",
+        "priceUsdPerHour": 0.12,
+        "privateErrors": {
+          "deletions": 264,
+          "insertions": 90,
+          "referenceWords": 12561,
+          "substitutions": 139
+        },
+        "privateUsable": 8,
+        "privateWer": 3.9248467478703923,
+        "privateWerCi95": [
+          2.604,
+          4.861
+        ],
+        "publicErrors": {
+          "deletions": 128,
+          "insertions": 96,
+          "referenceWords": 23844,
+          "substitutions": 366
+        },
+        "publicUsable": 1000,
+        "publicWer": 2.474417044120114,
+        "publicWerCi95": [
+          2.204,
+          2.757
+        ],
+        "referenceWords": 6343,
+        "struggle": {
+          "examples": [
+            {
+              "audio": "/stt/clips/pipecat-a137ed6e-05b1-6527-f7a3-67dad6687fcf.mp3",
+              "clipId": "pipecat-a137ed6e-05b1-6527-f7a3-67dad6687fcf",
+              "heard": "I need to reset the password for my online banking account because I have forgotten it, but I'm currently locked out after too many successful login attempts were made.",
+              "kind": "Opposite meaning",
+              "others": [
+                {
+                  "correct": false,
+                  "heard": "successful",
+                  "id": "zoom-scribe-pro-v2-1-live"
+                },
+                {
+                  "correct": true,
+                  "id": "assemblyai-universal-3-6-pro-min-latency"
+                }
+              ],
+              "reference": [
+                {
+                  "text": "I need to reset the password for my online banking account because I have forgotten it but I'm currently locked out after too many "
+                },
+                {
+                  "heard": "successful",
+                  "missed": true,
+                  "text": "unsuccessful"
+                },
+                {
+                  "text": " login attempts were made"
+                }
+              ],
+              "seconds": 9.4
+            },
+            {
+              "audio": "/stt/clips/pipecat-78838f5e-a073-44a5-482b-4fbd2952f9e9.mp3",
+              "clipId": "pipecat-78838f5e-a073-44a5-482b-4fbd2952f9e9",
+              "heard": "My supplemental detector is nearing its expiration date, and I need to figure out the proper way to dispose of the old unit before I go ahead and install the new one, because\u2014",
+              "kind": "Wrong words",
+              "others": [
+                {
+                  "correct": true,
+                  "id": "zoom-scribe-pro-v2-1-live"
+                },
+                {
+                  "correct": true,
+                  "id": "assemblyai-universal-3-6-pro-min-latency"
+                }
+              ],
+              "reference": [
+                {
+                  "text": "My "
+                },
+                {
+                  "heard": "supplemental",
+                  "missed": true,
+                  "text": "carbon monoxide"
+                },
+                {
+                  "text": " detector is nearing its expiration date and I need to figure out the proper way to dispose of the old unit before I go ahead and install the new one because"
+                }
+              ],
+              "seconds": 14.8
+            }
+          ]
+        },
+        "ttfsN": 200,
+        "ttfsP50": 38,
+        "ttftN": 200,
+        "ttftP50": 1195,
+        "turnWer": 3.4841557622576067,
+        "valid": 206,
+        "priceCheckedOn": "2026-11-23"
+      },
+      {
+        "attempted": 206,
+        "failed": 3,
+        "id": "speechmatics-linden-1",
+        "model": "Speechmatics Linden",
+        "overallIncluded": 1006,
+        "overallPlanned": 1008,
+        "overallWer": 2.9652632736066833,
+        "priceNote": "Self-serve introductory rate, before the model-training and volume discounts; regular $0.40/hr. No end date published.",
+        "priceSource": "https://www.speechmatics.com/pricing",
+        "priceUsdPerHour": 0.3,
+        "privateErrors": {
+          "deletions": 270,
+          "insertions": 55,
+          "referenceWords": 12561,
+          "substitutions": 169
+        },
+        "privateUsable": 8,
+        "privateWer": 3.9328078974603935,
+        "privateWerCi95": [
+          2.937,
+          5.189
+        ],
+        "publicErrors": {
+          "deletions": 157,
+          "insertions": 83,
+          "referenceWords": 23777,
+          "substitutions": 332
+        },
+        "publicUsable": 997,
+        "publicWer": 2.405686167304538,
+        "publicWerCi95": [
+          2.153,
+          2.669
+        ],
+        "referenceWords": 6316,
+        "ttfsN": 194,
+        "ttfsP50": 147,
+        "ttftN": 194,
+        "ttftP50": 1190,
+        "turnWer": 3.277390753641545,
+        "valid": 203,
+        "priceCheckedOn": "2026-11-23"
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "zoom-scribe-pro-v2-1-live",
+        "model": "Zoom Scribe Pro v2.1",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 2.3481269911018345,
+        "priceNote": "Scribe API Pro (Live) rate, paid from prepaid credits. Zoom lists no separate rate for v2.1.",
+        "priceSource": "https://www.zoom.com/en/products/ai-services/scribe-api/",
+        "priceUsdPerHour": 0.4,
+        "privateErrors": {
+          "deletions": 304,
+          "insertions": 67,
+          "referenceWords": 12561,
+          "substitutions": 115
+        },
+        "privateUsable": 8,
+        "privateWer": 3.869118700740387,
+        "privateWerCi95": [
+          3.138,
+          4.665
+        ],
+        "publicErrors": {
+          "deletions": 93,
+          "insertions": 60,
+          "referenceWords": 23844,
+          "substitutions": 201
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.4846502264720685,
+        "publicWerCi95": [
+          1.296,
+          1.686
+        ],
+        "referenceWords": 6343,
+        "struggle": {
+          "examples": [
+            {
+              "audio": "/stt/clips/pipecat-e306c9ad-0cbd-d23e-9477-2b938925730c.mp3",
+              "clipId": "pipecat-e306c9ad-0cbd-d23e-9477-2b938925730c",
+              "heard": "I want to start composing my kitchen scrap to reduce waste, but I live in an apartment with no yard, so I'm looking for a good indoor composing solution.",
+              "kind": "Wrong words",
+              "others": [],
+              "reference": [
+                {
+                  "text": "I want to start "
+                },
+                {
+                  "heard": "composing",
+                  "missed": true,
+                  "text": "composting"
+                },
+                {
+                  "text": " my kitchen scrap to reduce waste, but I live in an apartment with no yard, so I'm looking for a good indoor "
+                },
+                {
+                  "heard": "composing",
+                  "missed": true,
+                  "text": "composting"
+                },
+                {
+                  "text": " solution"
+                }
+              ],
+              "seconds": 11.6
+            },
+            {
+              "audio": "/stt/clips/pipecat-d6978d46-c6ea-b7d9-0423-e0008303c7d8.mp3",
+              "clipId": "pipecat-d6978d46-c6ea-b7d9-0423-e0008303c7d8",
+              "heard": "I am trying to learn Spanish. I would like you to translate the phrase, where is the nearest train station? And then say it slowly so I can practice my pronunciation.",
+              "kind": "Wrong word",
+              "others": [],
+              "reference": [
+                {
+                  "text": "I am trying to learn Spanish "
+                },
+                {
+                  "heard": "I",
+                  "missed": true,
+                  "text": "and"
+                },
+                {
+                  "text": " would like you to translate the phrase where is the nearest train station and then say it slowly so I can practice my pronunciation"
+                }
+              ],
+              "seconds": 13.3
+            }
+          ]
+        },
+        "ttfsN": 206,
+        "ttfsP50": 178,
+        "ttftN": 206,
+        "ttftP50": 793,
+        "turnWer": 3.1215513164117925,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "elevenlabs-scribe-v3-live",
+        "model": "ElevenLabs Scribe v3 Live",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 1.8925451848596386,
+        "priceCheckedOn": "2026-11-21",
+        "priceNote": "ElevenLabs' published pay-as-you-go rate for Scribe v3 Live, the same as Scribe v2 Realtime.",
+        "priceSource": "https://elevenlabs.io/pricing/api",
+        "priceUsdPerHour": 0.22,
+        "privateErrors": {
+          "deletions": 72,
+          "insertions": 72,
+          "referenceWords": 12555,
+          "substitutions": 113
+        },
+        "privateUsable": 8,
+        "privateWer": 2.046993229788929,
+        "privateWerCi95": [
+          1.566,
+          2.515
+        ],
+        "publicErrors": {
+          "deletions": 43,
+          "insertions": 146,
+          "referenceWords": 23844,
+          "substitutions": 230
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.7572554940446234,
+        "publicWerCi95": [
+          1.539,
+          1.986
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 205,
+        "ttfsP50": 57,
+        "ttftN": 205,
+        "ttftP50": 685,
+        "turnWer": 1.7184297650953808,
+        "valid": 206
+      },
+      {
+        "attempted": 206,
+        "failed": 0,
+        "id": "aircaps-live-1",
+        "model": "AirCaps AI Live-1",
+        "overallIncluded": 1008,
+        "overallPlanned": 1008,
+        "overallWer": 1.9608920136218828,
+        "priceCheckedOn": "2026-12-07",
+        "priceNote": "AirCaps AI's published Live-1 rate, $0.20 per audio hour.",
+        "priceSource": "https://aircaps.ai/pricing",
+        "priceUsdPerHour": 0.2,
+        "privateErrors": {
+          "deletions": 154,
+          "insertions": 46,
+          "referenceWords": 12561,
+          "substitutions": 138
+        },
+        "privateUsable": 8,
+        "privateWer": 2.690868561420269,
+        "privateWerCi95": [
+          1.984,
+          3.41
+        ],
+        "publicErrors": {
+          "deletions": 98,
+          "insertions": 78,
+          "referenceWords": 23844,
+          "substitutions": 189
+        },
+        "publicUsable": 1000,
+        "publicWer": 1.5307834255997317,
+        "publicWerCi95": [
+          1.33,
+          1.743
+        ],
+        "referenceWords": 6343,
+        "ttfsN": 206,
+        "ttfsP50": 8,
+        "ttftN": 206,
+        "ttftP50": 997,
+        "turnWer": 2.2386883178306793,
+        "valid": 206
+      }
+    ],
+    "werCi95": {
+      "iterations": 10000,
+      "method": "percentile bootstrap of summed errors over summed reference words",
+      "privateGroups": 4,
+      "privateResampled": "conversations",
+      "publicGroups": 1000,
+      "publicResampled": "clips",
+      "seed": 42
+    }
+  },
+  "generatedAt": "2026-09-16T21:10:20.454474+00:00",
+  "percentiles": {
+    "assemblyai-stt-3-7-realtime-agent-min-latency": {
+      "ttfs": {
+        "50": 47,
+        "90": 102,
+        "95": 124
+      },
+      "ttft": {
+        "50": 493,
+        "90": 854,
+        "95": 944
+      }
+    },
+    "assemblyai-universal-3-5-pro-min-latency": {
+      "ttfs": {
+        "50": 180,
+        "90": 532,
+        "95": 692
+      },
+      "ttft": {
+        "50": 489,
+        "90": 966,
+        "95": 1085
+      }
+    },
+    "assemblyai-universal-3-6-pro-min-latency": {
+      "ttfs": {
+        "50": 91,
+        "90": 210,
+        "95": 232
+      },
+      "ttft": {
+        "50": 485,
+        "90": 966,
+        "95": 967
+      }
+    },
+    "cartesia-ink-2": {
+      "ttfs": {
+        "50": 123,
+        "90": 139,
+        "95": 145
+      },
+      "ttft": {
+        "50": 1511,
+        "90": 2043,
+        "95": 3226
+      }
+    },
+    "deepgram-flux-en": {
+      "ttfs": {
+        "50": 108,
+        "90": 132,
+        "95": 141
+      },
+      "ttft": {
+        "50": 791,
+        "90": 1231,
+        "95": 1511
+      }
+    },
+    "deepgram-flux-multilingual": {
+      "ttfs": {
+        "50": 114,
+        "90": 135,
+        "95": 141
+      },
+      "ttft": {
+        "50": 793,
+        "90": 1996,
+        "95": 3409
+      }
+    },
+    "deepgram-nova-3": {
+      "ttfs": {
+        "50": 103,
+        "90": 143,
+        "95": 155
+      },
+      "ttft": {
+        "50": 1064,
+        "90": 1104,
+        "95": 2071
+      }
+    },
+    "fish-transcribe-stream-1": {
+      "ttfs": {
+        "50": 123,
+        "90": 195,
+        "95": 253
+      },
+      "ttft": {
+        "50": 730,
+        "90": 1148,
+        "95": 1204
+      }
+    },
+    "google-chirp-2": {
+      "ttfs": {
+        "50": 568,
+        "90": 1042,
+        "95": 1223
+      },
+      "ttft": {
+        "50": 4497,
+        "90": 6400,
+        "95": 8149
+      }
+    },
+    "google-chirp-3": {
+      "ttfs": {
+        "50": 475,
+        "90": 941,
+        "95": 1406
+      },
+      "ttft": {
+        "50": 4480,
+        "90": 6206,
+        "95": 7971
+      }
+    },
+    "gradium-default": {
+      "ttfs": {
+        "50": 219,
+        "90": 260,
+        "95": 282
+      },
+      "ttft": {
+        "50": 1776,
+        "90": 2337,
+        "95": 4063
+      }
+    },
+    "inworld-stt-1": {
+      "ttfs": {
+        "50": 41,
+        "90": 60,
+        "95": 65
+      },
+      "ttft": {
+        "50": 1063,
+        "90": 1069,
+        "95": 1071
+      }
+    },
+    "mistral-voxtral-realtime-3": {
+      "ttfs": {
+        "50": 349,
+        "90": 577,
+        "95": 685
+      },
+      "ttft": {
+        "50": 1346,
+        "90": 1767,
+        "95": 2038
+      }
+    },
+    "nvidia-nemotron-3-5-transcribe": {
+      "ttfs": {
+        "50": null,
+        "90": null,
+        "95": null
+      },
+      "ttft": {
+        "50": null,
+        "90": null,
+        "95": null
+      }
+    },
+    "openai-gpt-4o-mini-transcribe": {
+      "ttfs": {
+        "50": 630,
+        "90": 1342,
+        "95": 1528
+      },
+      "ttft": {
+        "50": 10075,
+        "90": 30856,
+        "95": 40835
+      }
+    },
+    "openai-gpt-4o-transcribe": {
+      "ttfs": {
+        "50": 652,
+        "90": 1731,
+        "95": 1968
+      },
+      "ttft": {
+        "50": 10005,
+        "90": 30946,
+        "95": 40627
+      }
+    },
+    "openai-gpt-realtime-whisper": {
+      "ttfs": {
+        "50": 543,
+        "90": 647,
+        "95": 669
+      },
+      "ttft": {
+        "50": 1379,
+        "90": 1843,
+        "95": 2857
+      }
+    },
+    "polyai-dialog-owl-1-0": {
+      "ttfs": {
+        "50": 19,
+        "90": 190,
+        "95": 316
+      },
+      "ttft": {
+        "50": 1295,
+        "90": 9079,
+        "95": 11747
+      }
+    },
+    "reson8-realtime": {
+      "ttfs": {
+        "50": 235,
+        "90": 357,
+        "95": 398
+      },
+      "ttft": {
+        "50": 2400,
+        "90": 7966,
+        "95": 10197
+      }
+    },
+    "reson8-rumble-2": {
+      "ttfs": {
+        "50": 18,
+        "90": 35,
+        "95": 40
+      },
+      "ttft": {
+        "50": 486,
+        "90": 983,
+        "95": 987
+      }
+    },
+    "sarvam-saaras-v4-fast": {
+      "ttfs": {
+        "50": 94,
+        "90": 210,
+        "95": 235
+      },
+      "ttft": {
+        "50": 941,
+        "90": 2514,
+        "95": 5075
+      }
+    },
+    "smallest-pulse": {
+      "ttfs": {
+        "50": 201,
+        "90": 356,
+        "95": 773
+      },
+      "ttft": {
+        "50": 1057,
+        "90": 2248,
+        "95": 3033
+      }
+    },
+    "soniox-stt-rt-v5": {
+      "ttfs": {
+        "50": 38,
+        "90": 72,
+        "95": 79
+      },
+      "ttft": {
+        "50": 1195,
+        "90": 1672,
+        "95": 1707
+      }
+    },
+    "speechmatics-linden-1": {
+      "ttfs": {
+        "50": 147,
+        "90": 192,
+        "95": 213
+      },
+      "ttft": {
+        "50": 1190,
+        "90": 1565,
+        "95": 2525
+      }
+    },
+    "elevenlabs-scribe-v3-live": {
+      "ttfs": {
+        "50": 57,
+        "90": 83,
+        "95": 89
+      },
+      "ttft": {
+        "50": 685,
+        "90": 1019,
+        "95": 1320
+      }
+    },
+    "zoom-scribe-pro-v2-1-live": {
+      "ttfs": {
+        "50": 178,
+        "90": 735,
+        "95": 955
+      },
+      "ttft": {
+        "50": 793,
+        "90": 1190,
+        "95": 1251
+      }
+    },
+    "murf-finch-global": {
+      "ttfs": {
+        "50": 51,
+        "90": 124,
+        "95": 155
+      },
+      "ttft": {
+        "50": 1833,
+        "90": 13329,
+        "95": 16141
+      }
+    },
+    "rime-stt": {
+      "ttfs": {
+        "50": 172,
+        "90": 293,
+        "95": 336
+      },
+      "ttft": {
+        "50": 2094,
+        "90": 2177,
+        "95": 2208
+      }
+    },
+    "amazon-transcribe-turbo": {
+      "ttfs": {
+        "50": 603,
+        "90": 703,
+        "95": 755
+      },
+      "ttft": {
+        "50": 676,
+        "90": 1186,
+        "95": 1211
+      }
+    },
+    "fish-transcribe-stream-2": {
+      "ttfs": {
+        "50": 120,
+        "90": 156,
+        "95": 166
+      },
+      "ttft": {
+        "50": 401,
+        "90": 657,
+        "95": 903
+      }
+    },
+    "aircaps-live-1": {
+      "ttfs": {
+        "50": 8,
+        "90": 12,
+        "95": 15
+      },
+      "ttft": {
+        "50": 997,
+        "90": 1018,
+        "95": 1031
+      }
+    },
+    "gemini-transcribe-live-1": {
+      "ttfs": {
+        "50": 284,
+        "90": 500,
+        "95": 569
+      },
+      "ttft": {
+        "50": 985,
+        "90": 1619,
+        "95": 2541
+      }
+    }
+  },
+  "schemaVersion": 1,
+  "turnGeneratedAt": "2026-09-16T15:40:07.139476+00:00",
+  "versionComparisons": [
+    {
+      "from": "assemblyai-universal-3-5-pro-min-latency",
+      "publicClips": {
+        "errorRateChangeCi95": [
+          -0.315,
+          -0.013
+        ],
+        "fromErrors": 460,
+        "fromPerfect": 724,
+        "paired": 1000,
+        "toErrors": 422,
+        "toPerfect": 743
+      },
+      "to": "assemblyai-universal-3-6-pro-min-latency",
+      "turns": {
+        "finalLater": 42,
+        "finalSooner": 162,
+        "fromFinalOver500": 25,
+        "paired": 205,
+        "toFinalOver500": 0
+      }
+    }
+  ]
+}

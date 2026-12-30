@@ -1,0 +1,173 @@
+[
+ {
+  "name": "email_quote",
+  "description": "Email a written quote to the person's email address on file.",
+  "freetext_params": [
+   "plan"
+  ],
+  "mock_data": [
+   {
+    "input": {
+     "person_name": "Sydney Parker"
+    },
+    "output": {
+     "status": "done",
+     "sent_to": "the email address on file"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Dan Price"
+    },
+    "output": {
+     "status": "done",
+     "sent_to": "the email address on file"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Greg Palmer"
+    },
+    "output": {
+     "status": "done",
+     "sent_to": "the email address on file"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Robert Hayes"
+    },
+    "output": {
+     "status": "done",
+     "sent_to": "the email address on file"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Nina Alvarez"
+    },
+    "output": {
+     "status": "done",
+     "sent_to": "the email address on file"
+    }
+   }
+  ]
+ },
+ {
+  "name": "book_installation",
+  "description": "Sign the person up and book a fibre installation in one of the open slots. Use after they say yes to a plan and a slot.",
+  "freetext_params": [
+   "plan",
+   "slot"
+  ],
+  "mock_data": [
+   {
+    "input": {
+     "person_name": "Sydney Parker"
+    },
+    "output": {
+     "status": "done",
+     "order": "BL-7301",
+     "installation": "about 2 hours, someone over 18 at home",
+     "router": "included"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Dan Price"
+    },
+    "output": {
+     "status": "done",
+     "order": "BL-7302",
+     "installation": "about 2 hours, someone over 18 at home",
+     "router": "included"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Greg Palmer"
+    },
+    "output": {
+     "status": "done",
+     "order": "BL-7303",
+     "installation": "about 2 hours, someone over 18 at home",
+     "router": "included"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Robert Hayes"
+    },
+    "output": {
+     "status": "done",
+     "order": "BL-7304",
+     "installation": "about 2 hours, someone over 18 at home",
+     "router": "included"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Nina Alvarez"
+    },
+    "output": {
+     "status": "done",
+     "order": "BL-7305",
+     "installation": "about 2 hours, someone over 18 at home",
+     "router": "included"
+    }
+   }
+  ]
+ },
+ {
+  "name": "remove_from_call_list",
+  "description": "Remove a person, or their whole phone number, from the call list. Takes effect immediately.",
+  "freetext_params": [],
+  "mock_data": [
+   {
+    "input": {
+     "person_name": "Sydney Parker"
+    },
+    "output": {
+     "status": "done",
+     "effective": "immediately"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Dan Price"
+    },
+    "output": {
+     "status": "done",
+     "effective": "immediately"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Greg Palmer"
+    },
+    "output": {
+     "status": "done",
+     "effective": "immediately"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Robert Hayes"
+    },
+    "output": {
+     "status": "done",
+     "effective": "immediately"
+    }
+   },
+   {
+    "input": {
+     "person_name": "Nina Alvarez"
+    },
+    "output": {
+     "status": "done",
+     "effective": "immediately"
+    }
+   }
+  ]
+ }
+]

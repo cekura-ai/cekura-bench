@@ -1,0 +1,26 @@
+# STT project layout
+
+The voice-agent runner lives at the repository root. The speech-to-text benchmark
+lives in `ck-stt/`, with its own Python dependencies, configuration, tests, and
+results. Run each project's commands from its respective directory.
+
+From the repository root:
+
+```sh
+cd ck-stt
+uv sync --locked
+uv run --locked stt-bench models
+```
+
+See the [STT README](../README.md) for dataset preparation, provider
+credentials, measurement definitions, and benchmark commands. The
+[script guide](../scripts/README.md) covers remote execution and reporting.
+
+Keep the STT `.env`, `.venv`, prepared audio, run checkpoints, and reports inside
+`ck-stt/`. These local files are ignored by Git. Some integration tests require
+FLEURS audio; dashboard generation requires saved reports.
+
+The benchmark code is synchronized from [cekura-ai/stt-bench](https://github.com/cekura-ai/stt-bench)
+at commit `0bd77d7157bfcc12ebc5b879bce2d34868b906d0`, with documentation adapted for this repository
+and experimental or incident-specific helpers excluded. The repositories do not
+automatically synchronize changes.

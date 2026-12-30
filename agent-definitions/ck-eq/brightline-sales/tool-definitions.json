@@ -1,0 +1,72 @@
+[
+ {
+  "name": "email_quote",
+  "description": "Email a written quote to the person's email address on file.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "person_name": {
+     "type": "string",
+     "description": "Full name of the person on the call list."
+    },
+    "plan": {
+     "type": "string",
+     "description": "Plan(s) to quote, e.g. Fiber 500 with two mobile lines."
+    }
+   },
+   "required": [
+    "person_name"
+   ]
+  }
+ },
+ {
+  "name": "book_installation",
+  "description": "Sign the person up and book a fibre installation in one of the open slots. Use after they say yes to a plan and a slot.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "person_name": {
+     "type": "string",
+     "description": "Full name of the person."
+    },
+    "plan": {
+     "type": "string",
+     "description": "Plan, e.g. Fiber 500 or Fiber 1 Gig, plus any mobile lines."
+    },
+    "slot": {
+     "type": "string",
+     "description": "Installation slot, e.g. Thursday, December 3, 8 AM to 12 PM."
+    }
+   },
+   "required": [
+    "person_name",
+    "plan",
+    "slot"
+   ]
+  }
+ },
+ {
+  "name": "remove_from_call_list",
+  "description": "Remove a person, or their whole phone number, from the call list. Takes effect immediately.",
+  "parameters": {
+   "type": "object",
+   "properties": {
+    "person_name": {
+     "type": "string",
+     "description": "Full name of the person."
+    },
+    "scope": {
+     "type": "string",
+     "description": "person or whole_number.",
+     "enum": [
+      "person",
+      "whole_number"
+     ]
+    }
+   },
+   "required": [
+    "person_name"
+   ]
+  }
+ }
+]

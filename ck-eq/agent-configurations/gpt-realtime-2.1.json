@@ -1,0 +1,22 @@
+{
+  "agent": "GPT Realtime 2.1",
+  "architecture": "speech-to-speech",
+  "runs_on": "Pipecat harness (reference-agents/pipecat-s2s) on Pipecat Cloud, us-west, at commit 562b035 with cekura[pipecat] 1.6.10",
+  "transport": "the caller joins the agent's Daily room",
+  "s2s_provider": "openai-realtime",
+  "model": "gpt-realtime-2.1",
+  "voice": "marin",
+  "reasoning": "high",
+  "turn_detection": "OpenAI's own (service side)",
+  "audio": "24 kHz in, 24 kHz out",
+  "instructions": "agent-definitions/<agent>/system-prompt.txt, a blank line, then SHARED_RULES from reference-agents/pipecat-s2s/bot.py, word for word",
+  "greeting": "agent-definitions/<agent>/first-message.txt",
+  "tools": "agent-definitions/<agent>/tool-definitions.json, answered from mock-tools.json; plus end_call",
+  "call_end": "the agent's own end_call, or the caller hanging up; the harness never hangs up on the agent's behalf",
+  "agents": [
+    "northfield-bank",
+    "riverside-medical",
+    "brightline-sales",
+    "ava-assistant-inbound"
+  ]
+}

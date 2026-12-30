@@ -343,6 +343,8 @@ class Settings:
         "agent_dir",
         "s2s_backend_model",
         "s2s_backend_reasoning",
+        "s2s_backend_service_tier",
+        "s2s_backend_prompt_cache_key",
         "aws_region",
         "qwen_region",
         "qwen_workspace_id",
@@ -735,14 +737,9 @@ def _polyai(credential: str, model: str, voice: str, instructions: str, settings
     ``voice`` is not sent: the service speaks in its default voice, and no
     voice field is known to be inside the schema it enforces.
     """
-    from polyai_realtime import PROMPT_ADDENDUM, PolyAIRealtimeLLMService
+    from polyai_realtime import PolyAIRealtimeLLMService
 
-    return PolyAIRealtimeLLMService(
-        api_key=credential,
-        url=polyai_url(settings),
-        model=model,
-        instructions=f"{instructions.rstrip()}\n\n{PROMPT_ADDENDUM}",
-    )
+    return PolyAIRealtimeLLMService(api_key=credential, url=polyai_url(settings), model=model, instructions=instructions)
 
 
 def polyai_url(settings: Settings) -> str:
@@ -753,8 +750,6 @@ def polyai_url(settings: Settings) -> str:
 
 
 def polyai_disclosures(settings: Settings) -> dict[str, str]:
-    from polyai_realtime import PROMPT_ADDENDUM, SPOKEN_ARGUMENT
-
     return {
         "polyai_endpoint": polyai_url(settings),
         "polyai_turn_detection": "service, create_response true (thresholds fixed by the vendor)",
@@ -763,14 +758,7 @@ def polyai_disclosures(settings: Settings) -> dict[str, str]:
             "that carried it is done and its audio has played"
         ),
         "tts": "the vendor's own, server-side, in its default voice; 24 kHz PCM out",
-        "tool_schema": (
-            f"every tool takes a required spoken argument {SPOKEN_ARGUMENT!r} (poly_spoken), "
-            "removed from the arguments before the tool runs"
-        ),
-        # Named and hashed, as on the GPT-Live row: ``system_prompt_sha256``
-        # covers only the prompt every row shares.
-        "prompt_addendum": "polyai-spoken-tools",
-        "prompt_addendum_sha256": _digest(PROMPT_ADDENDUM),
+        "tool_schema": "as published; poly_speech at the service default (the model may speak while a tool runs)",
         "polyai_playback_reporting": (
             "on: started and stopped, audio_ms and dropped_ms from the audio delivered, "
             "spoken_text from the words played"
@@ -839,6 +827,28 @@ def hydra_disclosures(settings: Settings) -> dict[str, str]:
     }
 
 
+def _fish_realtime(credential: str, model: str, voice: str, instructions: str, settings: Settings) -> LLMService:
+    """Fish Audio's speech-to-speech model, through the service in ``fish_realtime``.
+
+    The service's own turn detection, and Fish's documented defaults, as that module sends them.
+    """
+    from fish_realtime import FishRealtimeLLMService
+
+    return FishRealtimeLLMService(api_key=credential, model=model, voice=voice, instructions=instructions)
+
+
+def fish_disclosures(settings: Settings) -> dict[str, str]:
+    from fish_realtime import DEFAULT_ENDPOINT, FISH_SETTINGS, TURN_DETECTION
+
+    return {
+        "fish_endpoint": DEFAULT_ENDPOINT,
+        "fish_turn_detection": ", ".join(f"{k} {v}" for k, v in TURN_DETECTION.items()) + " (provider defaults)",
+        "fish_settings": ", ".join(f"{k} {v}" for k, v in FISH_SETTINGS.items()) + " (provider defaults)",
+        "fish_caller_transcription": "Fish's own speech-to-text, language detected",
+        "fish_tool_results": "sent as soon as they exist; the service resumes the reply itself (no response.create)",
+    }
+
+
 def _rime_prism(credential: str, model: str, voice: str, instructions: str, settings: Settings) -> LLMService:
     """Rime's Prism, through the service in ``rime_prism``.
 
@@ -873,6 +883,31 @@ def rime_prism_disclosures(settings: Settings) -> dict[str, str]:
             "on: conversation.item.truncate with the milliseconds heard when the caller cuts in, "
             "prism.playback.drained when a reply plays out, both from after the output transport"
         ),
+    }
+
+
+def _zoom_voice_agent(credential: str, model: str, voice: str, instructions: str, settings: Settings) -> LLMService:
+    """Zoom's Voice Agent API, a hosted cascade, through the service in ``zoom_voice_agent``.
+
+    Pipecat has no service for it. The key is the one scoped to the Voice Agent
+    API; Zoom's speech-to-text keys are refused there.
+    """
+    from zoom_voice_agent import ZoomVoiceAgentLLMService
+
+    return ZoomVoiceAgentLLMService(api_key=credential, model=model, voice=voice, instructions=instructions)
+
+
+def zoom_disclosures(settings: Settings) -> dict[str, str]:
+    from zoom_voice_agent import LANGUAGE, THINK_PROVIDER
+
+    return {
+        # Not a speech-to-speech model, and the record has to say so: a reader
+        # comparing it with the native rows must know the model hears text only.
+        "zoom_architecture": "hosted cascade: Zoom speech-to-text, a text model, Zoom text-to-speech",
+        "zoom_think_provider": THINK_PROVIDER,
+        "zoom_transcription_language": LANGUAGE,
+        "zoom_turn_detection": "service default; not configurable",
+        "zoom_response_token_limit": "inf (service default)",
     }
 
 
@@ -931,7 +966,13 @@ def _gpt_live(api_key: str, model: str, voice: str, instructions: str, settings:
                 model=backend_model(settings),
                 system_instruction=instructions,
                 reasoning=OpenAIResponsesReasoningConfig(effort=backend_reasoning(settings)),
+                extra=(
+                    {"prompt_cache_key": key}
+                    if (key := backend_prompt_cache_key(settings))
+                    else {}
+                ),
             ),
+            service_tier=backend_service_tier(settings),
         ),
     )
 
@@ -1034,6 +1075,36 @@ def _nova_sonic(credential: str, model: str, voice: str, instructions: str, sett
     )
 
 
+def _qwen_live(credential: str, model: str, voice: str, instructions: str, settings: Settings) -> LLMService:
+    """Qwen-Audio-Live: a foreground voice model with a background model, through ``qwen_live``.
+
+    Responses mode: Alibaba calls the background model (``qwen4-max``). Tools are declared on
+    both models and answered here, from the fixtures.
+    """
+    from qwen_live import BACKGROUND_MODEL, QwenLiveLLMService
+
+    return QwenLiveLLMService(
+        api_key=credential,
+        workspace_id=qwen_workspace(settings),
+        model=model,
+        background_model=settings.get("qwen_background_model", BACKGROUND_MODEL),
+        voice=voice,
+        instructions=instructions,
+    )
+
+
+def qwen_live_disclosures(settings: Settings) -> dict[str, str]:
+    from qwen_live import BACKGROUND_INSTRUCTIONS, BACKGROUND_MODEL, ENDPOINT
+
+    return {
+        "qwen_endpoint_model": ENDPOINT.rsplit("model=", 1)[1],
+        "qwen_delegation": "responses",
+        "qwen_background_model": settings.get("qwen_background_model", BACKGROUND_MODEL),
+        "qwen_background_instructions": BACKGROUND_INSTRUCTIONS,
+        "qwen_tools": "declared on the voice model and on the background model; answered by the harness from its fixtures",
+    }
+
+
 def qwen_region(settings: Settings) -> str:
     """Which Alibaba region the session runs in.
 
@@ -1081,6 +1152,24 @@ def backend_reasoning(settings: Settings) -> str:
     after a tool result, then a dropped connection.
     """
     return settings.get("s2s_backend_reasoning", "low")
+
+
+def backend_service_tier(settings: Settings) -> str | None:
+    """The processing tier the backend's requests ask for, or None for the account's default.
+
+    A tier changes the backend's speed and price, not the model, so it is sent
+    only when a session names one, and the record says which.
+    """
+    return settings.get("s2s_backend_service_tier")
+
+
+def backend_prompt_cache_key(settings: Settings) -> str | None:
+    """The prompt-cache key the backend's requests carry, or None to send none.
+
+    A key groups requests that share a prompt prefix so they are more likely to
+    be served from cache. It changes the price, not the reply.
+    """
+    return settings.get("s2s_backend_prompt_cache_key")
 
 
 def aws_region(settings: Settings) -> str:
@@ -1182,18 +1271,25 @@ class Provider:
     # caller's next words open a new turn.
     reports_playback: bool = False
 
+    @property
+    def agent_text(self) -> str:
+        """Whether the agent's lines are the model's own words or, for Gemini Live,
+        which sends only audio, a transcription of it; scoring reads the two differently."""
+        return "transcription" if self.module == "pipecat.services.google.gemini_live.llm" else "model"
+
 
 # Whether the caller's own words reach the record is a per-provider decision,
 # and it is not a detail: a scored run needs both halves of the conversation, and
-# a transcript holding only the agent reads as a caller who never spoke. Three of
+# a transcript holding only the agent reads as a caller who never spoke. Four of
 # these services transcribe the caller only when asked, and each asks
-# differently; nine do it themselves; one cannot, and its vendor's separate
+# differently; ten do it themselves; one cannot, and its vendor's separate
 # speech-to-text is run on each caller turn. Nothing warns about the difference,
 # because a session without transcription is a working session.
 #
 #   openai-realtime   asked for  -- an input transcription config, default model
 #   grok-realtime     asked for  -- same shape, but only under its own ASR model
 #   azure-realtime    asked for  -- same shape, Azure's own speech-to-text
+#   fish-realtime     asked for  -- same shape, Fish's own speech-to-text
 #   qwen-realtime     automatic  -- documented for the audio model
 #   gemini-live       automatic  -- the service configures both directions itself
 #   gpt-live          automatic  -- the protocol is transcript-driven throughout
@@ -1205,6 +1301,7 @@ class Provider:
 #                                   vendor's speech-to-text runs on each caller turn
 #   rime-prism        automatic  -- the service transcribes each committed caller turn
 #   deepgram-voice-agent automatic -- Flux's transcript of each caller turn
+#   zoom-voice-agent  automatic  -- transcription is the first stage of its cascade
 #
 # The tool calls travel separately, through the context aggregator, which is why
 # a run can show resolved tools and still carry no speech.
@@ -1276,6 +1373,11 @@ AZURE_TURN_DETECTION = {
 # words in the record. Azure's own speech-to-text, pinned to the language
 # every scenario is spoken in.
 AZURE_TRANSCRIPTION = {"model": "azure-speech", "language": "en-US"}
+
+# Bounds the agent's lines in the run record, which is uploaded with the call;
+# a longer call keeps its first replies, where callers give their details.
+AGENT_TEXT_TURNS = 200
+AGENT_TEXT_CHARS = 1000
 
 
 # ``input_rate`` is load-bearing, not a tuning knob. These services do not
@@ -1351,6 +1453,8 @@ PROVIDERS: dict[str, Provider] = {
         discloses=lambda settings: {
             "s2s_backend_model": backend_model(settings),
             "s2s_backend_reasoning": backend_reasoning(settings),
+            "s2s_backend_service_tier": backend_service_tier(settings) or "not sent",
+            "s2s_backend_prompt_cache_key": backend_prompt_cache_key(settings) or "not sent",
             # Named *and* hashed. The name alone would let the section be
             # rewritten without any digest on the record changing, and
             # ``system_prompt_sha256`` covers the agent prompt the row shares
@@ -1397,6 +1501,14 @@ PROVIDERS: dict[str, Provider] = {
         discloses=lambda settings: {"qwen_region": qwen_region(settings)},
         turns="local", caller_transcription="automatic",
     ),
+    # Qwen-Audio-Live listens at 16 kHz and speaks at 24 kHz -- see ``qwen_live``. Full duplex: the
+    # service handles barge-in itself and announces no turn boundary, so the caller's turns are local.
+    "qwen-live": Provider(
+        _qwen_live, 16000, "qwen-audio-4.0-realtime-preview", "zhixia", ("DASHSCOPE_API_KEY",),
+        "qwen_live",
+        discloses=qwen_live_disclosures,
+        turns="local", results="immediate", caller_transcription="automatic",
+    ),
     # Deepslate takes and returns 16 kHz, and its plugin cannot be used -- see
     # ``deepslate_realtime``. The service decides the caller's turns and when it
     # has been talked over, and requires an answer to every tool call it makes,
@@ -1415,6 +1527,16 @@ PROVIDERS: dict[str, Provider] = {
         _azure_realtime, 24000, "azure-realtime", "ava", ("AZURE_VOICE_API_KEY",),
         "azure_realtime",
         discloses=azure_disclosures,
+    ),
+    # Fish Audio's Realtime1-Mini at 24 kHz both ways, on its OpenAI-style socket
+    # -- see ``fish_realtime``. The service announces the caller's turns as
+    # OpenAI's does, and resumes its own reply once a tool's result arrives, so
+    # the result is sent as soon as it exists.
+    "fish-realtime": Provider(
+        _fish_realtime, 24000, "realtime-1-mini", "default", ("FISH_API_KEY",),
+        "fish_realtime",
+        discloses=fish_disclosures,
+        results="immediate",
     ),
     # PolyAI's audio-native dialog model hears the caller at its native 16 kHz
     # and speaks at 24 kHz in its own voice, which the output transport
@@ -1468,6 +1590,17 @@ PROVIDERS: dict[str, Provider] = {
         "rime_prism",
         discloses=rime_prism_disclosures,
         results="immediate", caller_transcription="automatic", reports_playback=True,
+    ),
+    # Zoom's Voice Agent API: not a speech-to-speech model but a hosted cascade,
+    # on the board beside them and recorded as one -- see ``zoom_voice_agent``.
+    # 16 kHz both ways. The service announces the caller's turns, cancels its
+    # own reply when talked over, and is asked for a reply once a tool's result
+    # is in, as Voice Live is.
+    "zoom-voice-agent": Provider(
+        _zoom_voice_agent, 16000, "gemma-4", "jenna", ("ZOOM_AGENT_API_KEY",),
+        "zoom_voice_agent",
+        discloses=zoom_disclosures,
+        caller_transcription="automatic",
     ),
 }
 
@@ -3341,6 +3474,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
         rate = CASCADE_RATE
         realtime = False
         service_answers = False
+        agent_text_from = "model"  # the text model's reply, as the voice was given it
     else:
         if name not in PROVIDERS:
             known = sorted([*PROVIDERS, *TEXT_MODELS])
@@ -3350,6 +3484,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
         model = settings.get("s2s_model", provider.default_model)
         voice = settings.get("s2s_voice", provider.default_voice)
         record = build_record(name, provider, model, voice, server, settings)
+        agent_text_from = provider.agent_text
         # See the note in the cascade branch above.
         logger.info("building {} on {}", name, model)
 
@@ -3413,15 +3548,31 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
     # What each side said, in the log as well as the transcript: the log is
     # where a reader reconstructs a call, and a transcript row without the
     # turn events around it says what was said but not when or why.
+    #
+    # The agent's lines are also kept in full for the record: the log shortens
+    # them and leaves the call with it, while scoring reads them to tell what
+    # the model captured from what a transcript of the call heard. One reply can
+    # end in several parts (a tool call between them, a service that streams it
+    # in pieces), so the parts are joined until the caller speaks again.
+    spoken: list[str] = []
+    reply_open = False
+
     @aggregators.user().event_handler("on_user_turn_message_added")
     async def _caller_said(_aggregator, message):
+        nonlocal reply_open
+        reply_open = False
         logger.info("caller said: {}", _short(message.content, 500))
 
     @aggregators.assistant().event_handler("on_assistant_turn_stopped")
     async def _agent_said(_aggregator, message):
-        logger.info(
-            "agent said{}: {}", " (interrupted)" if message.interrupted else "", _short(message.content, 500)
-        )
+        nonlocal reply_open
+        text = str(message.content or "").strip()
+        logger.info("agent said{}: {}", " (interrupted)" if message.interrupted else "", _short(text, 500))
+        if text and reply_open and spoken:
+            spoken[-1] = f"{spoken[-1]} {text}"[:AGENT_TEXT_CHARS]
+        elif text and len(spoken) < AGENT_TEXT_TURNS:
+            spoken.append(text[:AGENT_TEXT_CHARS])
+            reply_open = True
         backstop.agent_said(str(message.content or ""), message.interrupted)
 
     def publish() -> None:
@@ -3441,6 +3592,7 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
                 **record, **trace.as_metadata(), **meter.as_metadata(),
                 **({"timing": timing} if timing else {}),
                 "integrity": narrator.integrity(),
+                "agent_text": {"from": agent_text_from, "turns": spoken},
             })
         except Exception as exc:  # noqa: BLE001 -- never fail a call over a record
             logger.warning("could not update the run record: {!r}", exc)
@@ -3455,11 +3607,11 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments) -> Non
         checks = narrator.integrity()
         logger.info(
             "call summary: {:.0f}s, caller turns {}, agent responses {} ({} heard), barge-ins {}, "
-            "tools {} ({} exact), errors {}, usage reports {}, log lines {}{}{}",
+            "tools {} ({} exact), errors {}, usage reports {}, agent text {} replies ({}), log lines {}{}{}",
             usage["call_seconds"], narrator.caller_turns, narrator.agent_turns, narrator.audible_turns,
             narrator.barge_ins,
             tools["tool_call_count"], tools["tool_calls_matched"], narrator.errors, usage["usage_reports"],
-            len(call_log.lines), f" (+{call_log.dropped} dropped)" if call_log.dropped else "",
+            len(spoken), agent_text_from, len(call_log.lines), f" (+{call_log.dropped} dropped)" if call_log.dropped else "",
             f", reply p50 {reply['p50_ms']} ms / p90 {reply['p90_ms']} ms over {reply['count']}" if reply else "",
         )
         # On its own line and at WARNING when something broke, because this is

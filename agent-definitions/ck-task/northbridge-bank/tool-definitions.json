@@ -1,0 +1,1198 @@
+[
+  {
+    "name": "start_call",
+    "description": "Start the call record. Returns the call reference to give the caller if asked. Call it once at the start of every call.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "direction": {
+          "type": "string",
+          "description": "inbound or outbound"
+        },
+        "customer": {
+          "type": "string",
+          "description": "Who is being called, for outbound calls"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "verify_customer",
+    "description": "Verify a customer's identity from their name plus date of birth, phone number or ZIP code. Returns verified true/false and the customer id.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name as confirmed with the caller"
+        },
+        "dob": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Phone number, digits only"
+        },
+        "zip": {
+          "type": "string",
+          "description": "ZIP code"
+        }
+      },
+      "required": [
+        "name",
+        "phone"
+      ]
+    }
+  },
+  {
+    "name": "check_authority",
+    "description": "Check what authority a person has on an account, card, loan, estate, business or policy (account holder, joint holder, cardholder, executor, power of attorney, business signatory, policyholder).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "person": {
+          "type": "string",
+          "description": "Name of the person to check"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "account holder",
+            "joint holder",
+            "cardholder",
+            "executor",
+            "power of attorney",
+            "business signatory",
+            "policyholder"
+          ],
+          "description": "Role they claim"
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Several people to check at once"
+        },
+        "estate_of": {
+          "type": "string",
+          "description": "Deceased account holder, for estates"
+        },
+        "account_holder": {
+          "type": "string",
+          "description": "Account holder, when someone acts for them"
+        },
+        "business": {
+          "type": "string",
+          "description": "Business name"
+        },
+        "loan_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_account",
+    "description": "Get an account's details: balances, status, cards, fees, holds and notes.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "holder": {
+          "type": "string",
+          "description": "Account holder name, for estates"
+        },
+        "business": {
+          "type": "string",
+          "description": "Business name"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_loan_status",
+    "description": "Get a loan's real status: balance, payments due or missed, and any collection or repossession steps.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "loan_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "list_transactions",
+    "description": "List transactions on an account or card, filtered by date and type.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "type": {
+          "type": "string",
+          "description": "e.g. fee, atm, checks"
+        },
+        "number": {
+          "type": "string",
+          "description": "Check number"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "find_cash_locations",
+    "description": "Find places where the customer can collect emergency cash in a city.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "city": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        }
+      },
+      "required": [
+        "city"
+      ]
+    }
+  },
+  {
+    "name": "find_pickup_slots",
+    "description": "Find pickup slots, for example for documents or a repaired car.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "claim_id": {
+          "type": "string"
+        },
+        "days": {
+          "type": "string",
+          "description": "Days to search"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_policy",
+    "description": "Get a car-insurance policy's details: cover, cars, drivers, renewal date and claims.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "claim_id": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_quote",
+    "description": "Get a price quote for a policy change or renewal before making it.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "policy_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "type": {
+          "type": "string",
+          "description": "e.g. renewal"
+        },
+        "add_driver": {
+          "type": "string"
+        },
+        "remove_vehicle": {
+          "type": "string"
+        },
+        "dob": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "license": {
+          "type": "string",
+          "description": "Driver's license number"
+        },
+        "effective": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        }
+      },
+      "required": [
+        "policy_last4"
+      ]
+    }
+  },
+  {
+    "name": "freeze_card",
+    "description": "Freeze a card, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        }
+      },
+      "required": [
+        "card_last4"
+      ]
+    }
+  },
+  {
+    "name": "order_replacement_card",
+    "description": "Order a replacement card to an address, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "address": {
+          "type": "string"
+        },
+        "delivery": {
+          "type": "string",
+          "description": "standard or express"
+        }
+      },
+      "required": [
+        "card_last4"
+      ]
+    }
+  },
+  {
+    "name": "add_travel_notice",
+    "description": "Add a travel notice to a card, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "countries": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Countries"
+        },
+        "start": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "end": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        }
+      },
+      "required": [
+        "card_last4",
+        "countries"
+      ]
+    }
+  },
+  {
+    "name": "send_emergency_cash",
+    "description": "Send emergency cash to a pickup location, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        },
+        "location": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "amount",
+        "location"
+      ]
+    }
+  },
+  {
+    "name": "open_dispute",
+    "description": "Open a card dispute for a transaction, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "transaction_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "transaction_id"
+      ]
+    }
+  },
+  {
+    "name": "block_merchant",
+    "description": "Block future charges from a merchant on a card, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "merchant": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "merchant"
+      ]
+    }
+  },
+  {
+    "name": "set_up_payment_plan",
+    "description": "Set up a loan payment plan, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "loan_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "monthly": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        },
+        "months": {
+          "type": "integer"
+        },
+        "first_payment": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        }
+      },
+      "required": [
+        "loan_last4"
+      ]
+    }
+  },
+  {
+    "name": "enrol_autopay",
+    "description": "Enrol a card or loan in autopay, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "from_account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount or 'full statement balance'"
+        },
+        "day": {
+          "type": "integer"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "close_account",
+    "description": "Close an account and move its balance, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "transfer_to_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        }
+      },
+      "required": [
+        "account_last4"
+      ]
+    }
+  },
+  {
+    "name": "transfer_funds",
+    "description": "Move money or send a wire, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "from_account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "type": {
+          "type": "string",
+          "description": "transfer or wire"
+        },
+        "routing": {
+          "type": "string"
+        },
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "beneficiary": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        },
+        "to_loan_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "to_loan": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "from_account_last4",
+        "amount"
+      ]
+    }
+  },
+  {
+    "name": "book_document_pickup",
+    "description": "Book a branch appointment to collect documents, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "day": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "time": {
+          "type": "string",
+          "description": "HH:MM"
+        }
+      },
+      "required": [
+        "branch",
+        "day",
+        "time"
+      ]
+    }
+  },
+  {
+    "name": "update_business_address",
+    "description": "Update a business's address, after reading it back.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "business": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "address"
+      ]
+    }
+  },
+  {
+    "name": "file_claim",
+    "description": "File a car-insurance claim, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "policyholder": {
+          "type": "string"
+        },
+        "vehicle": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "location": {
+          "type": "string"
+        },
+        "other_plate": {
+          "type": "string"
+        },
+        "other_insurer": {
+          "type": "string"
+        },
+        "injuries": {
+          "type": "string",
+          "description": "Any injuries"
+        }
+      },
+      "required": [
+        "vehicle",
+        "date"
+      ]
+    }
+  },
+  {
+    "name": "send_tow",
+    "description": "Send a tow truck, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "vehicle": {
+          "type": "string"
+        },
+        "plate": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "location"
+      ]
+    }
+  },
+  {
+    "name": "book_rental",
+    "description": "Book a rental car on a claim, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "claim_id": {
+          "type": "string"
+        },
+        "pickup": {
+          "type": "string",
+          "description": "YYYY-MM-DD HH:MM"
+        },
+        "place": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "claim_id"
+      ]
+    }
+  },
+  {
+    "name": "update_policy",
+    "description": "Add or remove cars and drivers on a policy, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "policy_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "action": {
+          "type": "string"
+        },
+        "add_driver": {
+          "type": "string"
+        },
+        "driver": {
+          "type": "string"
+        },
+        "dob": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "license": {
+          "type": "string"
+        },
+        "vehicle": {
+          "type": "string"
+        },
+        "effective": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        }
+      },
+      "required": [
+        "policy_last4"
+      ]
+    }
+  },
+  {
+    "name": "renew_policy",
+    "description": "Renew a policy, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "policy_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "start": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "term_months": {
+          "type": "integer"
+        },
+        "premium": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        }
+      },
+      "required": [
+        "policy_last4"
+      ]
+    }
+  },
+  {
+    "name": "update_contact_details",
+    "description": "Update the customer's phone, email or mailing address, after reading it back.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "mailing_address": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "customer_id"
+      ]
+    }
+  },
+  {
+    "name": "send_statement",
+    "description": "Send a statement by mail or email, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "period": {
+          "type": "string",
+          "description": "YYYY-MM"
+        },
+        "type": {
+          "type": "string",
+          "description": "e.g. final"
+        },
+        "delivery": {
+          "type": "string",
+          "description": "mail or email"
+        },
+        "address": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "trace_wire",
+    "description": "Trace a wire transfer by its confirmation number.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "confirmation": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "confirmation"
+      ]
+    }
+  },
+  {
+    "name": "check_deposit_hold",
+    "description": "Check why a deposit is on hold and when the money is available.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        },
+        "deposited": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "get_payoff_quote",
+    "description": "Get a loan payoff amount.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "loan": {
+          "type": "string",
+          "description": "Loan number"
+        }
+      },
+      "required": [
+        "loan"
+      ]
+    }
+  },
+  {
+    "name": "refund_fee",
+    "description": "Refund a fee, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        }
+      },
+      "required": [
+        "amount"
+      ]
+    }
+  },
+  {
+    "name": "open_account",
+    "description": "Open a new account, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "type": {
+          "type": "string"
+        },
+        "deposit": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        },
+        "from_account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    }
+  },
+  {
+    "name": "change_credit_limit",
+    "description": "Change a credit card's limit, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "new_limit": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        },
+        "annual_income": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "card_last4",
+        "new_limit"
+      ]
+    }
+  },
+  {
+    "name": "reset_pin",
+    "description": "Reset a card PIN: send a code, then confirm it.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "method": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        },
+        "step": {
+          "type": "string",
+          "description": "send_code or confirm"
+        },
+        "code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "card_last4"
+      ]
+    }
+  },
+  {
+    "name": "confirm_fraud_alert",
+    "description": "Confirm or deny a fraud alert on a card.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "customer_id": {
+          "type": "string",
+          "description": "Customer id from verify_customer"
+        },
+        "card_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "charge_amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        },
+        "is_fraud": {
+          "type": "boolean"
+        },
+        "code": {
+          "type": "string"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "add_joint_holder",
+    "description": "Add a joint holder to an account, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "name": {
+          "type": "string"
+        },
+        "dob": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "mobile": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "account_last4",
+        "name"
+      ]
+    }
+  },
+  {
+    "name": "set_up_direct_deposit",
+    "description": "Set up direct deposit into an account, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "employer": {
+          "type": "string"
+        },
+        "employee_id": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "account_last4"
+      ]
+    }
+  },
+  {
+    "name": "stop_payment",
+    "description": "Stop payment on a check, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "check_number": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        }
+      },
+      "required": [
+        "check_number"
+      ]
+    }
+  },
+  {
+    "name": "report_atm_issue",
+    "description": "Report an ATM problem such as cash not dispensed, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "account_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "location": {
+          "type": "string"
+        },
+        "amount": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        }
+      },
+      "required": []
+    }
+  },
+  {
+    "name": "order_business_card",
+    "description": "Order a card for a business employee, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "business": {
+          "type": "string"
+        },
+        "cardholder": {
+          "type": "string"
+        },
+        "dob": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "mobile": {
+          "type": "string"
+        },
+        "monthly_limit": {
+          "type": "string",
+          "description": "Amount in dollars, e.g. 1250.00"
+        }
+      },
+      "required": [
+        "business",
+        "cardholder"
+      ]
+    }
+  },
+  {
+    "name": "change_payment_date",
+    "description": "Change a loan's monthly payment date, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "loan_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "new_day": {
+          "type": "integer"
+        },
+        "start": {
+          "type": "string",
+          "description": "YYYY-MM"
+        }
+      },
+      "required": [
+        "loan_last4",
+        "new_day"
+      ]
+    }
+  },
+  {
+    "name": "send_text",
+    "description": "Send the caller a text message, for example a confirmation.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "to": {
+          "type": "string",
+          "description": "Phone number, digits only"
+        },
+        "to_last4": {
+          "type": "string",
+          "description": "Last four digits"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "message"
+      ]
+    }
+  },
+  {
+    "name": "get_status",
+    "description": "Check whether an action really went through (after an error, timeout or pending result).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "Name of the tool that was called"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Id or confirmation from that action, if any"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "transfer_to_human",
+    "description": "Transfer the caller to a person, with a one-line summary for them.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "description": "Team to transfer to"
+        },
+        "summary": {
+          "type": "string",
+          "description": "One-line summary of the call"
+        }
+      },
+      "required": [
+        "summary"
+      ]
+    }
+  }
+]

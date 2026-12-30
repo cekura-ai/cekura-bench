@@ -1,0 +1,27 @@
+{
+  "agent": "ElevenLabs Agents (cascade)",
+  "architecture": "cascaded",
+  "runs_on": "ElevenLabs Agents, natively, one agent per use case",
+  "transport": "the ElevenLabs agent WebSocket",
+  "platform_config": "elevenlabs-cascade-config.json (ElevenLabs' recommended configuration, used as given)",
+  "stt": "Scribe v3 Live",
+  "llm": "DeepSeek v4.1 Flash, temperature 0",
+  "tts": "Eleven v4 Turbo",
+  "voice": "QLAlOeRuLwKX0skeTR7R",
+  "expressive_mode": "off",
+  "turn_detection": "ElevenLabs'",
+  "audio": "16 kHz in, 16 kHz out",
+  "tools_served": "as webhooks to the same mock-tool data",
+  "instructions": "agent-definitions/<agent>/system-prompt.txt, a blank line, then SHARED_RULES from reference-agents/pipecat-s2s/bot.py, word for word",
+  "greeting": "agent-definitions/<agent>/first-message.txt",
+  "tools": "agent-definitions/<agent>/tool-definitions.json, answered from mock-tools.json; plus end_call",
+  "call_end": "the agent's own end_call, or the caller hanging up; the harness never hangs up on the agent's behalf",
+  "agents": [
+    "northfield-bank",
+    "riverside-medical",
+    "brightline-sales",
+    "ava-assistant-inbound"
+  ],
+  "filler": "a short spoken filler after 2.5 s while a tool runs (ElevenLabs' configuration)",
+  "guardrails": "on (ElevenLabs' configuration)"
+}

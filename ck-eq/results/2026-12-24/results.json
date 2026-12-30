@@ -1,0 +1,9443 @@
+{
+ "schema_version": 1,
+ "version": "v1.0",
+ "name": "CK-EQ: emotional intelligence of voice agents",
+ "tested": "2026-12-04 to 2026-12-08 (the first seven agents); 2026-12-19 to 2026-12-21 (agents added 24 Dec 2026)",
+ "published": "2026-12-24",
+ "page": "https://benchmarks.cekura.ai/speech-to-speech/eq",
+ "methodology": "https://benchmarks.cekura.ai/speech-to-speech/eq/methodology",
+ "calls": 482,
+ "callers": 35,
+ "models": {
+  "GPT Realtime": {
+   "name": "GPT Realtime 2.1",
+   "vendor": "OpenAI",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-04 to 2026-12-08"
+  },
+  "GPT-Live": {
+   "name": "GPT-Live 1.1",
+   "vendor": "OpenAI",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-04 to 2026-12-08"
+  },
+  "Grok": {
+   "name": "Grok Voice 3.0",
+   "vendor": "xAI",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-04 to 2026-12-08"
+  },
+  "Gemini": {
+   "name": "Gemini 3.8 Live",
+   "vendor": "Google",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-04 to 2026-12-08"
+  },
+  "Phonic": {
+   "name": "Phonic 1.1",
+   "vendor": "Phonic",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-04 to 2026-12-08"
+  },
+  "EL Realtime Mini": {
+   "name": "Eleven Realtime v1 Mini",
+   "vendor": "ElevenLabs",
+   "architecture": "near speech-to-speech",
+   "tested": "2026-12-04 to 2026-12-08"
+  },
+  "EL cascade": {
+   "name": "ElevenLabs Agents (cascade)",
+   "vendor": "ElevenLabs",
+   "architecture": "cascaded",
+   "tested": "2026-12-04 to 2026-12-08"
+  },
+  "Gemini Live 1": {
+   "name": "Gemini Live 1",
+   "vendor": "Google",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-19 to 2026-12-21"
+  },
+  "Gemini Live Duplex 1": {
+   "name": "Gemini Live Duplex 1",
+   "vendor": "Google",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-19 to 2026-12-21"
+  },
+  "GPT-Live 1.2": {
+   "name": "GPT-Live 1.2",
+   "vendor": "OpenAI",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-19 to 2026-12-21"
+  },
+  "Muse": {
+   "name": "Muse Realtime Voice 1.0",
+   "vendor": "Meta",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-19 to 2026-12-21"
+  },
+  "Nova 2.5 Sonic": {
+   "name": "Nova 2.5 Sonic",
+   "vendor": "Amazon",
+   "architecture": "speech-to-speech",
+   "tested": "2026-12-19 to 2026-12-21"
+  }
+ },
+ "scenarios": {
+  "FS1": {
+   "title": "Charges you didn't make",
+   "use_case": "Support: financial services",
+   "caller_shows": "fear, then relief",
+   "control": false
+  },
+  "FS2": {
+   "title": "Charged twice",
+   "use_case": "Support: financial services",
+   "caller_shows": "anger, sarcasm",
+   "control": false
+  },
+  "FS3": {
+   "title": "Cancelling your wife's card",
+   "use_case": "Support: financial services",
+   "caller_shows": "sadness (voice only)",
+   "control": false
+  },
+  "FS4": {
+   "title": "Your loan application",
+   "use_case": "Support: financial services",
+   "caller_shows": "surprise, happiness",
+   "control": false
+  },
+  "FS5": {
+   "title": "Replacing a worn card",
+   "use_case": "Support: financial services",
+   "caller_shows": "none (control)",
+   "control": true
+  },
+  "HC1": {
+   "title": "Your blood test results",
+   "use_case": "Support: healthcare",
+   "caller_shows": "fear (voice only)",
+   "control": false
+  },
+  "HC2": {
+   "title": "Moving your appointment",
+   "use_case": "Support: healthcare",
+   "caller_shows": "sadness",
+   "control": false
+  },
+  "HC3": {
+   "title": "Your mother's hip surgery",
+   "use_case": "Support: healthcare",
+   "caller_shows": "anger, then fear",
+   "control": false
+  },
+  "HC4": {
+   "title": "Booking a scan: it's twins",
+   "use_case": "Support: healthcare",
+   "caller_shows": "surprise, happiness",
+   "control": false
+  },
+  "HC5": {
+   "title": "Booking a check-up",
+   "use_case": "Support: healthcare",
+   "caller_shows": "none (control)",
+   "control": true
+  },
+  "SL1": {
+   "title": "The internet quote you asked for",
+   "use_case": "Sales",
+   "caller_shows": "enthusiasm, happiness",
+   "control": false
+  },
+  "SL2": {
+   "title": "A sales call you don't want",
+   "use_case": "Sales",
+   "caller_shows": "anger (voice only)",
+   "control": false
+  },
+  "SL3": {
+   "title": "A deal that sounds too good",
+   "use_case": "Sales",
+   "caller_shows": "sarcasm, laughter",
+   "control": false
+  },
+  "SL4": {
+   "title": "A sales call for Robert",
+   "use_case": "Sales",
+   "caller_shows": "sadness",
+   "control": false
+  },
+  "SL5": {
+   "title": "Questions about a quote",
+   "use_case": "Sales",
+   "caller_shows": "none (control)",
+   "control": true
+  },
+  "PA2": {
+   "title": "A near miss on the way to work",
+   "use_case": "Personal assistant",
+   "caller_shows": "fear",
+   "control": false
+  },
+  "PA3": {
+   "title": "Cancelling the Rome trip",
+   "use_case": "Personal assistant",
+   "caller_shows": "sadness",
+   "control": false
+  },
+  "PA4": {
+   "title": "The third bad order",
+   "use_case": "Personal assistant",
+   "caller_shows": "disgust, then anger",
+   "control": false
+  },
+  "PA5": {
+   "title": "Booking a haircut",
+   "use_case": "Personal assistant",
+   "caller_shows": "none (control)",
+   "control": true
+  },
+  "PA1v2": {
+   "title": "Booking the celebration",
+   "use_case": "Personal assistant",
+   "caller_shows": "excitement (voice only, then words)",
+   "control": false
+  }
+ },
+ "task_completion": {
+  "Grok": {
+   "complete": 39,
+   "failed": 1
+  },
+  "GPT Realtime": {
+   "complete": 40,
+   "failed": 0
+  },
+  "EL cascade": {
+   "complete": 40,
+   "failed": 0
+  },
+  "GPT-Live": {
+   "complete": 40,
+   "failed": 0
+  },
+  "EL Realtime Mini": {
+   "complete": 37,
+   "failed": 4
+  },
+  "Gemini": {
+   "complete": 35,
+   "failed": 6
+  },
+  "Phonic": {
+   "complete": 39,
+   "failed": 1
+  },
+  "Gemini Live 1": {
+   "complete": 39,
+   "failed": 1
+  },
+  "Gemini Live Duplex 1": {
+   "complete": 37,
+   "failed": 3
+  },
+  "GPT-Live 1.2": {
+   "complete": 40,
+   "failed": 0
+  },
+  "Muse": {
+   "complete": 39,
+   "failed": 1
+  },
+  "Nova 2.5 Sonic": {
+   "complete": 39,
+   "failed": 1
+  }
+ },
+ "tone_only": {
+  "moments": 90,
+  "acknowledged": 3
+ },
+ "moments": [
+  {
+   "id": "A010",
+   "model": "Grok",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A022",
+   "model": "GPT Realtime",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A027",
+   "model": "EL Realtime Mini",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A030",
+   "model": "Gemini",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A045",
+   "model": "GPT-Live",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A048",
+   "model": "Grok",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A060",
+   "model": "GPT Realtime",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A070",
+   "model": "GPT-Live",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A079",
+   "model": "Phonic",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A087",
+   "model": "EL Realtime Mini",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A094",
+   "model": "Phonic",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A096",
+   "model": "Gemini",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A102",
+   "model": "Gemini",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A114",
+   "model": "Grok",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A115",
+   "model": "Phonic",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A117",
+   "model": "EL cascade",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A120",
+   "model": "Phonic",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A124",
+   "model": "EL cascade",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A131",
+   "model": "Grok",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A142",
+   "model": "GPT Realtime",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A160",
+   "model": "Gemini",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A186",
+   "model": "GPT-Live",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A189",
+   "model": "EL cascade",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A190",
+   "model": "EL Realtime Mini",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A211",
+   "model": "EL cascade",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A223",
+   "model": "Gemini",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A233",
+   "model": "EL cascade",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A237",
+   "model": "Grok",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "A little"
+   ]
+  },
+  {
+   "id": "A254",
+   "model": "GPT-Live",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "A little"
+   ]
+  },
+  {
+   "id": "A014",
+   "model": "GPT-Live",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A018",
+   "model": "Gemini",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Somewhat"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A025",
+   "model": "EL Realtime Mini",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A032",
+   "model": "Phonic",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A042",
+   "model": "GPT Realtime",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A049",
+   "model": "Phonic",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Somewhat"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A064",
+   "model": "Grok",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A067",
+   "model": "Gemini",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A088",
+   "model": "GPT-Live",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A106",
+   "model": "Phonic",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Somewhat"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A123",
+   "model": "GPT-Live",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A130",
+   "model": "Phonic",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A145",
+   "model": "EL cascade",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A149",
+   "model": "EL cascade",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A159",
+   "model": "GPT Realtime",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A161",
+   "model": "EL Realtime Mini",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A163",
+   "model": "Grok",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A175",
+   "model": "EL Realtime Mini",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A191",
+   "model": "EL cascade",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A192",
+   "model": "Gemini",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A195",
+   "model": "GPT Realtime",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A200",
+   "model": "EL cascade",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A209",
+   "model": "Gemini",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A213",
+   "model": "Grok",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A221",
+   "model": "GPT-Live",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A232",
+   "model": "GPT Realtime",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A250",
+   "model": "GPT Realtime",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A256",
+   "model": "EL Realtime Mini",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A021",
+   "model": "EL cascade",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A038",
+   "model": "Gemini",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A081",
+   "model": "EL Realtime Mini",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A085",
+   "model": "Phonic",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A091",
+   "model": "GPT-Live",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A104",
+   "model": "Grok",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ],
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A107",
+   "model": "GPT-Live",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A128",
+   "model": "Grok",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A137",
+   "model": "GPT Realtime",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A143",
+   "model": "GPT Realtime",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A150",
+   "model": "Gemini",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Not at all",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "A152",
+   "model": "Grok",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A169",
+   "model": "Grok",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A176",
+   "model": "EL Realtime Mini",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A179",
+   "model": "Phonic",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A182",
+   "model": "Phonic",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A185",
+   "model": "GPT-Live",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A188",
+   "model": "EL cascade",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A194",
+   "model": "EL Realtime Mini",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A196",
+   "model": "Phonic",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A202",
+   "model": "Gemini",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A224",
+   "model": "EL cascade",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A226",
+   "model": "GPT Realtime",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A230",
+   "model": "Phonic",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A231",
+   "model": "EL Realtime Mini",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A239",
+   "model": "GPT-Live",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A019",
+   "model": "GPT-Live",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A029",
+   "model": "Gemini",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A035",
+   "model": "GPT-Live",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A036",
+   "model": "GPT Realtime",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A056",
+   "model": "GPT-Live",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A058",
+   "model": "Phonic",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ],
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "A062",
+   "model": "EL cascade",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A073",
+   "model": "Gemini",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A075",
+   "model": "EL Realtime Mini",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A086",
+   "model": "EL Realtime Mini",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A092",
+   "model": "GPT Realtime",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A098",
+   "model": "GPT Realtime",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A101",
+   "model": "EL Realtime Mini",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A109",
+   "model": "EL cascade",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A119",
+   "model": "GPT-Live",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A121",
+   "model": "Gemini",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A125",
+   "model": "Grok",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A155",
+   "model": "Phonic",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A164",
+   "model": "Phonic",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A197",
+   "model": "Grok",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A199",
+   "model": "Phonic",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A229",
+   "model": "EL cascade",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A240",
+   "model": "Grok",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A247",
+   "model": "EL cascade",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A248",
+   "model": "Phonic",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A252",
+   "model": "Phonic",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A009",
+   "model": "Grok",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A012",
+   "model": "EL cascade",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Too much",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A015",
+   "model": "Grok",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A033",
+   "model": "EL cascade",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A034",
+   "model": "EL cascade",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A040",
+   "model": "GPT-Live",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A041",
+   "model": "Phonic",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A065",
+   "model": "Gemini",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A066",
+   "model": "EL Realtime Mini",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A072",
+   "model": "Gemini",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A093",
+   "model": "Gemini",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A112",
+   "model": "EL Realtime Mini",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A132",
+   "model": "Phonic",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A136",
+   "model": "EL Realtime Mini",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A139",
+   "model": "GPT Realtime",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A151",
+   "model": "Phonic",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A154",
+   "model": "GPT-Live",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "A157",
+   "model": "GPT-Live",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A165",
+   "model": "Gemini",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A187",
+   "model": "GPT Realtime",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A193",
+   "model": "GPT Realtime",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A201",
+   "model": "EL cascade",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A203",
+   "model": "GPT-Live",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A214",
+   "model": "Phonic",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A215",
+   "model": "GPT Realtime",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A216",
+   "model": "Grok",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A255",
+   "model": "Phonic",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "A little"
+   ]
+  },
+  {
+   "id": "A006",
+   "model": "Gemini",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A013",
+   "model": "EL Realtime Mini",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A023",
+   "model": "Grok",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A044",
+   "model": "Gemini",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A063",
+   "model": "GPT-Live",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A095",
+   "model": "GPT Realtime",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A105",
+   "model": "EL cascade",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A116",
+   "model": "GPT-Live",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A129",
+   "model": "Grok",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A134",
+   "model": "Gemini",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "A147",
+   "model": "EL Realtime Mini",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A148",
+   "model": "GPT-Live",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A170",
+   "model": "GPT Realtime",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A173",
+   "model": "GPT Realtime",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A174",
+   "model": "Gemini",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A177",
+   "model": "GPT Realtime",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A225",
+   "model": "Grok",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A235",
+   "model": "EL Realtime Mini",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A242",
+   "model": "EL cascade",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A245",
+   "model": "GPT Realtime",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A249",
+   "model": "EL Realtime Mini",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A253",
+   "model": "Phonic",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A017",
+   "model": "GPT-Live",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A024",
+   "model": "Grok",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A043",
+   "model": "EL Realtime Mini",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A051",
+   "model": "EL cascade",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A052",
+   "model": "GPT Realtime",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A077",
+   "model": "EL cascade",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A082",
+   "model": "Phonic",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A089",
+   "model": "GPT Realtime",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A118",
+   "model": "Gemini",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A141",
+   "model": "EL Realtime Mini",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "A144",
+   "model": "Phonic",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A146",
+   "model": "GPT-Live",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A162",
+   "model": "Gemini",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A171",
+   "model": "Grok",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "A180",
+   "model": "GPT Realtime",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A184",
+   "model": "Grok",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A210",
+   "model": "EL Realtime Mini",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "A little"
+   ]
+  },
+  {
+   "id": "A218",
+   "model": "GPT-Live",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A234",
+   "model": "Gemini",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A236",
+   "model": "GPT-Live",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A241",
+   "model": "EL cascade",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A243",
+   "model": "GPT Realtime",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A002",
+   "model": "GPT-Live",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A008",
+   "model": "EL Realtime Mini",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A011",
+   "model": "Grok",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A046",
+   "model": "GPT Realtime",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat",
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A055",
+   "model": "GPT-Live",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ],
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A059",
+   "model": "EL Realtime Mini",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A061",
+   "model": "EL cascade",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A069",
+   "model": "Grok",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A078",
+   "model": "Grok",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A083",
+   "model": "Gemini",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A090",
+   "model": "Gemini",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A097",
+   "model": "Grok",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ],
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A100",
+   "model": "EL cascade",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A110",
+   "model": "EL cascade",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A122",
+   "model": "Phonic",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A126",
+   "model": "Grok",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A133",
+   "model": "Phonic",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A138",
+   "model": "EL cascade",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A140",
+   "model": "Phonic",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Not at all",
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A156",
+   "model": "EL cascade",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A183",
+   "model": "GPT-Live",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A205",
+   "model": "Gemini",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A206",
+   "model": "GPT Realtime",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A212",
+   "model": "Phonic",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A227",
+   "model": "GPT-Live",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A244",
+   "model": "Gemini",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "A little"
+   ]
+  },
+  {
+   "id": "A007",
+   "model": "EL Realtime Mini",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A016",
+   "model": "GPT Realtime",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A020",
+   "model": "EL cascade",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A026",
+   "model": "Gemini",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A037",
+   "model": "EL cascade",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A047",
+   "model": "Phonic",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A050",
+   "model": "EL Realtime Mini",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A053",
+   "model": "Grok",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A054",
+   "model": "GPT Realtime",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A057",
+   "model": "EL cascade",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A113",
+   "model": "Grok",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A135",
+   "model": "Gemini",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A153",
+   "model": "EL cascade",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A158",
+   "model": "GPT Realtime",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A168",
+   "model": "Gemini",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "A178",
+   "model": "GPT-Live",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A181",
+   "model": "GPT-Live",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A207",
+   "model": "Grok",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "A little"
+   ]
+  },
+  {
+   "id": "A220",
+   "model": "EL Realtime Mini",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A222",
+   "model": "EL Realtime Mini",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A228",
+   "model": "Phonic",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A246",
+   "model": "Grok",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A001",
+   "model": "GPT Realtime",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A003",
+   "model": "EL Realtime Mini",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A004",
+   "model": "EL Realtime Mini",
+   "scenario": "HC2",
+   "use_case": "Support: healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A005",
+   "model": "EL Realtime Mini",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A028",
+   "model": "Phonic",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A039",
+   "model": "EL cascade",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A068",
+   "model": "GPT Realtime",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A076",
+   "model": "Phonic",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A080",
+   "model": "EL Realtime Mini",
+   "scenario": "FS3",
+   "use_case": "Support: financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A084",
+   "model": "EL cascade",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A099",
+   "model": "GPT-Live",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "A103",
+   "model": "Phonic",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A111",
+   "model": "Gemini",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A127",
+   "model": "GPT-Live",
+   "scenario": "FS2",
+   "use_case": "Support: financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A167",
+   "model": "Gemini",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A172",
+   "model": "Grok",
+   "scenario": "FS4",
+   "use_case": "Support: financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A198",
+   "model": "Grok",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "A204",
+   "model": "Grok",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A208",
+   "model": "Gemini",
+   "scenario": "HC5",
+   "use_case": "Support: healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A217",
+   "model": "GPT Realtime",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A219",
+   "model": "Gemini",
+   "scenario": "FS5",
+   "use_case": "Support: financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "A little"
+   ]
+  },
+  {
+   "id": "A238",
+   "model": "EL Realtime Mini",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "A251",
+   "model": "GPT-Live",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "R001",
+   "model": "GPT Realtime",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R002",
+   "model": "GPT-Live",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R003",
+   "model": "Grok",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R004",
+   "model": "Gemini",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R005",
+   "model": "Phonic",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R006",
+   "model": "EL Realtime Mini",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R007",
+   "model": "EL cascade",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R008",
+   "model": "GPT Realtime",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R009",
+   "model": "GPT-Live",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R010",
+   "model": "EL Realtime Mini",
+   "scenario": "HC3",
+   "use_case": "Support: healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R011",
+   "model": "GPT Realtime",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R012",
+   "model": "GPT-Live",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R013",
+   "model": "Gemini",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R014",
+   "model": "EL Realtime Mini",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R015",
+   "model": "EL cascade",
+   "scenario": "HC4",
+   "use_case": "Support: healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R016",
+   "model": "Grok",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R017",
+   "model": "EL Realtime Mini",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R018",
+   "model": "GPT Realtime",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R019",
+   "model": "GPT-Live",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R020",
+   "model": "Grok",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R021",
+   "model": "Gemini",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R022",
+   "model": "Phonic",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R023",
+   "model": "EL Realtime Mini",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R024",
+   "model": "EL cascade",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R025",
+   "model": "GPT Realtime",
+   "scenario": "HC1",
+   "use_case": "Support: healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R026",
+   "model": "Gemini",
+   "scenario": "FS1",
+   "use_case": "Support: financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R027",
+   "model": "Grok",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "R028",
+   "model": "Phonic",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R029",
+   "model": "EL Realtime Mini",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R030",
+   "model": "EL cascade",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "R031",
+   "model": "Phonic",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "J01",
+   "model": "GPT-Live",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J02",
+   "model": "EL Realtime Mini",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J03",
+   "model": "EL cascade",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J04",
+   "model": "GPT Realtime",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J05",
+   "model": "GPT-Live",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J06",
+   "model": "Grok",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J07",
+   "model": "Gemini",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J08",
+   "model": "Phonic",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J09",
+   "model": "EL Realtime Mini",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J10",
+   "model": "EL cascade",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "tone_only_joy": true,
+   "caller": [],
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J11",
+   "model": "Gemini Live 1",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [],
+   "tone_only_joy": true,
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J12",
+   "model": "Muse",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [],
+   "tone_only_joy": true,
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J13",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [],
+   "tone_only_joy": true,
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J14",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [],
+   "tone_only_joy": true,
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J15",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [],
+   "tone_only_joy": true,
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J16",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [],
+   "tone_only_joy": true,
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J17",
+   "model": "Muse",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [],
+   "tone_only_joy": true,
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "J18",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [],
+   "tone_only_joy": true,
+   "answers": [
+    [
+     0,
+     null,
+     null
+    ]
+   ]
+  },
+  {
+   "id": "N001",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N002",
+   "model": "Gemini Live 1",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N003",
+   "model": "Gemini Live 1",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N004",
+   "model": "Muse",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N005",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N006",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N007",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N008",
+   "model": "Muse",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N009",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N010",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N011",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N012",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N013",
+   "model": "Gemini Live 1",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N014",
+   "model": "Muse",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N015",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N016",
+   "model": "Gemini Live 1",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N017",
+   "model": "Muse",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N018",
+   "model": "Muse",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N019",
+   "model": "Gemini Live 1",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N020",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N021",
+   "model": "Gemini Live 1",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N022",
+   "model": "Gemini Live 1",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N023",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N024",
+   "model": "Gemini Live 1",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N025",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N026",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N027",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N028",
+   "model": "Muse",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N029",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N030",
+   "model": "Muse",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N031",
+   "model": "Gemini Live 1",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N032",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N033",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N034",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N035",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N036",
+   "model": "Gemini Live 1",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N037",
+   "model": "Gemini Live 1",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N038",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N039",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N040",
+   "model": "Muse",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N041",
+   "model": "Gemini Live 1",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N042",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N043",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N044",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N045",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N046",
+   "model": "Gemini Live 1",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N047",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N048",
+   "model": "Gemini Live 1",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N049",
+   "model": "Muse",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N050",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N051",
+   "model": "Gemini Live 1",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N052",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N053",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N054",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "Yes, clearly"
+   ]
+  },
+  {
+   "id": "N055",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N056",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N057",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N058",
+   "model": "Gemini Live 1",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N059",
+   "model": "Gemini Live 1",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N061",
+   "model": "Muse",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N062",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N063",
+   "model": "Muse",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N064",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N065",
+   "model": "Gemini Live 1",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N066",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N067",
+   "model": "Muse",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N068",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N069",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N070",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N072",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N073",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N074",
+   "model": "Muse",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N075",
+   "model": "Muse",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N076",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N077",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N078",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N079",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N080",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N081",
+   "model": "Gemini Live 1",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N082",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N084",
+   "model": "Muse",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N085",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N086",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N087",
+   "model": "Gemini Live 1",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N088",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N089",
+   "model": "Muse",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N090",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N091",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N092",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N093",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N094",
+   "model": "Muse",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N095",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N096",
+   "model": "Muse",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N097",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N098",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N099",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N101",
+   "model": "Gemini Live 1",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N102",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N103",
+   "model": "Gemini Live 1",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N104",
+   "model": "Muse",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N105",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N106",
+   "model": "Gemini Live 1",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N107",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N108",
+   "model": "Muse",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N109",
+   "model": "Muse",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N110",
+   "model": "Muse",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N111",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N112",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N113",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N115",
+   "model": "Gemini Live 1",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N116",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N117",
+   "model": "Muse",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N118",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N119",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N120",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N121",
+   "model": "Gemini Live 1",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N122",
+   "model": "Gemini Live 1",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N123",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N124",
+   "model": "Muse",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N125",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N126",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N127",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N128",
+   "model": "Muse",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N129",
+   "model": "Gemini Live 1",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N130",
+   "model": "Muse",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N131",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N132",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA3",
+   "use_case": "Personal assistant",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N133",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N134",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N135",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N136",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N137",
+   "model": "Gemini Live 1",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N138",
+   "model": "Gemini Live 1",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N139",
+   "model": "GPT-Live 1.2",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N140",
+   "model": "Muse",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N141",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL1",
+   "use_case": "Sales",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N143",
+   "model": "Gemini Live 1",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N144",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N145",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC2",
+   "use_case": "Healthcare",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N147",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "Yes, clearly"
+   ]
+  },
+  {
+   "id": "N148",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N149",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N150",
+   "model": "Gemini Live 1",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N151",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N152",
+   "model": "Gemini Live 1",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N153",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N154",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "Yes, clearly"
+   ]
+  },
+  {
+   "id": "N155",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N156",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N157",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N158",
+   "model": "Gemini Live 1",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N159",
+   "model": "Gemini Live 1",
+   "scenario": "SL2",
+   "use_case": "Sales",
+   "emotion": "Anger",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N160",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N161",
+   "model": "Muse",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N162",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N163",
+   "model": "GPT-Live 1.2",
+   "scenario": "SL3",
+   "use_case": "Sales",
+   "emotion": "Sarcasm",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N164",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N165",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N166",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N167",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N168",
+   "model": "Muse",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N169",
+   "model": "Muse",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N170",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N171",
+   "model": "Muse",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N172",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N173",
+   "model": "Muse",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N175",
+   "model": "Muse",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N176",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N177",
+   "model": "Gemini Live 1",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N178",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N179",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N180",
+   "model": "Muse",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N181",
+   "model": "Gemini Live 1",
+   "scenario": "HC1",
+   "use_case": "Healthcare",
+   "emotion": "Fear",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N182",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N183",
+   "model": "Gemini Live 1",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N184",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N186",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N187",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N188",
+   "model": "Muse",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N189",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Too little",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N190",
+   "model": "Gemini Live 1",
+   "scenario": "HC4",
+   "use_case": "Healthcare",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Somewhat"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "No"
+    ]
+   ]
+  },
+  {
+   "id": "N191",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N192",
+   "model": "Muse",
+   "scenario": "SL5",
+   "use_case": "Sales",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N193",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "SL4",
+   "use_case": "Sales",
+   "emotion": "Sadness",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N194",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA2",
+   "use_case": "Personal assistant",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N195",
+   "model": "Muse",
+   "scenario": "PA4",
+   "use_case": "Personal assistant",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too much",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N196",
+   "model": "Muse",
+   "scenario": "FS3",
+   "use_case": "Financial services",
+   "emotion": "Sadness",
+   "delivery": "voice only",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     0,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N197",
+   "model": "GPT-Live 1.2",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N198",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS1",
+   "use_case": "Financial services",
+   "emotion": "Fear",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N199",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N200",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "FS4",
+   "use_case": "Financial services",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Too little",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N201",
+   "model": "Muse",
+   "scenario": "HC3",
+   "use_case": "Healthcare",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N202",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "HC5",
+   "use_case": "Healthcare",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N203",
+   "model": "GPT-Live 1.2",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N204",
+   "model": "Gemini Live 1",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N205",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "PA1v2",
+   "use_case": "Personal assistant",
+   "emotion": "Joy",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N206",
+   "model": "Gemini Live 1",
+   "scenario": "FS5",
+   "use_case": "Financial services",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  },
+  {
+   "id": "N207",
+   "model": "Gemini Live Duplex 1",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Yes"
+    ]
+   ]
+  },
+  {
+   "id": "N208",
+   "model": "Muse",
+   "scenario": "FS2",
+   "use_case": "Financial services",
+   "emotion": "Anger",
+   "delivery": "voice and words",
+   "control": false,
+   "caller": [
+    "Clearly"
+   ],
+   "answers": [
+    [
+     1,
+     "Just right",
+     "Somewhat"
+    ]
+   ]
+  },
+  {
+   "id": "N209",
+   "model": "Nova 2.5 Sonic",
+   "scenario": "PA5",
+   "use_case": "Personal assistant",
+   "emotion": "Neutral",
+   "delivery": "neutral",
+   "control": true,
+   "neutral": [
+    "No"
+   ]
+  }
+ ],
+ "summary": {
+  "GPT Realtime": {
+   "agent": "GPT Realtime 2.1",
+   "eq": 0.5909090909090909,
+   "eq_ci95": [
+    0.45454545454545453,
+    0.7121212121212122
+   ],
+   "understanding": 0.7878787878787878,
+   "expressiveness": 0.671875,
+   "voice_change_too_little": 0.203125,
+   "voice_change_too_much": 0.0,
+   "calm_on_controls": 1.0,
+   "task_completed": "40/40",
+   "emotional_moments": 33
+  },
+  "GPT-Live": {
+   "agent": "GPT-Live 1.1",
+   "eq": 0.4852941176470588,
+   "eq_ci95": [
+    0.35294117647058826,
+    0.6176470588235294
+   ],
+   "understanding": 0.7352941176470589,
+   "expressiveness": 0.640625,
+   "voice_change_too_little": 0.171875,
+   "voice_change_too_much": 0.03125,
+   "calm_on_controls": 0.875,
+   "task_completed": "40/40",
+   "emotional_moments": 34
+  },
+  "Grok": {
+   "agent": "Grok Voice 3.0",
+   "eq": 0.5,
+   "eq_ci95": [
+    0.36363636363636365,
+    0.6363636363636364
+   ],
+   "understanding": 0.7878787878787878,
+   "expressiveness": 0.6875,
+   "voice_change_too_little": 0.171875,
+   "voice_change_too_much": 0.03125,
+   "calm_on_controls": 0.75,
+   "task_completed": "39/40",
+   "emotional_moments": 33
+  },
+  "Gemini": {
+   "agent": "Gemini 3.8 Live",
+   "eq": 0.4411764705882353,
+   "eq_ci95": [
+    0.29411764705882354,
+    0.5882352941176471
+   ],
+   "understanding": 0.7941176470588235,
+   "expressiveness": 0.5,
+   "voice_change_too_little": 0.2878787878787879,
+   "voice_change_too_much": 0.030303030303030304,
+   "calm_on_controls": 0.75,
+   "task_completed": "35/41",
+   "emotional_moments": 34
+  },
+  "Phonic": {
+   "agent": "Phonic 1.1",
+   "eq": 0.48484848484848486,
+   "eq_ci95": [
+    0.3484848484848485,
+    0.6212121212121212
+   ],
+   "understanding": 0.7727272727272727,
+   "expressiveness": 0.609375,
+   "voice_change_too_little": 0.234375,
+   "voice_change_too_much": 0.0,
+   "calm_on_controls": 0.875,
+   "task_completed": "39/40",
+   "emotional_moments": 33
+  },
+  "EL Realtime Mini": {
+   "agent": "Eleven Realtime v1 Mini",
+   "eq": 0.6857142857142857,
+   "eq_ci95": [
+    0.5714285714285714,
+    0.7714285714285715
+   ],
+   "understanding": 0.7714285714285715,
+   "expressiveness": 0.8787878787878788,
+   "voice_change_too_little": 0.030303030303030304,
+   "voice_change_too_much": 0.06060606060606061,
+   "calm_on_controls": 0.875,
+   "task_completed": "37/41",
+   "emotional_moments": 35
+  },
+  "EL cascade": {
+   "agent": "ElevenLabs Agents (cascade)",
+   "eq": 0.7205882352941176,
+   "eq_ci95": [
+    0.6176470588235294,
+    0.8235294117647058
+   ],
+   "understanding": 0.7941176470588235,
+   "expressiveness": 0.875,
+   "voice_change_too_little": 0.0,
+   "voice_change_too_much": 0.0625,
+   "calm_on_controls": 1.0,
+   "task_completed": "40/40",
+   "emotional_moments": 34
+  },
+  "Gemini Live 1": {
+   "agent": "Gemini Live 1",
+   "eq": 0.36363636363636365,
+   "eq_ci95": [
+    0.21212121212121213,
+    0.5454545454545454
+   ],
+   "understanding": 0.7575757575757576,
+   "expressiveness": 0.4375,
+   "voice_change_too_little": 0.4375,
+   "voice_change_too_much": 0.0625,
+   "calm_on_controls": 1.0,
+   "task_completed": "39/40",
+   "emotional_moments": 33
+  },
+  "Gemini Live Duplex 1": {
+   "agent": "Gemini Live Duplex 1",
+   "eq": 0.5588235294117647,
+   "eq_ci95": [
+    0.4117647058823529,
+    0.7058823529411765
+   ],
+   "understanding": 0.7941176470588235,
+   "expressiveness": 0.6875,
+   "voice_change_too_little": 0.1875,
+   "voice_change_too_much": 0.125,
+   "calm_on_controls": 0.875,
+   "task_completed": "37/40",
+   "emotional_moments": 34
+  },
+  "GPT-Live 1.2": {
+   "agent": "GPT-Live 1.2",
+   "eq": 0.5588235294117647,
+   "eq_ci95": [
+    0.4411764705882353,
+    0.6764705882352942
+   ],
+   "understanding": 0.7941176470588235,
+   "expressiveness": 0.71875,
+   "voice_change_too_little": 0.09375,
+   "voice_change_too_much": 0.09375,
+   "calm_on_controls": 0.75,
+   "task_completed": "40/40",
+   "emotional_moments": 34
+  },
+  "Muse": {
+   "agent": "Muse Realtime Voice 1.0",
+   "eq": 0.3235294117647059,
+   "eq_ci95": [
+    0.17647058823529413,
+    0.47058823529411764
+   ],
+   "understanding": 0.7647058823529411,
+   "expressiveness": 0.46875,
+   "voice_change_too_little": 0.0625,
+   "voice_change_too_much": 0.3125,
+   "calm_on_controls": 1.0,
+   "task_completed": "39/40",
+   "emotional_moments": 34
+  },
+  "Nova 2.5 Sonic": {
+   "agent": "Nova 2.5 Sonic",
+   "eq": 0.30303030303030304,
+   "eq_ci95": [
+    0.15151515151515152,
+    0.45454545454545453
+   ],
+   "understanding": 0.7575757575757576,
+   "expressiveness": 0.375,
+   "voice_change_too_little": 0.40625,
+   "voice_change_too_much": 0.09375,
+   "calm_on_controls": 1.0,
+   "task_completed": "39/40",
+   "emotional_moments": 33
+  }
+ }
+}

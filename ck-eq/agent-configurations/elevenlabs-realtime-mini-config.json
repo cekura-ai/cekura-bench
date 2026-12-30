@@ -1,0 +1,40 @@
+{
+  "conversation_config": {
+    "agent": {
+      "language": "en",
+      "prompt": {
+        "realtime_model": "eleven_realtime_v1_mini",
+        "temperature": 0,
+        "max_tokens": 400,
+        "ignore_default_personality": true
+      }
+    },
+    "tts": {
+      "voice_id": "QLAlOeRuLwKX0skeTR7R"
+    },
+    "turn": {
+      "turn_model": "turn_v3",
+      "mode": "turn",
+      "turn_eagerness": "normal",
+      "speculative_turn": true,
+      "turn_timeout": 7.0,
+      "silence_end_call_timeout": -1.0,
+      "soft_timeout_config": {
+        "timeout_seconds": 2.5,
+        "message": "One moment while I check that for you.",
+        "use_llm_generated_message": false,
+        "randomize_fillers": false,
+        "max_soft_timeouts_per_generation": 1
+      }
+    },
+    "vad": { "background_voice_detection": true },
+    "conversation": { "max_duration_seconds": 600 }
+  },
+  "platform_settings": {
+    "call_limits": {
+      "agent_concurrency_limit": -1,
+      "daily_limit": 100000,
+      "bursting_enabled": true
+    }
+  }
+}

@@ -194,6 +194,23 @@ def _similarity(left: Any, right: Any) -> float:
     ).ratio() * 100.0
 
 
+def definition_dir(root: Path, name: str) -> Path:
+    """The directory holding one agent definition.
+
+    Definitions are grouped by benchmark code (``ck-synthetic-task/appointments``).
+    A bare name such as ``appointments`` is also accepted, and so is a flat
+    ``root/name`` layout, so an ``agent_dir`` set before the grouping keeps working.
+    """
+    direct = root / name
+    if direct.is_dir():
+        return direct
+    matches = sorted(d for d in root.glob(f"*/{name}") if d.is_dir())
+    if len(matches) > 1:
+        raise ValueError(f"agent_dir {name!r} is ambiguous under {root}: "
+                         f"{[str(m.relative_to(root)) for m in matches]}")
+    return matches[0] if matches else direct
+
+
 @dataclass
 class MockToolServer:
     """One suite's tools, answered from its published lookup table."""
@@ -203,7 +220,7 @@ class MockToolServer:
     calls: list[ToolCallRecord] = field(default_factory=list)
 
     def __post_init__(self) -> None:
-        directory = self.root / self.suite
+        directory = definition_dir(self.root, self.suite)
         self._definitions = json.loads((directory / "tool-definitions.json").read_text())
         self._mocks = {m["name"]: m for m in json.loads((directory / "mock-tools.json").read_text())}
         self.system_prompt = (directory / "system-prompt.txt").read_text().strip()

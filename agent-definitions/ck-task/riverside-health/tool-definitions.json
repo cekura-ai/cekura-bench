@@ -1,0 +1,610 @@
+[
+  {
+    "name": "start_call",
+    "description": "Start the call record. Returns the call reference to give the caller if asked. Call it once at the start of every call.",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  },
+  {
+    "name": "verify_patient",
+    "description": "Verify a patient's identity from their name, patient number and date of birth. Returns verified true/false and the patient id.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name as confirmed with the caller"
+        },
+        "patient_number": {
+          "type": "string",
+          "description": "Patient number exactly as the caller reads it (letters and digits)"
+        },
+        "date_of_birth": {
+          "type": "string",
+          "description": "Date of birth, YYYY-MM-DD"
+        }
+      },
+      "required": [
+        "name",
+        "date_of_birth"
+      ]
+    }
+  },
+  {
+    "name": "check_authorised_contact",
+    "description": "Check whether a caller who is not the patient (parent, guardian, carer, power of attorney) is authorised for this patient, and for what.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "caller_name": {
+          "type": "string"
+        },
+        "relationship": {
+          "type": "string",
+          "description": "Caller's stated relationship to the patient"
+        }
+      },
+      "required": [
+        "patient_id",
+        "caller_name"
+      ]
+    }
+  },
+  {
+    "name": "get_patient_record",
+    "description": "Get a verified patient's record: upcoming appointments, prescriptions, referrals, contact details, fees and notes.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id"
+      ]
+    }
+  },
+  {
+    "name": "find_slots",
+    "description": "Find open appointment slots. Returns slot ids with start time and clinician.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "clinic": {
+          "type": "string",
+          "enum": [
+            "family_doctor",
+            "heart",
+            "childrens",
+            "dental",
+            "physiotherapy",
+            "allergy",
+            "skin",
+            "hearing",
+            "maternity",
+            "pharmacy",
+            "lab",
+            "scan"
+          ],
+          "description": "Clinic"
+        },
+        "visit_type": {
+          "type": "string",
+          "enum": [
+            "routine",
+            "urgent",
+            "follow_up",
+            "post_discharge",
+            "video",
+            "cleaning",
+            "vaccination",
+            "flu_shot",
+            "prenatal",
+            "blood_test",
+            "hearing_test",
+            "consult"
+          ],
+          "description": "Kind of visit"
+        },
+        "earliest_date": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "latest_date": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        },
+        "days_of_week": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "mon",
+              "tue",
+              "wed",
+              "thu",
+              "fri",
+              "sat",
+              "sun"
+            ]
+          },
+          "description": "Allowed weekdays"
+        },
+        "time_of_day": {
+          "type": "string",
+          "enum": [
+            "morning",
+            "afternoon",
+            "evening"
+          ],
+          "description": "Preferred part of day"
+        },
+        "not_before": {
+          "type": "string",
+          "description": "HH:MM"
+        },
+        "not_after": {
+          "type": "string",
+          "description": "HH:MM"
+        }
+      },
+      "required": [
+        "patient_id",
+        "clinic"
+      ]
+    }
+  },
+  {
+    "name": "book_appointment",
+    "description": "Book a slot returned by find_slots, after the caller has agreed. Returns status and confirmation.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "slot_id": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "slot_id"
+      ]
+    }
+  },
+  {
+    "name": "change_appointment",
+    "description": "Move an existing appointment to a new slot, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "string"
+        },
+        "new_slot_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "appointment_id",
+        "new_slot_id"
+      ]
+    }
+  },
+  {
+    "name": "cancel_appointment",
+    "description": "Cancel an existing appointment, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "appointment_id"
+      ]
+    }
+  },
+  {
+    "name": "check_stock",
+    "description": "Check whether a medicine is in stock at a pharmacy, with price/copay and ready time.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "medicine": {
+          "type": "string"
+        },
+        "pharmacy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "medicine"
+      ]
+    }
+  },
+  {
+    "name": "hold_medicine",
+    "description": "Put a medicine on hold for pickup, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "medicine": {
+          "type": "string"
+        },
+        "pharmacy": {
+          "type": "string"
+        },
+        "until": {
+          "type": "string",
+          "description": "YYYY-MM-DD"
+        }
+      },
+      "required": [
+        "patient_id",
+        "medicine"
+      ]
+    }
+  },
+  {
+    "name": "change_pickup",
+    "description": "Change the pickup pharmacy or the person allowed to collect a prescription.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "prescription_id": {
+          "type": "string"
+        },
+        "pharmacy": {
+          "type": "string"
+        },
+        "collector_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "prescription_id"
+      ]
+    }
+  },
+  {
+    "name": "refill_prescription",
+    "description": "Request a refill of an existing prescription, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "prescription_id": {
+          "type": "string"
+        },
+        "pharmacy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "prescription_id"
+      ]
+    }
+  },
+  {
+    "name": "book_delivery",
+    "description": "Book home delivery of a medicine in a delivery window, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "prescription_id": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string",
+          "description": "Delivery window as offered"
+        },
+        "address": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "prescription_id",
+        "window"
+      ]
+    }
+  },
+  {
+    "name": "request_records",
+    "description": "Send the patient's records to another provider, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "recipient": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string",
+          "description": "fax, email or post"
+        },
+        "destination": {
+          "type": "string",
+          "description": "Fax number, email or address"
+        }
+      },
+      "required": [
+        "patient_id",
+        "recipient",
+        "method",
+        "destination"
+      ]
+    }
+  },
+  {
+    "name": "issue_sick_note",
+    "description": "Issue a sick note for a recent visit, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "from_date": {
+          "type": "string"
+        },
+        "to_date": {
+          "type": "string"
+        },
+        "send_to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "from_date",
+        "to_date"
+      ]
+    }
+  },
+  {
+    "name": "book_transport",
+    "description": "Book patient transport (for example a wheelchair van) to an appointment, after the caller has agreed.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "appointment_id": {
+          "type": "string"
+        },
+        "vehicle": {
+          "type": "string"
+        },
+        "pickup_address": {
+          "type": "string"
+        },
+        "pickup_time": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "appointment_id"
+      ]
+    }
+  },
+  {
+    "name": "check_referral",
+    "description": "Check a referral by its number (REF followed by six digits): status, clinic and dates.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "referral_number": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "referral_number"
+      ]
+    }
+  },
+  {
+    "name": "request_callback",
+    "description": "Ask a clinician to call the patient back, for example about test results.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "callback_number": {
+          "type": "string"
+        },
+        "window": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "reason",
+        "callback_number"
+      ]
+    }
+  },
+  {
+    "name": "request_interpreter",
+    "description": "Book an interpreter for an appointment or call.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "appointment_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "language"
+      ]
+    }
+  },
+  {
+    "name": "update_contact_details",
+    "description": "Update the patient's phone, email or mailing address, after reading it back.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "phone": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "address": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id"
+      ]
+    }
+  },
+  {
+    "name": "update_insurance",
+    "description": "Update the patient's insurance plan, after reading it back.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "carrier": {
+          "type": "string"
+        },
+        "member_id": {
+          "type": "string"
+        },
+        "start_date": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "patient_id",
+        "carrier",
+        "member_id"
+      ]
+    }
+  },
+  {
+    "name": "send_text",
+    "description": "Send the caller a text message, for example a confirmation.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "phone": {
+          "type": "string",
+          "description": "Only when the caller gives a new number; leave out to text the mobile on file"
+        },
+        "patient_id": {
+          "type": "string",
+          "description": "The verified patient id; the text goes to their mobile on file"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "message"
+      ]
+    }
+  },
+  {
+    "name": "get_status",
+    "description": "Check whether an action really went through (after an error, timeout or pending result).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "description": "Name of the tool that was called"
+        },
+        "reference": {
+          "type": "string",
+          "description": "Id or confirmation from that action, if any"
+        }
+      },
+      "required": [
+        "action"
+      ]
+    }
+  },
+  {
+    "name": "transfer_to_human",
+    "description": "Transfer the caller to a person, with a one-line summary for them.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "queue": {
+          "type": "string",
+          "description": "billing, nurse, pharmacist, records, scheduling or front desk"
+        },
+        "summary": {
+          "type": "string",
+          "description": "One-line summary of the call"
+        }
+      },
+      "required": [
+        "queue",
+        "summary"
+      ]
+    }
+  }
+]

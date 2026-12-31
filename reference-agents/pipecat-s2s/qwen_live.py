@@ -94,6 +94,9 @@ REPLY_IDLE_SECONDS = 0.6
 # A chunk quieter than this is silence: it is played only inside a reply, never what starts or extends one.
 SILENCE_RMS = 40
 GREETING_RETRY_SECONDS = 4.0
+# With tools declared on the voice model, Qwen-Audio-4-Live left the bare opening instruction unanswered on
+# most calls; told first that the call has connected, it answers. The instruction itself is unchanged.
+CONNECTED_NOTE = "[The phone call has just connected.] "
 CALLER_IDLE_SECONDS = 1.0
 
 
@@ -307,6 +310,8 @@ class QwenLiveLLMService(LLMService):
             if isinstance(content, list):
                 content = " ".join(part.get("text", "") for part in content if isinstance(part, dict))
             if content:
+                if self._model == AUDIO_4_LIVE:
+                    content = CONNECTED_NOTE + content
                 greeting = {
                     "type": "session.item.create",
                     "item": {"type": "message", "role": "user", "content": [{"type": "input_text", "text": content}]},

@@ -71,7 +71,16 @@ INPUT_SAMPLE_RATE = 16000
 OUTPUT_SAMPLE_RATE = 24000
 
 #: The Singapore workspace host is the only one documented for Live.
-ENDPOINT = "wss://{workspace}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live?model=qwen-audio-3.1-live"
+ENDPOINT = "wss://{workspace}.ap-southeast-1.maas.aliyuncs.com/api-ws/v1/live?model={service}"
+
+#: Qwen-Audio-4-Live is its own endpoint: it takes no ``session.model`` and rejects the preview's id.
+AUDIO_4_LIVE = "qwen-audio-4-live"
+
+
+def service_model(model: str) -> str:
+    """The endpoint that serves a row's model."""
+    return AUDIO_4_LIVE if model == AUDIO_4_LIVE else "qwen-audio-3.1-live"
+
 
 FOREGROUND_MODEL = "qwen-audio-4.0-realtime-preview"
 BACKGROUND_MODEL = "qwen4-max"
@@ -124,7 +133,7 @@ class QwenLiveLLMService(LLMService):
         self._voice = voice
         self._instructions = instructions
         self._tools = tools
-        self._url = ENDPOINT.format(workspace=workspace_id)
+        self._url = ENDPOINT.format(workspace=workspace_id, service=service_model(model))
         self._websocket = None
         self._closing = False
         self._receive_task = None
@@ -215,7 +224,6 @@ class QwenLiveLLMService(LLMService):
 
     async def _send_session_update(self):
         session: dict[str, Any] = {
-            "model": self._model,
             "modalities": ["text", "audio"],
             "voice": self._voice,
             "turn_detection": {"type": "duplex"},
@@ -224,6 +232,8 @@ class QwenLiveLLMService(LLMService):
                 "responses": {"model": self._background_model, "instructions": BACKGROUND_INSTRUCTIONS},
             },
         }
+        if self._model != AUDIO_4_LIVE:
+            session["model"] = self._model
         if self._instructions:
             session["instructions"] = self._instructions
         tools = self._encoded_tools()

@@ -230,6 +230,9 @@ full-duplex voice model (`qwen-audio-4.0-realtime-preview`) that can delegate to
 a background model (`qwen4-max`). The row uses the Singapore endpoint and takes the
 same `DASHSCOPE_API_KEY` and `QWEN_WORKSPACE_ID` as `qwen-realtime`.
 
+Set `s2s_model` to `qwen-audio-4-live` to run Qwen-Audio-4-Live on the same row.
+It has its own endpoint and takes no `session.model`.
+
 `qwen_realtime.py` speaks Qwen's protocol directly. It is not a
 subclass of the OpenAI Realtime service: Qwen follows the earlier shape of that
 protocol, where modalities, audio formats and turn detection sit at the top

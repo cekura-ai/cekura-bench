@@ -1094,10 +1094,10 @@ def _qwen_live(credential: str, model: str, voice: str, instructions: str, setti
 
 
 def qwen_live_disclosures(settings: Settings) -> dict[str, str]:
-    from qwen_live import BACKGROUND_INSTRUCTIONS, BACKGROUND_MODEL, ENDPOINT
+    from qwen_live import BACKGROUND_INSTRUCTIONS, BACKGROUND_MODEL, FOREGROUND_MODEL, service_model
 
     return {
-        "qwen_endpoint_model": ENDPOINT.rsplit("model=", 1)[1],
+        "qwen_endpoint_model": service_model(settings.get("s2s_model", FOREGROUND_MODEL)),
         "qwen_delegation": "responses",
         "qwen_background_model": settings.get("qwen_background_model", BACKGROUND_MODEL),
         "qwen_background_instructions": BACKGROUND_INSTRUCTIONS,

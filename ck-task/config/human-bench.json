@@ -550,6 +550,20 @@
         "setting": "Qwen4-Max as the delegated backend",
         "sampleRateHz": 16000
       }
+    },
+    {
+      "key": "qwen-audio-4-live",
+      "name": "Qwen-Audio-4-Live",
+      "vendor": "Alibaba",
+      "siteId": "qwen-audio-4-live",
+      "agentId": 31744,
+      "reference": true,
+      "details": {
+        "modelId": "qwen-audio-4-live",
+        "voice": "zhixia",
+        "setting": "Qwen4-Max as the delegated backend",
+        "sampleRateHz": 16000
+      }
     }
   ],
   "suites": [

@@ -6280,3 +6280,10 @@ class TestTheTaskSendsNoRTVI:
         assert tracer is None
         with pytest.raises(Exception, match="RTVI is not enabled"):
             task.rtvi  # Pipecat raises when the task has no RTVI processor
+
+
+def test_qwen_live_serves_audio_4_from_its_own_endpoint():
+    from qwen_live import FOREGROUND_MODEL, service_model
+
+    assert service_model("qwen-audio-4-live") == "qwen-audio-4-live"
+    assert service_model(FOREGROUND_MODEL) == "qwen-audio-3.1-live"

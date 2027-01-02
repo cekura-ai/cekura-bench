@@ -43,6 +43,7 @@ MODELS = {name: Path('config/models') / (name + '.json') for name in (
     'amazon-transcribe-turbo',
     'aircaps-live-1',
     'fish-transcribe-stream-2',
+    'polyai-dialog-owl-1-0',
 )}
 BLOCKED_MODELS = {}
 
